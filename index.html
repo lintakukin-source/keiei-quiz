@@ -208,7 +208,7 @@ color:#fff;font-size:11px;line-height:1.7;letter-spacing:.5px;text-shadow:0 1px 
 .hero h2{font-size:22px;margin:6px 0 4px}
 .hero p{font-size:13.5px;color:#6b7d5e;line-height:1.85}
 .modeGrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
-.modeCard{display:block;width:100%;text-align:left;border-radius:20px;padding:18px;cursor:pointer;font-family:inherit;
+.modeCard{display:flex;flex-direction:column;width:100%;height:100%;text-align:left;border-radius:20px;padding:18px;cursor:pointer;font-family:inherit;
 background:rgba(255,255,255,.85);border:2px solid #cfe3ba;box-shadow:0 4px 0 #cfe3ba;transition:.15s;color:#3d4a35}
 .modeCard:active{transform:translateY(2px);box-shadow:0 2px 0 #cfe3ba}
 .modeCard.on{border-color:#57a85a;background:#eef6e2;box-shadow:0 4px 0 #57a85a}
@@ -236,8 +236,8 @@ header h1{font-size:23px}
 .welcomeCard h1{font-size:32px}
 }
 /* ---------- v6: one-tap quiz entry / target picker modal ---------- */
-.modeCard .mStatus{display:block;margin-top:9px;font-size:12px;font-weight:700;color:#3d7d40;background:#eef6e2;border:1.5px solid #cfe3ba;border-radius:999px;padding:5px 11px;line-height:1.6}
-.modeCard .mGo{display:block;margin-top:9px;font-size:12.5px;font-weight:800;color:#57a85a}
+.modeCard .mStatus{display:block;font-size:12.5px;color:#6b7d5e;line-height:1.7}
+.modeCard .mGo{display:block;margin-top:auto;padding-top:9px;font-size:12.5px;font-weight:800;color:#57a85a}
 .targetCard{max-width:640px;max-height:88vh;overflow:auto;text-align:left}
 .targetCard h2{text-align:left;margin-bottom:4px}
 .targetHead{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
@@ -352,7 +352,7 @@ header h1{font-size:23px}
 <script>
 /* auto-update: compare embedded BUILD_VERSION with version.json on the server;
    if the server is newer, reload once with a version param (sessionStorage guards loops) */
-window.BUILD_VERSION="2026-12-16.7";
+window.BUILD_VERSION="2026-12-16.8";
 (function(){
   try{
     var tried=sessionStorage.getItem("keieiUpdateTried");
@@ -512,8 +512,8 @@ $("rangeTree").addEventListener("change",updateTargetSel);
 function randomStatusHTML(){const p=levelProgress(S.rand.correct),lv=LEVELS[p.i];
 return `<span>随机答题 <b>${S.rand.answered}</b> · 下一棵还差 <b>${10-S.rand.answered%10}</b> 题</span>`+
 (p.next?`<span>距解锁「${p.next.name}」还差答对 <b>${p.left}</b> 题 <span class="pbar"><i style="width:${p.pct}%"></i></span>${p.pct}%</span>`:`<span>已解锁最高树种「${lv.name}」🎉</span>`)}
-function renderRandomCard(){const p=levelProgress(S.rand.correct),lv=LEVELS[p.i];
-$("randomCardStatus").textContent=`已答 ${S.rand.answered} 题 · 下一棵还差 ${10-S.rand.answered%10} 题 · 现在种「${lv.name}」`+(p.next?` · 距「${p.next.name}」还差答对 ${p.left} 题`:" · 已解锁最高树种 🎉")}
+function renderRandomCard(){
+$("randomCardStatus").textContent=`下一棵还差 ${10-S.rand.answered%10} 题`}
 renderRandomCard();
 $("mRandom").onclick=()=>{mode="random";queue=shuffle(QUESTIONS);start()};
 $("startTarget").onclick=()=>{const sel=new Set([...document.querySelectorAll(".l2chk:checked")].map(x=>x.dataset.l1+"|"+x.dataset.l2));

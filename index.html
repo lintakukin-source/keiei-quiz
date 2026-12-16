@@ -281,6 +281,51 @@ display:flex;flex-direction:column;align-items:center;gap:4px;transition:.13s;co
 .targetFoot .big{width:100%;margin-top:0}
 .targetFoot .ghost{width:100%;margin-top:9px}
 @media(max-width:640px){.targetCard{max-height:92vh}.targetFoot{bottom:-22px}}
+
+/* ---------- v10: profile page mobile layout ---------- */
+.profileStats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0 4px}
+.profileStat{min-width:0;text-align:center;background:linear-gradient(180deg,#f7fbf0,#eef6e2);border:1.5px solid #d8e6c8;border-radius:18px;padding:13px 6px 11px;box-shadow:0 3px 0 #d8e6c8}
+.profileStat b{display:block;font-size:24px;line-height:1.15;color:#2f5d33;font-variant-numeric:tabular-nums;white-space:nowrap}
+.profileStat span{display:block;margin-top:3px;font-size:12px;line-height:1.35;color:#7a8a6c;white-space:nowrap}
+.profileSectionTitle{margin:24px 0 12px}
+.subjList{display:grid;gap:10px}
+.subjRow{margin:0;background:rgba(255,255,255,.72);border:1.5px solid #e0eccf;border-radius:18px;padding:13px 14px 14px}
+.subjHead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0}
+.subjName{display:flex;align-items:center;gap:8px;min-width:0;font-size:15px;font-weight:800;color:#2f5d33;white-space:nowrap}
+.subjName .subjIcon{flex:0 0 auto;display:flex;align-items:flex-end;line-height:1}
+.subjName .subjLabel{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.subjPct{flex:0 0 auto;font-size:17px;font-weight:800;color:#3d7d40;font-variant-numeric:tabular-nums;white-space:nowrap}
+.subjMeta{margin:5px 0 9px 32px;font-size:12.5px;line-height:1.5;color:#7a8a6c;font-variant-numeric:tabular-nums;white-space:nowrap}
+.subjRow .pbar{display:block;width:100%;height:11px;margin:0;background:#e7f0d8}
+#v-profile .profileCard{margin-bottom:14px}
+#v-profile .profileEditor{margin-bottom:14px;padding:16px 14px}
+#v-profile .profileEditor .row{display:flex;flex-wrap:nowrap}
+#v-profile .profileEditor .row .pillBtn{flex:1;min-height:48px;padding-left:10px;padding-right:10px}
+#v-profile .logoutRow{margin-top:16px}
+#v-profile .logoutRow .ghost{min-width:150px}
+#v-profile .transfer{margin-top:24px;padding-top:18px}
+#v-profile .transfer h2{margin-bottom:8px}
+#v-profile .transfer .row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+#v-profile .transfer .row .ghost{width:100%;min-height:50px;padding-left:10px;padding-right:10px}
+#v-profile .transfer textarea{display:block;box-sizing:border-box}
+@media(max-width:640px){
+  main{padding-bottom:calc(178px + env(safe-area-inset-bottom))}
+  #v-profile .panel{padding:18px 14px 20px}
+  .profileStats{grid-template-columns:repeat(2,1fr);gap:9px;margin-top:12px}
+  .profileStat{padding:12px 6px 10px;border-radius:16px}
+  .profileStat b{font-size:23px}
+  .profileSectionTitle{margin:22px 0 11px;font-size:18px}
+  .subjList{gap:9px}
+  .subjRow{padding:12px 13px 13px;border-radius:16px}
+  .subjName{font-size:14.5px;gap:7px}
+  .subjPct{font-size:16px}
+  .subjMeta{margin-left:31px;font-size:12px}
+  #v-profile .profileCard{padding:20px 14px 17px}
+  #v-profile .profileMail{overflow-wrap:anywhere;line-height:1.6}
+  #v-profile .logoutRow{display:block}
+  #v-profile .logoutRow .ghost{width:100%;min-height:50px}
+  #v-profile .transfer{margin-top:22px}
+}
 </style></head><body>
 <svg class="hills" viewBox="0 0 1440 150" preserveAspectRatio="none"><path d="M0 90 Q240 30 520 75 T1040 65 T1440 85 V150 H0Z" fill="#a9d18e" opacity=".65"/><path d="M0 120 Q300 70 640 105 T1440 110 V150 H0Z" fill="#7fb968" opacity=".75"/></svg>
 <header><div id="topCounts"><div>在线 <b class="onlineCount">–</b> 人</div><div>注册 <b class="regCount">–</b> 人</div></div><h1>🌲 経営の森</h1><div><span id="headStat"></span></div></header>
@@ -385,7 +430,7 @@ display:flex;flex-direction:column;align-items:center;gap:4px;transition:.13s;co
 <script>
 /* auto-update: compare embedded BUILD_VERSION with version.json on the server;
    if the server is newer, reload once with a version param (sessionStorage guards loops) */
-window.BUILD_VERSION="2026-12-16.9";
+window.BUILD_VERSION="2026-12-16.10";
 (function(){
   try{
     var tried=sessionStorage.getItem("keieiUpdateTried");
@@ -1249,22 +1294,29 @@ window.renderRank=renderRank;
 /* ----- profile page ----- */
 function subjectProgressHTML(){
   const byL1={};
+  const shortName={"文献阅读·统计学基础":"文献·统计"};
   Object.keys(systems).forEach(k=>{const l1=k.split("|")[0];(byL1[l1]=byL1[l1]||[]).push(k)});
-  return Object.keys(SPECIES).filter(l1=>byL1[l1]).map(l1=>{
+  return '<div class="subjList">'+Object.keys(SPECIES).filter(l1=>byL1[l1]).map(l1=>{
     const keys=byL1[l1],done=keys.filter(k=>S.target.sysDone[k]).length;
     let qTotal=0,qDone=0;
     keys.forEach(k=>{qTotal+=systems[k].length;qDone+=systems[k].filter(q=>S.target.qCorrect[qid(q)]).length});
     const pct=qTotal?Math.round(qDone/qTotal*100):0;
-    return '<div class="subjRow"><div class="subjHead"><span>'+treeSVG(SPECIES[l1],24)+' '+esc(l1)+'大陆</span>'
-      +'<span>体系 '+done+' / '+keys.length+' · 题目答对 '+qDone+' / '+qTotal+'（'+pct+'%）</span></div>'
+    const label=(shortName[l1]||l1)+'大陆';
+    return '<div class="subjRow"><div class="subjHead">'
+      +'<span class="subjName"><span class="subjIcon">'+treeSVG(SPECIES[l1],24)+'</span><span class="subjLabel">'+esc(label)+'</span></span>'
+      +'<span class="subjPct">'+pct+'%</span></div>'
+      +'<div class="subjMeta">体系 '+done+' / '+keys.length+' · 答对 '+qDone+' / '+qTotal+'</div>'
       +'<span class="pbar"><i style="width:'+pct+'%"></i></span></div>';
-  }).join("");
+  }).join("")+'</div>';
 }
 function renderProfile(){
   const box=$("profileBox");if(!box)return;
   const acc=S.total?Math.round(S.right/S.total*100):0;
-  const stats='<div class="statChips"><span>累计答题 <b>'+S.total+'</b></span><span>答对 <b>'+S.right+'</b></span>'
-    +'<span>正确率 <b>'+acc+'%</b></span><span>🌲 森林 <b>'+treeTotal()+'</b> 棵</span></div>';
+  const stats='<div class="profileStats">'
+    +'<div class="profileStat"><b>'+S.total+'</b><span>累计答题</span></div>'
+    +'<div class="profileStat"><b>'+S.right+'</b><span>答对</span></div>'
+    +'<div class="profileStat"><b>'+acc+'%</b><span>正确率</span></div>'
+    +'<div class="profileStat"><b>'+treeTotal()+'</b><span>🌲 森林（棵）</span></div></div>';
   if(sbUser){
     const nick=(sbProfile&&sbProfile.nickname)||"学员";
     const sig=currentSignature(),aurl=currentAvatarUrl();
@@ -1294,8 +1346,8 @@ function renderProfile(){
       +'<div class="row"><button class="pillBtn solid" id="profileSave" type="button" style="padding:12px 26px">保存资料卡</button>'
       +'<button class="pillBtn" id="profileCancel" type="button" style="padding:12px 22px">取消</button></div></div>'
       +stats
-      +'<h2 style="margin-top:22px">🗺️ 各学科大陆进度</h2>'+subjectProgressHTML()
-      +'<div class="row"><button class="ghost" id="logoutBtn">退出登录</button></div>';
+      +'<h2 class="profileSectionTitle">🗺️ 各学科大陆进度</h2>'+subjectProgressHTML()
+      +'<div class="row logoutRow"><button class="ghost" id="logoutBtn">退出登录</button></div>';
     $("transferBox").style.display="";
     $("logoutBtn").onclick=async()=>{await sb.auth.signOut();sbUser=null;sbProfile=null;syncingFor=null;
       renderAuthBar();renderProfile();switchView("home");showWelcome()};

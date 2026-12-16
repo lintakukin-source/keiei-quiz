@@ -480,6 +480,59 @@ nav button .navIcon{margin-right:5px}
   .stats span{font-size:11.5px}
   .avatarGrid{gap:7px}
 }
+
+/* ---------- v14: visit other users' planets from leaderboard ---------- */
+.rankUserBtn{display:flex;align-items:center;gap:11px;flex:1;min-width:0;background:none;border:none;
+padding:2px;margin:-2px;cursor:pointer;font-family:inherit;text-align:left;color:inherit;border-radius:14px;min-height:48px}
+.rankUserBtn .avatar{transition:transform .15s,box-shadow .15s}
+.rankUserBtn:hover .avatar,.rankUserBtn:focus-visible .avatar{transform:scale(1.08);box-shadow:0 0 0 3px #b9d8a8}
+.rankUserBtn:focus-visible{outline:2px solid #57a85a;outline-offset:2px}
+.rankVisitHint{flex:0 0 auto;font-size:11px;font-weight:800;color:#7a9a6a;background:#eef6e2;
+border:1.5px solid #d8e6c8;border-radius:999px;padding:4px 9px;white-space:nowrap}
+.userPopCard{position:relative;text-align:center;max-width:360px}
+.userPopClose{position:absolute;top:12px;right:12px;width:38px;height:38px;border-radius:50%;
+border:2px solid #cfe3ba;background:#eef6e2;color:#2f5d33;font-size:16px;font-weight:800;cursor:pointer;font-family:inherit}
+.userPopAvatar{width:84px;height:84px;margin:4px auto 10px;border-radius:50%;overflow:hidden;background:#eef6e2;
+border:4px solid #fff;box-shadow:0 6px 16px rgba(80,120,70,.3);display:flex;align-items:center;justify-content:center;font-size:44px}
+.userPopAvatar svg,.userPopAvatar img{width:100%;height:100%;display:block;object-fit:cover}
+.userPopName{font-size:20px;font-weight:800;color:#2f5d33;line-height:1.35;word-break:break-word}
+.userPopSig{font-size:13.5px;color:#5a6e4e;line-height:1.7;margin-top:3px;word-break:break-word}
+.userPopSig.empty{color:#a3b393}
+.userPopStats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:16px 0 4px}
+.userPopStat{min-width:0;text-align:center;background:linear-gradient(180deg,#f7fbf0,#eef6e2);
+border:1.5px solid #d8e6c8;border-radius:16px;padding:10px 4px 9px}
+.userPopStat b{display:block;font-size:19px;line-height:1.15;color:#2f5d33;font-variant-numeric:tabular-nums;white-space:nowrap}
+.userPopStat span{display:block;margin-top:2px;font-size:11px;line-height:1.35;color:#7a8a6c;white-space:nowrap}
+.userPopNote{display:none;margin-top:13px;background:#fff6dd;border:1.5px dashed #e8c48a;border-radius:12px;
+padding:10px 13px;font-size:13px;line-height:1.75;color:#7a5a1e;text-align:left}
+.userPopEnter{width:100%;margin-top:16px;min-height:54px}
+.userPopEnter:disabled{opacity:.55;cursor:default;box-shadow:0 3px 0 #37753c}
+.userPopCancel{width:100%;margin-top:10px;min-height:48px}
+#visitBar{display:none;position:sticky;top:10px;z-index:30;margin-bottom:14px;border-radius:20px;padding:13px 15px;
+background:linear-gradient(120deg,#2f5d33,#57a85a);border:2px solid #3d7d40;box-shadow:0 8px 22px rgba(47,93,51,.3);color:#fff}
+.visitBarMain{display:flex;align-items:center;gap:12px;min-width:0}
+.visitAvatar{flex:0 0 auto;width:52px;height:52px;border-radius:50%;overflow:hidden;background:#eef6e2;
+border:3px solid rgba(255,255,255,.85);display:flex;align-items:center;justify-content:center;font-size:28px}
+.visitAvatar svg,.visitAvatar img{width:100%;height:100%;display:block;object-fit:cover}
+.visitInfo{flex:1;min-width:0}
+.visitTitle{font-size:16.5px;font-weight:800;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.visitSub{font-size:12px;line-height:1.6;color:rgba(255,255,255,.92);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.visitBtns{display:flex;gap:9px;margin-top:12px}
+.visitExit{flex:1;min-height:50px;border:none;border-radius:999px;background:#fff;color:#2f5d33;
+font-family:inherit;font-size:15px;font-weight:800;cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.18)}
+.visitHome{flex:0 0 auto;min-height:50px;padding:0 18px;border-radius:999px;background:rgba(255,255,255,.16);
+border:2px solid rgba(255,255,255,.55);color:#fff;font-family:inherit;font-size:14px;font-weight:800;cursor:pointer}
+.visitExit:active,.visitHome:active{transform:translateY(2px)}
+@media(max-width:640px){
+  .rankUserBtn{gap:9px}
+  .rankVisitHint{display:none}
+  .userPopStats{gap:6px}
+  .userPopStat b{font-size:17px}
+  #visitBar{top:8px;padding:12px 13px;border-radius:18px}
+  .visitAvatar{width:46px;height:46px}
+  .visitTitle{font-size:15.5px}
+  .visitExit,.visitHome{min-height:50px}
+}
 </style></head><body>
 <svg class="hills" viewBox="0 0 1440 150" preserveAspectRatio="none"><path d="M0 90 Q240 30 520 75 T1040 65 T1440 85 V150 H0Z" fill="#a9d18e" opacity=".65"/><path d="M0 120 Q300 70 640 105 T1440 110 V150 H0Z" fill="#7fb968" opacity=".75"/></svg>
 <header><div id="topCounts"><div>在线 <b class="onlineCount">–</b> 人</div><div>注册 <b class="regCount">–</b> 人</div></div><h1>🌲 経営の森</h1><div><span id="headStat"></span></div></header>
@@ -513,8 +566,14 @@ nav button .navIcon{margin-right:5px}
 </div>
 </section>
 <section id="v-forest" style="display:none">
+<div id="visitBar">
+<div class="visitBarMain"><div class="visitAvatar" id="visitAvatar"></div>
+<div class="visitInfo"><div class="visitTitle" id="visitTitle"></div><div class="visitSub" id="visitSub"></div></div></div>
+<div class="visitBtns"><button class="visitExit" id="visitExit" type="button">✕ 退出参观 · 返回排行榜</button>
+<button class="visitHome" id="visitHome" type="button">返回主界面</button></div>
+</div>
 <div class="panel planetPanel">
-<div class="planetHead"><div><h2>🎯 定向星球</h2><div class="planetSub">六个学科大陆 · 刷完一个知识体系，在对应大陆上种树</div></div>
+<div class="planetHead"><div><h2 id="targetPlanetTitle">🎯 定向星球</h2><div class="planetSub" id="targetPlanetSub">六个学科大陆 · 刷完一个知识体系，在对应大陆上种树</div></div>
 <label class="labelToggle"><input type="checkbox" id="labelToggleTarget" checked>大陆标签</label></div>
 <div class="statChips" id="targetChips"></div>
 <div class="planetWrap"><canvas class="planetCanvas" id="planetTarget"></canvas>
@@ -525,7 +584,7 @@ nav button .navIcon{margin-right:5px}
 <div class="legendGrid" id="legendTarget"></div>
 </div>
 <div class="panel planetPanel">
-<div class="planetHead"><div><h2>🎲 随机星球</h2><div class="planetSub">六个树种大陆 · 每答 10 题种一棵，答对解锁新大陆的树种</div></div>
+<div class="planetHead"><div><h2 id="randomPlanetTitle">🎲 随机星球</h2><div class="planetSub" id="randomPlanetSub">六个树种大陆 · 每答 10 题种一棵，答对解锁新大陆的树种</div></div>
 <label class="labelToggle"><input type="checkbox" id="labelToggleRandom" checked>大陆标签</label></div>
 <div class="statChips" id="randomChips"></div>
 <div class="progressRow" id="randomProgress"></div>
@@ -580,6 +639,16 @@ nav button .navIcon{margin-right:5px}
 <div class="targetMsg" id="targetMsg">请先勾选至少一个章节，再开始刷题。</div>
 <div class="targetFoot"><button class="big" id="startTarget">开始定向刷题 🌱</button><button class="ghost" id="targetCancel" type="button">取消</button></div>
 </div></div>
+<div class="modalWrap" id="userPopModal" style="display:none"><div class="modalCard userPopCard">
+<button class="userPopClose" id="userPopClose" type="button" aria-label="关闭">✕</button>
+<div class="userPopAvatar" id="userPopAvatar"></div>
+<div class="userPopName" id="userPopName"></div>
+<div class="userPopSig" id="userPopSig"></div>
+<div class="userPopStats" id="userPopStats"></div>
+<div class="userPopNote" id="userPopNote"></div>
+<button class="big userPopEnter" id="userPopEnter" type="button">🌍 进入他/她的星球</button>
+<button class="ghost userPopCancel" id="userPopCancel" type="button">关闭</button>
+</div></div>
 <div class="musicbar" id="musicbar">
 <div class="musicPanel" id="bgmPanel" aria-label="专注音乐选择">
 <h3>🎧 专注音乐</h3><p>选一首开始播放，再点播放键暂停</p>
@@ -591,7 +660,7 @@ nav button .navIcon{margin-right:5px}
 <script>
 /* auto-update: compare embedded BUILD_VERSION with version.json on the server;
    if the server is newer, reload once with a version param (sessionStorage guards loops) */
-window.BUILD_VERSION="2026-12-16.13";
+window.BUILD_VERSION="2026-12-16.14";
 (function(){
   try{
     var tried=sessionStorage.getItem("keieiUpdateTried");
@@ -816,6 +885,7 @@ function qid(q){let h=0;const s=q.q;for(let i=0;i<s.length;i++)h=(h*31+s.charCod
 const systems={};QUESTIONS.forEach(q=>{const k=q.l1+"|"+q.l2;(systems[k]=systems[k]||[]).push(q)});
 function sysTrees(count){return Math.max(1,Math.round(count/10)*10/5)}
 function switchView(v){
+if(v!=="forest"&&typeof clearVisit==="function")clearVisit();
 document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("on",x.dataset.v===v));
 ["home","forest","wrong","rank","profile"].forEach(x=>$("v-"+x).style.display=x===v?"":"none");
 if(v==="forest")startForest3D();else stopForest3D();
@@ -828,8 +898,9 @@ document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{
 if(guestMode&&!sbUser&&GUEST_LOCKED[b.dataset.v]){
 openAuth("otp","「"+GUEST_LOCKED[b.dataset.v]+"」需要注册登录后才能使用。游客体验的数据不会保存；注册后进度云端保存、换手机不丢，错题回顾、排行榜、个人页全部可用。");
 return}
+if(b.dataset.v==="forest"&&typeof clearVisit==="function")clearVisit();
 switchView(b.dataset.v)});
-$("goForest").onclick=()=>switchView("forest");
+$("goForest").onclick=()=>{if(typeof clearVisit==="function")clearVisit();switchView("forest")};
 function headStat(){$("headStat").textContent=`🌱 ${QUESTIONS.length} 题 · 已答 ${S.total} · 正确率 ${S.total?Math.round(S.right/S.total*100):0}%`}
 headStat();
 function renderRange(){
@@ -1103,44 +1174,58 @@ if(!pos){el.style.opacity="0";return}
 el.style.opacity=String(Math.min(1,(facing-.28)*3));
 el.style.left=pos.x+"px";el.style.top=pos.y+"px"})}
 let planetTarget=null,planetRandom=null,forestRAF=null;
-function targetTreesByContinent(){
-return TARGET_CONTINENTS.map(c=>S.target.trees.filter(t=>t.l1===c.key)
+/* visiting another user's planet: read-only copy in visitState; own S is
+   never read for display nor written while visiting */
+let visitState=null,visitUser=null;
+function forestState(){return visitState||S}
+function clearVisit(){visitState=null;visitUser=null;
+const bar=$("visitBar");if(bar)bar.style.display="none"}
+function targetTreesByContinent(){const F=forestState();
+return TARGET_CONTINENTS.map(c=>F.target.trees.filter(t=>t.l1===c.key)
 .map(t=>({born:t.born,scale:.62})))}
-function randomTreesByContinent(){
-return RANDOM_CONTINENTS.map((c,i)=>S.rand.trees.filter(t=>(t.lv||0)===i)
+function randomTreesByContinent(){const F=forestState();
+return RANDOM_CONTINENTS.map((c,i)=>F.rand.trees.filter(t=>(t.lv||0)===i)
 .map(t=>({born:t.born,scale:.58*LEVELS[i].s})))}
 function renderForestPage(){
-const byL1={};S.target.trees.forEach(t=>byL1[t.l1]=(byL1[t.l1]||0)+1);
-const doneSys=Object.keys(S.target.sysDone).length,totalSys=Object.keys(systems).length;
+const F=forestState(),visiting=!!visitState;
+const who=visiting?(visitUser.nickname||"TA"):"";
+$("targetPlanetTitle").textContent=visiting?("🎯 "+who+" 的定向星球"):"🎯 定向星球";
+$("randomPlanetTitle").textContent=visiting?("🎲 "+who+" 的随机星球"):"🎲 随机星球";
+$("targetPlanetSub").textContent=visiting?"六个学科大陆 · 只读参观，不会影响你的进度":"六个学科大陆 · 刷完一个知识体系，在对应大陆上种树";
+$("randomPlanetSub").textContent=visiting?"六个树种大陆 · 只读参观，不会影响你的进度":"六个树种大陆 · 每答 10 题种一棵，答对解锁新大陆的树种";
+const byL1={};F.target.trees.forEach(t=>byL1[t.l1]=(byL1[t.l1]||0)+1);
+const doneSys=Object.keys(F.target.sysDone||{}).length,totalSys=Object.keys(systems).length;
 const sysPerL1={},donePerL1={};
 Object.keys(systems).forEach(k=>{const l1=k.split("|")[0];
 sysPerL1[l1]=(sysPerL1[l1]||0)+1;
-if(S.target.sysDone[k])donePerL1[l1]=(donePerL1[l1]||0)+1});
+if(F.target.sysDone&&F.target.sysDone[k])donePerL1[l1]=(donePerL1[l1]||0)+1});
 $("targetChips").innerHTML=
-`<span>已完成体系 <b>${doneSys} / ${totalSys}</b></span><span>共 <b>${S.target.trees.length}</b> 棵树</span>`;
+`<span>已完成体系 <b>${doneSys} / ${totalSys}</b></span><span>共 <b>${F.target.trees.length}</b> 棵树</span>`;
 $("legendTarget").innerHTML=TARGET_CONTINENTS.map(c=>
 `<div class="legendCard"><span class="lcIcon">${treeSVG(c.sp,34)}</span>
 <span class="lcMain"><span class="lcName">${c.label}</span>
 <div class="lcSub">${c.sp.name} · 体系 ${donePerL1[c.key]||0}/${sysPerL1[c.key]||0}</div></span>
 <span class="lcCount"><b>${byL1[c.key]||0}</b><span>棵</span></span></div>`).join("");
-$("emptyTarget").style.display=S.target.trees.length?"none":"";
-const lp=levelProgress(S.rand.correct),lv=LEVELS[lp.i];
-const byLv=LEVELS.map((l,i)=>S.rand.trees.filter(t=>(t.lv||0)===i).length);
+$("emptyTarget").textContent=visiting?"🌱 这颗定向星球上还没有树":"🌱 还没有树，刷完一个知识体系来种第一棵吧";
+$("emptyTarget").style.display=F.target.trees.length?"none":"";
+const lp=levelProgress(F.rand.correct),lv=LEVELS[lp.i];
+const byLv=LEVELS.map((l,i)=>F.rand.trees.filter(t=>(t.lv||0)===i).length);
 $("randomChips").innerHTML=
-`<span>答题 <b>${S.rand.answered}</b> 题</span><span>答对 <b>${S.rand.correct}</b> 题</span>`+
-`<span>共 <b>${S.rand.trees.length}</b> 棵树</span><span>现在种 <b>${lv.name}</b></span>`;
+`<span>答题 <b>${F.rand.answered}</b> 题</span><span>答对 <b>${F.rand.correct}</b> 题</span>`+
+`<span>共 <b>${F.rand.trees.length}</b> 棵树</span><span>${visiting?"正在种":"现在种"} <b>${lv.name}</b></span>`;
 $("randomProgress").innerHTML=lp.next?
 `<span>距解锁「${lp.next.name}」还差答对 <b>${lp.left}</b> 题</span>`+
 `<span class="pbar"><i style="width:${lp.pct}%"></i></span><b>${lp.pct}%</b>`:
-`<span>🎉 已解锁全部树种，现在种「${lv.name}」</span>`;
+`<span>🎉 已解锁全部树种，${visiting?"正在种":"现在种"}「${lv.name}」</span>`;
 $("legendRandom").innerHTML=RANDOM_CONTINENTS.map((c,i)=>{
-const l=LEVELS[i],locked=S.rand.correct<l.need,nowPlanting=i===lp.i;
+const l=LEVELS[i],locked=F.rand.correct<l.need,nowPlanting=i===lp.i;
 const range=i<LEVELS.length-1?`答对 ${l.need}–${LEVELS[i+1].need-1}`:`答对 ${l.need}+`;
 return `<div class="legendCard${locked?" locked":""}"><span class="lcIcon">${treeSVG(l,34*Math.min(1.25,l.s))}</span>
 <span class="lcMain"><span class="lcName">${c.label}${nowPlanting?'<span class="badge now">种植中</span>':locked?'<span class="badge lock">🔒 未解锁</span>':""}</span>
 <div class="lcSub">${range} 种</div></span>
 <span class="lcCount"><b>${byLv[i]}</b><span>棵</span></span></div>`}).join("");
-$("emptyRandom").style.display=S.rand.trees.length?"none":""}
+$("emptyRandom").textContent=visiting?"🌱 这颗随机星球上还没有树":"🌱 还没有树，随机刷满 10 题种下第一棵青松吧";
+$("emptyRandom").style.display=F.rand.trees.length?"none":""}
 function startForest3D(){renderForestPage();
 if(!planetTarget){planetTarget=makePlanet("planetTarget","labelsTarget","labelToggleTarget",
 TARGET_CONTINENTS,targetTreesByContinent);
@@ -1508,6 +1593,7 @@ window.__cloudSync=function(){
 };
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"&&sbUser)pushCloud()});
 /* ----- leaderboard ----- */
+let rankRowsData=[];
 async function renderRank(){
   const list=$("rankList"),bar=$("myRankBar");
   $("sortCorrect").classList.toggle("on",rankSort==="total_correct");
@@ -1528,6 +1614,7 @@ async function renderRank(){
     if(!data||!data.length){
       list.innerHTML='<p style="color:#8a9a7c;font-size:14px;line-height:1.9">还没有人上榜，注册登录刷几道题，你就是第一名 🌲</p>';
     }else{
+      rankRowsData=data;
       list.innerHTML=data.map((r,i)=>{
         const acc=r.total_answered?Math.round(r.total_correct/r.total_answered*100):0;
         const medal=i===0?"🥇":i===1?"🥈":i===2?"🥉":(i+1);
@@ -1537,12 +1624,16 @@ async function renderRank(){
         const aurl=r.avatar_url||(isMe?currentAvatarUrl():"");
         return '<div class="rankRow'+(isMe?" me":"")+'">'
           +'<div class="rankNo'+(i<3?" top":"")+'">'+medal+'</div>'
-          +'<div class="avatar">'+avatarHTML(seed||r.id,aurl)+'</div>'
-          +'<div class="rankMain"><div class="rankName">'+esc(isMe&&sbProfile?sbProfile.nickname:r.nickname)+(isMe?' <span class="badge now">我</span>':"")+'</div>'
-          +(sig?'<div class="rankSig">'+esc(sig)+'</div>':"")
-          +'<div class="rankSub">答题 '+r.total_answered+' · 正确率 '+acc+'% · 🌲 '+r.trees+' 棵</div></div>'
+          +'<button type="button" class="rankUserBtn" data-rank-idx="'+i+'" aria-label="查看 '+(isMe?"我的":esc(r.nickname||"TA")+' 的')+'星球">'
+          +'<span class="avatar">'+avatarHTML(seed||r.id,aurl)+'</span>'
+          +'<span class="rankMain"><span class="rankName" style="display:block">'+esc(isMe&&sbProfile?sbProfile.nickname:r.nickname)+(isMe?' <span class="badge now">我</span>':"")+'</span>'
+          +(sig?'<span class="rankSig" style="display:block">'+esc(sig)+'</span>':"")
+          +'<span class="rankSub" style="display:block">答题 '+r.total_answered+' · 正确率 '+acc+'% · 🌲 '+r.trees+' 棵</span></span>'
+          +'<span class="rankVisitHint">🌍 看星球</span></button>'
           +'<div class="rankNum"><b>'+(rankSort==="trees"?r.trees:r.total_correct)+'</b><span>'+unit+'</span></div></div>';
       }).join("");
+      list.querySelectorAll(".rankUserBtn").forEach(b=>b.onclick=()=>{
+        const r=rankRowsData[Number(b.dataset.rankIdx)];if(r)openUserPop(r)});
     }
     if(sbUser){
       const mine=rankSort==="trees"?treeTotal():S.right;
@@ -1557,6 +1648,105 @@ async function renderRank(){
   }
 }
 window.renderRank=renderRank;
+
+/* ----- visit another user's planet (read-only) -----
+   Clicking a leaderboard avatar/name opens a floating card; entering loads
+   that user's planet progress on demand (one row, leaderboard.progress,
+   exposed by supabase-planet-v3.sql as a planet-only subset). Until that
+   SQL is run the query errors and the card degrades to an overview notice.
+   The visited state is a sanitized deep copy in visitState; own progress S
+   is never mutated, saved, or synced while visiting. */
+const visitProgressCache={};
+let userPopRow=null,userPopProgress=null,userPopState="idle"; /* idle|loading|ready|unavailable|self */
+function sanitizeVisitProgress(p){
+  if(!p||typeof p!=="object")return null;
+  const rand=p.rand||{},target=p.target||{};
+  if(!Array.isArray(rand.trees)||!Array.isArray(target.trees))return null;
+  const num=v=>{const n=Number(v);return isFinite(n)&&n>0?Math.floor(n):0};
+  const born=v=>{const n=Number(v);return isFinite(n)&&n>0?Math.min(n,Date.now()):0};
+  return {v:4,total:num(p.total),right:num(p.right),wrong:{},
+    rand:{answered:num(rand.answered),correct:num(rand.correct),
+      trees:rand.trees.slice(0,3000).map(t=>({born:born(t&&t.born),
+        lv:Math.max(0,Math.min(LEVELS.length-1,Math.floor(Number(t&&t.lv)||0)))}))},
+    target:{qCorrect:{},
+      sysDone:(target.sysDone&&typeof target.sysDone==="object"&&!Array.isArray(target.sysDone))?target.sysDone:{},
+      trees:target.trees.slice(0,3000).filter(t=>t&&SPECIES[t.l1])
+        .map(t=>({l1:t.l1,sys:String(t.sys||""),born:born(t.born)}))}};
+}
+function closeUserPop(){$("userPopModal").style.display="none";userPopRow=null}
+async function openUserPop(r){
+  userPopRow=r;userPopProgress=null;
+  const isMe=!!(sbUser&&r.id===sbUser.id);
+  const nick=(isMe&&sbProfile?sbProfile.nickname:r.nickname)||"学员";
+  const sig=r.signature||(isMe?currentSignature():"");
+  const seed=(isMe&&sbProfile?sbProfile.avatar_seed:r.avatar_seed)||r.id;
+  const aurl=r.avatar_url||(isMe?currentAvatarUrl():"");
+  const acc=r.total_answered?Math.round(r.total_correct/r.total_answered*100):0;
+  $("userPopAvatar").innerHTML=avatarHTML(seed,aurl);
+  $("userPopName").innerHTML=esc(nick)+(isMe?' <span class="badge now">我</span>':"");
+  const sigEl=$("userPopSig");
+  sigEl.textContent=sig||(isMe?"这是你自己的星球 🌲":"还没有个性签名 🌱");
+  sigEl.className="userPopSig"+(sig?"":" empty");
+  $("userPopStats").innerHTML=
+    '<div class="userPopStat"><b>'+(r.total_answered||0)+'</b><span>累计答题</span></div>'
+    +'<div class="userPopStat"><b>'+(r.total_correct||0)+'</b><span>答对</span></div>'
+    +'<div class="userPopStat"><b>'+acc+'%</b><span>正确率</span></div>'
+    +'<div class="userPopStat"><b>'+(r.trees||0)+'</b><span>🌲 森林（棵）</span></div>';
+  const note=$("userPopNote"),enter=$("userPopEnter");
+  note.style.display="none";note.textContent="";
+  $("userPopModal").style.display="";
+  if(isMe){
+    userPopState="self";enter.disabled=false;
+    enter.textContent="🌍 进入我的星球";return;
+  }
+  enter.textContent="🌍 进入他/她的星球";
+  if(visitProgressCache[r.id]){
+    userPopProgress=visitProgressCache[r.id];userPopState="ready";enter.disabled=false;return;
+  }
+  userPopState="loading";enter.disabled=true;enter.textContent="🌍 正在打开星球…";
+  try{
+    if(!sb)throw new Error("offline");
+    const {data,error}=await sb.from("leaderboard").select("progress").eq("id",r.id).maybeSingle();
+    if(error)throw error;
+    const st=sanitizeVisitProgress(data&&data.progress);
+    if(!st)throw new Error("no-progress");
+    visitProgressCache[r.id]=st;
+    if(userPopRow!==r)return; /* popup closed or switched meanwhile */
+    userPopProgress=st;userPopState="ready";enter.disabled=false;
+    enter.textContent="🌍 进入他/她的星球";
+  }catch(e){
+    if(userPopRow!==r)return;
+    userPopState="unavailable";enter.disabled=true;
+    enter.textContent="🌍 进入他/她的星球";
+    note.textContent="🌱 星球参观待开通：管理员在 Supabase 运行 supabase-planet-v3.sql 后，就能进入看 TA 的双星球了。先看上面的种树概览吧。";
+    note.style.display="block";
+  }
+}
+function enterVisitPlanet(){
+  const r=userPopRow;if(!r)return;
+  const isMe=!!(sbUser&&r.id===sbUser.id);
+  closeUserPop();
+  if(isMe){clearVisit();switchView("forest");return}
+  if(userPopState!=="ready"||!userPopProgress)return;
+  visitState=JSON.parse(JSON.stringify(userPopProgress));
+  visitUser={id:r.id,nickname:r.nickname||"学员",signature:r.signature||"",
+    avatar_seed:r.avatar_seed,avatar_url:r.avatar_url||"",
+    total_answered:r.total_answered||0,total_correct:r.total_correct||0,trees:r.trees||0};
+  const acc=visitUser.total_answered?Math.round(visitUser.total_correct/visitUser.total_answered*100):0;
+  $("visitAvatar").innerHTML=avatarHTML(visitUser.avatar_seed||visitUser.id,visitUser.avatar_url);
+  $("visitTitle").textContent="🌍 正在参观 "+visitUser.nickname+" 的星球";
+  $("visitSub").textContent="答题 "+visitUser.total_answered+" · 正确率 "+acc+"% · 🌲 "+visitUser.trees+" 棵 · 只读参观";
+  $("visitBar").style.display="block";
+  switchView("forest");
+}
+$("userPopEnter").onclick=enterVisitPlanet;
+$("userPopClose").onclick=closeUserPop;
+$("userPopCancel").onclick=closeUserPop;
+$("userPopModal").addEventListener("click",e=>{if(e.target===$("userPopModal"))closeUserPop()});
+document.addEventListener("keydown",e=>{
+  if(e.key==="Escape"&&$("userPopModal").style.display!=="none")closeUserPop()});
+$("visitExit").onclick=()=>{clearVisit();switchView("rank")};
+$("visitHome").onclick=()=>{clearVisit();switchView("home")};
 /* ----- profile page ----- */
 function subjectProgressHTML(){
   const byL1={};

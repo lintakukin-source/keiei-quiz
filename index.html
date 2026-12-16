@@ -69,9 +69,23 @@ border:1px solid #e3d5b5;box-shadow:inset 0 0 0 6px rgba(255,255,255,.55),inset 
 .legend{font-size:13px;color:#5a6e4e;margin-top:10px;line-height:2}
 .wrong-item{border-bottom:1.5px dashed #d8e6c8;padding:13px 0;font-size:15px;line-height:1.75}
 small{color:#8a9a7c}
-.musicbar{position:fixed;right:14px;bottom:14px;z-index:5;display:flex;gap:8px;align-items:center;background:rgba(255,253,246,.92);border:2px solid #b9d8a8;border-radius:999px;padding:7px 13px;box-shadow:0 6px 16px rgba(80,120,70,.2);font-size:13px}
-.musicbar button{border:none;background:#57a85a;color:#fff;width:34px;height:34px;border-radius:50%;cursor:pointer;font-size:15px}
-.musicbar input[type=range]{width:74px;accent-color:#57a85a}
+.musicbar{position:fixed;right:14px;bottom:14px;z-index:30;font-size:13px}
+.musicRow{display:flex;gap:8px;align-items:center;background:rgba(255,253,246,.94);border:2px solid #b9d8a8;border-radius:999px;padding:6px 12px 6px 6px;box-shadow:0 6px 16px rgba(80,120,70,.2)}
+.musicRow button{border:none;background:#57a85a;color:#fff;width:36px;height:36px;border-radius:50%;cursor:pointer;font-size:15px;flex:0 0 auto}
+.musicRow #bgmListBtn{background:#eef6e2;color:#2f5d33;border:1.5px solid #cfe3ba;font-size:16px}
+.musicRow input[type=range]{width:70px;accent-color:#57a85a}
+#bgmNow{color:#2f5d33;font-weight:700;white-space:nowrap;max-width:96px;overflow:hidden;text-overflow:ellipsis}
+.musicPanel{display:none;position:absolute;right:0;bottom:calc(100% + 10px);width:min(302px,calc(100vw - 24px));background:rgba(255,253,246,.97);border:2px solid #b9d8a8;border-radius:20px;box-shadow:0 12px 30px rgba(80,120,70,.28);padding:14px}
+.musicbar.open .musicPanel{display:block}
+.musicPanel h3{margin:0 0 4px;font-size:15px;color:#2f5d33}
+.musicPanel p{margin:0 0 10px;font-size:12px;color:#7a8a6c}
+.bgmGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.bgmOpt{display:flex;align-items:center;gap:8px;border:1.5px solid #d8e6c8;background:#fff;border-radius:14px;padding:10px;cursor:pointer;text-align:left;color:#3d4a35;font-size:13.5px;font-weight:700;min-height:48px}
+.bgmOpt .bIco{font-size:19px;flex:0 0 auto}
+.bgmOpt small{display:block;font-weight:400;color:#8a9a7c;font-size:11px;margin-top:1px}
+.bgmOpt.on{background:#e4f3d8;border-color:#57a85a;color:#2f5d33;box-shadow:inset 0 0 0 1px #57a85a}
+.bgmVolRow{display:flex;align-items:center;gap:8px;margin-top:12px;color:#5a6e4e;font-size:12.5px}
+.bgmVolRow input{flex:1;accent-color:#57a85a}
 .pbar{display:inline-block;vertical-align:middle;width:110px;height:10px;background:#e3ecd2;border:1.5px solid #b9d8a8;border-radius:999px;overflow:hidden;margin:0 4px}
 .pbar i{display:block;height:100%;background:linear-gradient(90deg,#7cc45f,#57a85a);border-radius:999px;transition:width .5s}
 .transfer{margin-top:22px;border-top:2px dashed #d8e6c8;padding-top:16px}
@@ -131,7 +145,6 @@ main{padding:14px 10px calc(150px + env(safe-area-inset-bottom))}
 .tree label{min-height:44px;padding:9px 13px;font-size:14px}
 .stats span{padding:6px 11px}
 .musicbar{right:10px;bottom:calc(10px + env(safe-area-inset-bottom))}
-.musicbar button{width:42px;height:42px}
 }
 
 /* ---------- account / leaderboard / profile ---------- */
@@ -449,13 +462,13 @@ nav button .navIcon{margin-right:5px}
   .avatarChoice{min-height:92px}
   .avatarChoice .aFace{width:48px;height:48px}
   .avatarChoice .aName{font-size:11.5px;white-space:nowrap}
-  /* BGM: small round button, slider expands on tap */
-  .musicbar{right:12px;bottom:calc(12px + env(safe-area-inset-bottom));gap:0;padding:4px;border-width:1.5px}
-  .musicbar>span{display:none}
-  .musicbar button{width:42px;height:42px;font-size:15px;flex:0 0 auto}
-  .musicbar input[type=range]{width:0;opacity:0;margin:0;pointer-events:none;transition:width .25s,opacity .25s,margin .25s}
-  .musicbar.open{gap:8px;padding:4px 12px 4px 4px}
-  .musicbar.open input[type=range]{width:68px;opacity:1;pointer-events:auto}
+  /* BGM: compact pill; track panel pops above, never covers main content for long */
+  .musicbar{right:12px;bottom:calc(12px + env(safe-area-inset-bottom))}
+  .musicRow{padding:4px;gap:6px}
+  .musicRow button{width:42px;height:42px}
+  .musicRow input[type=range],#bgmNow{display:none}
+  .musicPanel{width:min(292px,calc(100vw - 24px));padding:12px}
+  .bgmOpt{min-height:50px;padding:9px}
 }
 @media(max-width:380px){
   header h1{font-size:20px}
@@ -567,11 +580,18 @@ nav button .navIcon{margin-right:5px}
 <div class="targetMsg" id="targetMsg">请先勾选至少一个章节，再开始刷题。</div>
 <div class="targetFoot"><button class="big" id="startTarget">开始定向刷题 🌱</button><button class="ghost" id="targetCancel" type="button">取消</button></div>
 </div></div>
-<div class="musicbar"><span>🎵</span><button id="bgmBtn" title="背景音乐开关">▶</button><input type="range" id="bgmVol" min="0" max="100" value="45" title="音量"></div>
+<div class="musicbar" id="musicbar">
+<div class="musicPanel" id="bgmPanel" aria-label="专注音乐选择">
+<h3>🎧 专注音乐</h3><p>选一首开始播放，再点播放键暂停</p>
+<div class="bgmGrid" id="bgmGrid"></div>
+<div class="bgmVolRow"><span>🔈 音量</span><input type="range" id="bgmVol" min="0" max="100" value="45" title="音量"></div>
+</div>
+<div class="musicRow"><button id="bgmBtn" title="播放 / 暂停" aria-label="播放或暂停背景音乐">▶</button><span id="bgmNow">森林治愈</span><button id="bgmListBtn" title="选择音乐" aria-label="选择专注音乐">🎵</button></div>
+</div>
 <script>
 /* auto-update: compare embedded BUILD_VERSION with version.json on the server;
    if the server is newer, reload once with a version param (sessionStorage guards loops) */
-window.BUILD_VERSION="2026-12-16.11";
+window.BUILD_VERSION="2026-12-16.12";
 (function(){
   try{
     var tried=sessionStorage.getItem("keieiUpdateTried");
@@ -652,16 +672,113 @@ function sfxPlant(){const t=audio().currentTime;[523.3,659.3,784,1046.5,1318.5].
 const SCALE=[261.6,293.7,329.6,392,440,523.3,587.3,659.3];
 const MELODY=[0,2,4,5,4,2,1,2,0,2,4,7,5,4,2,1,0,2,4,5,4,2,1,0];
 const CHORDS=[[130.8,196,261.6],[110,164.8,220],[87.3,130.8,174.6],[98,146.8,196]];
-function bgmTick(){if(!bgmOn)return;const ac=audio(),t=ac.currentTime+.05,s=bgmStep;
-if(s%6===0)CHORDS[(s/6)%4].forEach(f=>tone(f,t,3.4,"sine",.16,bgmGain));
-tone(SCALE[MELODY[s%MELODY.length]],t,1.15,"triangle",.34,bgmGain);
-if(s%3===2)tone(SCALE[MELODY[s%MELODY.length]]*2,t,.7,"sine",.07,bgmGain);
-bgmStep++;bgmTimer=setTimeout(bgmTick,560)}
-document.getElementById("bgmBtn").onclick=e=>{audio();bgmOn=!bgmOn;e.target.textContent=bgmOn?"⏸":"▶";if(bgmOn)bgmTick();else clearTimeout(bgmTimer)};
-document.getElementById("bgmVol").oninput=e=>{audio();bgmGain.gain.value=(e.target.value/100)*.16};
-(function(){const bar=document.querySelector(".musicbar");if(!bar)return;
-bar.addEventListener("click",e=>{e.stopPropagation();bar.classList.add("open")});
-document.addEventListener("click",e=>{if(!bar.contains(e.target))bar.classList.remove("open")})})();
+/* BGM library: 3 focus music tracks + 3 white-noise soundscapes,
+   all synthesized locally with WebAudio (single file, works offline). */
+const BGM_TRACKS=[
+ {id:"healing",icon:"🌲",name:"森林治愈",sub:"原有治愈曲"},
+ {id:"piano",icon:"🎹",name:"专注钢琴",sub:"轻柔钢琴旋律"},
+ {id:"lofi",icon:"☕",name:"Lo-fi 氛围",sub:"温暖和弦垫底"},
+ {id:"rain",icon:"🌧️",name:"雨声",sub:"白噪音 · 安神"},
+ {id:"stream",icon:"🍃",name:"森林溪流",sub:"白噪音 · 鸟鸣"},
+ {id:"ocean",icon:"🌊",name:"海洋海浪",sub:"白噪音 · 潮汐"}];
+let bgmTrack="healing",bgmNodes=[],bgmGen=0;
+try{const _t=localStorage.getItem("keieiBgmTrack");if(BGM_TRACKS.some(x=>x.id===_t))bgmTrack=_t}catch(e){}
+function bgmVolVal(){try{const v=parseInt(localStorage.getItem("keieiBgmVol"),10);if(v>=0&&v<=100)return v}catch(e){}return 45}
+function applyBgmVol(){if(bgmGain)bgmGain.gain.value=(bgmVolVal()/100)*.16}
+const _audio=audio;audio=function(){const ac=_audio();applyBgmVol();return ac};
+function pianoTone(f,t0,dur,vol,dest){[[1,1],[2,.42],[3,.16],[4,.06]].forEach(([m,a])=>{
+ const ac=audio(),o=ac.createOscillator(),g=ac.createGain();o.type="sine";o.frequency.value=f*m;
+ g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(vol*a,t0+.012);
+ g.gain.exponentialRampToValueAtTime(.0001,t0+dur*(m===1?1:.55));
+ o.connect(g);g.connect(dest);o.start(t0);o.stop(t0+dur+.05)})}
+let _noiseBuf=null;
+function noiseBuffer(){const ac=audio();if(_noiseBuf)return _noiseBuf;
+ const n=ac.sampleRate*3,buf=ac.createBuffer(1,n,ac.sampleRate),d=buf.getChannelData(0);
+ let b0=0,b1=0,b2=0; /* pink-ish noise: softer than pure white */
+ for(let i=0;i<n;i++){const w=Math.random()*2-1;
+  b0=.997*b0+.029*w;b1=.985*b1+.032*w;b2=.95*b2+.048*w;
+  d[i]=(b0+b1+b2+w*.05)*2.6}
+ _noiseBuf=buf;return buf}
+function noiseLayer(dest,{type="lowpass",freq=900,q=.6,gain=.3,lfoHz=0,lfoDepth=0,fLfoHz=0,fLfoDepth=0}={}){
+ const ac=audio(),src=ac.createBufferSource();src.buffer=noiseBuffer();src.loop=true;
+ const fl=ac.createBiquadFilter();fl.type=type;fl.frequency.value=freq;fl.Q.value=q;
+ const g=ac.createGain();g.gain.value=gain;
+ src.connect(fl);fl.connect(g);g.connect(dest);src.start();
+ const nodes=[src];
+ if(lfoHz){const o=ac.createOscillator(),og=ac.createGain();o.frequency.value=lfoHz;og.gain.value=lfoDepth;
+  o.connect(og);og.connect(g.gain);o.start();nodes.push(o)}
+ if(fLfoHz){const o=ac.createOscillator(),og=ac.createGain();o.frequency.value=fLfoHz;og.gain.value=fLfoDepth;
+  o.connect(og);og.connect(fl.frequency);o.start();nodes.push(o)}
+ bgmNodes.push(...nodes);return g}
+function birdChirp(dest){const ac=audio(),t=ac.currentTime+.05,o=ac.createOscillator(),g=ac.createGain();
+ const f0=2600+Math.random()*1200;o.type="sine";
+ o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f0*1.35,t+.09);
+ o.frequency.exponentialRampToValueAtTime(f0*.92,t+.2);
+ g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.035,t+.03);
+ g.gain.exponentialRampToValueAtTime(.0001,t+.24);
+ o.connect(g);g.connect(dest);o.start(t);o.stop(t+.3)}
+function stopBgmSound(){clearTimeout(bgmTimer);bgmTimer=null;
+ bgmNodes.forEach(n=>{try{n.stop()}catch(e){}try{n.disconnect()}catch(e){}});bgmNodes=[]}
+const PIANO_CHORDS=[[220,261.6,329.6],[174.6,220,261.6],[196,246.9,293.7],[164.8,196,246.9]];
+const PIANO_MEL=[4,5,7,5,4,2,4,-1,5,4,2,1,2,4,-1,-1];
+const LOFI_CHORDS=[[174.6,220,261.6,329.6],[146.8,174.6,220,261.6],[130.8,164.8,196,246.9],[164.8,196,246.9,293.7]];
+function bgmTick(gen){if(!bgmOn||gen!==bgmGen)return;const ac=audio(),t=ac.currentTime+.05,s=bgmStep;
+ if(bgmTrack==="piano"){
+  if(s%8===0)PIANO_CHORDS[(s/8)%4].forEach((f,i)=>pianoTone(f,t+i*.14,4.6,.13,bgmGain));
+  const m=PIANO_MEL[s%PIANO_MEL.length];
+  if(m>=0)pianoTone(SCALE[m]*2,t,1.9,.16,bgmGain);
+  if(s%4===2)pianoTone(PIANO_CHORDS[Math.floor(s/8)%4][0]/2,t,2.4,.10,bgmGain);
+  bgmStep++;bgmTimer=setTimeout(()=>bgmTick(gen),620);return}
+ if(bgmTrack==="lofi"){
+  if(s%8===0){LOFI_CHORDS[(s/8)%4].forEach(f=>tone(f,t,5.6,"sine",.085,bgmGain));
+   tone(LOFI_CHORDS[(s/8)%4][0]/2,t,5.6,"triangle",.11,bgmGain)}
+  if(s%2===0)tone(LOFI_CHORDS[Math.floor(s/8)%4][(s/2)%4]*2,t,1.4,"sine",.045,bgmGain);
+  bgmStep++;bgmTimer=setTimeout(()=>bgmTick(gen),700);return}
+ if(s%6===0)CHORDS[(s/6)%4].forEach(f=>tone(f,t,3.4,"sine",.16,bgmGain));
+ tone(SCALE[MELODY[s%MELODY.length]],t,1.15,"triangle",.34,bgmGain);
+ if(s%3===2)tone(SCALE[MELODY[s%MELODY.length]]*2,t,.7,"sine",.07,bgmGain);
+ bgmStep++;bgmTimer=setTimeout(()=>bgmTick(gen),560)}
+function startBgmSound(){stopBgmSound();const gen=++bgmGen;bgmStep=0;audio();
+ if(bgmTrack==="rain"){
+  noiseLayer(bgmGain,{type:"lowpass",freq:950,gain:.52,lfoHz:.07,lfoDepth:.07});
+  noiseLayer(bgmGain,{type:"bandpass",freq:2600,q:.5,gain:.10,lfoHz:.13,lfoDepth:.025});
+  return}
+ if(bgmTrack==="stream"){
+  noiseLayer(bgmGain,{type:"bandpass",freq:750,q:.7,gain:.42,fLfoHz:.11,fLfoDepth:260,lfoHz:.09,lfoDepth:.05});
+  noiseLayer(bgmGain,{type:"highpass",freq:3200,gain:.035});
+  (function chirp(){if(!bgmOn||gen!==bgmGen||bgmTrack!=="stream")return;
+   if(Math.random()<.75)birdChirp(bgmGain);
+   bgmTimer=setTimeout(chirp,3500+Math.random()*5500)})();
+  return}
+ if(bgmTrack==="ocean"){
+  noiseLayer(bgmGain,{type:"lowpass",freq:480,gain:.40,lfoHz:.09,lfoDepth:.26,fLfoHz:.09,fLfoDepth:170});
+  noiseLayer(bgmGain,{type:"bandpass",freq:950,q:.6,gain:.10,lfoHz:.09,lfoDepth:.07});
+  return}
+ bgmTick(gen)}
+function renderBgmUI(){
+ document.getElementById("bgmBtn").textContent=bgmOn?"⏸":"▶";
+ const cur=BGM_TRACKS.find(x=>x.id===bgmTrack);
+ document.getElementById("bgmNow").textContent=cur?cur.name:"";
+ document.querySelectorAll(".bgmOpt").forEach(b=>b.classList.toggle("on",b.dataset.track===bgmTrack))}
+function selectBgmTrack(id,play){if(!BGM_TRACKS.some(x=>x.id===id))return;
+ bgmTrack=id;try{localStorage.setItem("keieiBgmTrack",id)}catch(e){}
+ if(play){bgmOn=true;startBgmSound()}else if(bgmOn){startBgmSound()}
+ renderBgmUI()}
+(function initBgm(){
+ const grid=document.getElementById("bgmGrid");
+ BGM_TRACKS.forEach(tr=>{const b=document.createElement("button");
+  b.type="button";b.className="bgmOpt";b.dataset.track=tr.id;
+  b.innerHTML=`<span class="bIco">${tr.icon}</span><span>${tr.name}<small>${tr.sub}</small></span>`;
+  b.onclick=()=>selectBgmTrack(tr.id,true);grid.appendChild(b)});
+ const vol=document.getElementById("bgmVol");vol.value=bgmVolVal();
+ vol.oninput=e=>{try{localStorage.setItem("keieiBgmVol",e.target.value)}catch(err){}applyBgmVol()};
+ document.getElementById("bgmBtn").onclick=()=>{bgmOn=!bgmOn;
+  if(bgmOn)startBgmSound();else{bgmGen++;stopBgmSound()}renderBgmUI()};
+ const bar=document.getElementById("musicbar");
+ document.getElementById("bgmListBtn").onclick=e=>{e.stopPropagation();bar.classList.toggle("open")};
+ bar.addEventListener("click",e=>e.stopPropagation());
+ document.addEventListener("click",e=>{if(!bar.contains(e.target))bar.classList.remove("open")});
+ renderBgmUI()})();
 /* ---------- state v4: keep all progress; each random tree records its planting level ---------- */
 function freshState(){return {v:4,total:0,right:0,wrong:{},
 rand:{answered:0,correct:0,trees:[]},target:{qCorrect:{},sysDone:{},trees:[]}}}

@@ -235,6 +235,39 @@ header h1{font-size:23px}
 .modeGrid{grid-template-columns:1fr}
 .welcomeCard h1{font-size:32px}
 }
+
+/* ---------- profile card / animal avatars ---------- */
+.avatar{overflow:hidden}
+.avatar svg,.avatar img{width:100%;height:100%;display:block;object-fit:cover}
+.profileCard{position:relative;overflow:hidden;border-radius:22px;padding:22px 18px 18px;margin-bottom:16px;text-align:center;
+background:linear-gradient(160deg,#dff2d8,#eef6e2 55%,#fdf3d8);border:2px solid #b9d8a8;box-shadow:0 8px 22px rgba(80,120,70,.16)}
+.profileCard:before{content:"🌲 🌿 🌸";position:absolute;top:10px;left:14px;font-size:14px;opacity:.55;letter-spacing:4px}
+.profileCard:after{content:"🍃 🌰 🌲";position:absolute;bottom:10px;right:14px;font-size:14px;opacity:.55;letter-spacing:4px}
+.profileAvatar{width:92px;height:92px;margin:2px auto 10px;border-radius:50%;overflow:hidden;background:#eef6e2;
+border:4px solid #fff;box-shadow:0 6px 16px rgba(80,120,70,.3);display:flex;align-items:center;justify-content:center;font-size:48px}
+.profileAvatar svg,.profileAvatar img{width:100%;height:100%;display:block;object-fit:cover}
+.profileName{font-size:22px;font-weight:800;color:#2f5d33;line-height:1.35;word-break:break-word}
+.profileSig{font-size:14px;color:#5a6e4e;line-height:1.7;margin-top:3px;word-break:break-word}
+.profileSig.empty{color:#a3b393}
+.profileMail{font-size:12px;color:#8a9a7c;margin-top:5px}
+.profileEditBtn{margin-top:13px;position:relative;z-index:1}
+.profileEditor{border:2px dashed #b9d8a8;border-radius:20px;padding:16px;margin-bottom:16px;background:rgba(255,255,255,.72)}
+.avatarGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:8px 0 4px}
+.avatarChoice{border:2.5px solid #e0eccf;background:#fff;border-radius:18px;padding:8px 4px 6px;cursor:pointer;font-family:inherit;
+display:flex;flex-direction:column;align-items:center;gap:4px;transition:.13s;color:#5a6e4e}
+.avatarChoice .aFace{width:56px;height:56px;border-radius:50%;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:30px;background:#eef6e2}
+.avatarChoice .aFace svg,.avatarChoice .aFace img{width:100%;height:100%;display:block;object-fit:cover}
+.avatarChoice .aName{font-size:12px;font-weight:700}
+.avatarChoice:active{transform:scale(.96)}
+.avatarChoice.selected{border-color:#57a85a;background:#dff2d8;box-shadow:0 3px 0 #57a85a;color:#2f5d33}
+.avatarUpload{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:100%}
+.avatarUpload .aFace{font-size:26px;background:#fdf3d8}
+.profileMsg{font-size:13.5px;line-height:1.7;margin-top:10px;padding:9px 12px;border-radius:12px;display:none}
+.profileMsg.err{display:block;background:#fbe3dc;color:#a03d24}
+.profileMsg.ok{display:block;background:#dff2d8;color:#2f5d33}
+.rankSig{font-size:12px;color:#7d9270;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:640px){.avatarGrid{grid-template-columns:repeat(4,1fr);gap:8px}.avatarChoice .aFace{width:50px;height:50px}}
+
 /* ---------- v6: one-tap quiz entry / target picker modal ---------- */
 .modeCard .mStatus{display:block;font-size:12.5px;color:#6b7d5e;line-height:1.7}
 .modeCard .mGo{display:block;margin-top:auto;padding-top:9px;font-size:12.5px;font-weight:800;color:#57a85a}
@@ -352,7 +385,7 @@ header h1{font-size:23px}
 <script>
 /* auto-update: compare embedded BUILD_VERSION with version.json on the server;
    if the server is newer, reload once with a version param (sessionStorage guards loops) */
-window.BUILD_VERSION="2026-12-16.8";
+window.BUILD_VERSION="2026-12-16.9";
 (function(){
   try{
     var tried=sessionStorage.getItem("keieiUpdateTried");
@@ -837,8 +870,121 @@ let sb=null,sbUser=null,sbProfile=null,syncTimer=null,authMode="otp",syncingFor=
 try{if(window.supabase&&window.supabase.createClient)sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{detectSessionInUrl:true,persistSession:true,autoRefreshToken:true}})}catch(e){sb=null}
 const AVATARS=["🌲","🌸","🍁","🌿","🎋","🌻","🍀","🌰","🦉","🐿️","🦊","🐰"];
 function avatarOf(seed){let h=0;const s=String(seed||"keiei");for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))>>>0;return AVATARS[h%AVATARS.length]}
+/* 8 preset forest-animal avatars, inline SVG (no external images).
+   Stored in profiles.avatar_seed as "animal:<id>"; uploaded photos go to
+   avatar_url (or progress.__profile until the v2 SQL is run). */
+const ANIMAL_AVATARS=[
+ {id:"squirrel",name:"松鼠"},{id:"rabbit",name:"兔子"},{id:"fox",name:"狐狸"},{id:"owl",name:"猫头鹰"},
+ {id:"bear",name:"小熊"},{id:"deer",name:"小鹿"},{id:"hedgehog",name:"刺猬"},{id:"raccoon",name:"浣熊"}];
+function animalAvatarSVG(id){
+  const eyes='<circle cx="38" cy="54" r="4.2" fill="#3a2e26"/><circle cx="62" cy="54" r="4.2" fill="#3a2e26"/>'
+    +'<circle cx="39.5" cy="52.5" r="1.4" fill="#fff"/><circle cx="63.5" cy="52.5" r="1.4" fill="#fff"/>';
+  const blush='<ellipse cx="27" cy="65" rx="6" ry="3.6" fill="#f6a8a0" opacity=".65"/><ellipse cx="73" cy="65" rx="6" ry="3.6" fill="#f6a8a0" opacity=".65"/>';
+  const leaf='<path d="M50 12 q10 -8 16 -2 q-3 9 -13 8 q-4 0 -3 -6z" fill="#57a85a"/><path d="M51 15 q6 -3 12 -3" stroke="#3d7d40" stroke-width="1.6" fill="none"/>';
+  let bg="#dff2d8",body="";
+  if(id==="squirrel"){bg="#fdeeda";body=
+    '<path d="M28 30 L22 10 L40 20z" fill="#c96f35"/><path d="M72 30 L78 10 L60 20z" fill="#c96f35"/>'
+    +'<path d="M29 27 L26 16 L36 21z" fill="#f6c9a0"/><path d="M71 27 L74 16 L64 21z" fill="#f6c9a0"/>'
+    +'<circle cx="50" cy="56" r="34" fill="#e08a4c"/><ellipse cx="50" cy="68" rx="19" ry="15" fill="#fdf0dd"/>'
+    +eyes+blush+'<ellipse cx="50" cy="63" rx="4.6" ry="3.4" fill="#8a4b2a"/>'
+    +'<rect x="46" y="67" width="8" height="8" rx="2" fill="#fff" stroke="#e0cbb2"/><path d="M50 67v8" stroke="#e0cbb2" stroke-width="1.4"/>'+leaf;}
+  else if(id==="rabbit"){bg="#e8f2e4";body=
+    '<ellipse cx="35" cy="24" rx="9" ry="22" fill="#cfd6cf" transform="rotate(-9 35 24)"/><ellipse cx="65" cy="24" rx="9" ry="22" fill="#cfd6cf" transform="rotate(9 65 24)"/>'
+    +'<ellipse cx="35" cy="26" rx="4.6" ry="15" fill="#f8c8d4" transform="rotate(-9 35 26)"/><ellipse cx="65" cy="26" rx="4.6" ry="15" fill="#f8c8d4" transform="rotate(9 65 26)"/>'
+    +'<circle cx="50" cy="60" r="32" fill="#eef1ec"/><ellipse cx="50" cy="71" rx="17" ry="13" fill="#fff"/>'
+    +'<circle cx="38" cy="57" r="4.2" fill="#3a2e26"/><circle cx="62" cy="57" r="4.2" fill="#3a2e26"/><circle cx="39.5" cy="55.5" r="1.4" fill="#fff"/><circle cx="63.5" cy="55.5" r="1.4" fill="#fff"/>'
+    +blush+'<path d="M46 66 q4 -3 8 0 q-1 4 -4 4 q-3 0 -4 -4z" fill="#ef8fa8"/>'
+    +'<rect x="46.5" y="71" width="7" height="7" rx="2" fill="#fff" stroke="#e3d5d5"/>';}
+  else if(id==="fox"){bg="#fdeeda";body=
+    '<path d="M24 42 L18 12 L46 26z" fill="#d96f32"/><path d="M76 42 L82 12 L54 26z" fill="#d96f32"/>'
+    +'<path d="M27 36 L24 20 L40 28z" fill="#5a3a2a"/><path d="M73 36 L76 20 L60 28z" fill="#5a3a2a"/>'
+    +'<circle cx="50" cy="56" r="34" fill="#ef8a45"/>'
+    +'<path d="M20 58 q6 26 30 30 q24 -4 30 -30 q-12 8 -30 8 q-18 0 -30 -8z" fill="#fff6ea"/>'
+    +eyes+blush+'<ellipse cx="50" cy="70" rx="5" ry="3.8" fill="#4a2e20"/>'
+    +'<path d="M50 74 q0 4 -5 5 M50 74 q0 4 5 5" stroke="#b07a55" stroke-width="1.8" fill="none" stroke-linecap="round"/>';}
+  else if(id==="owl"){bg="#e2efe9";body=
+    '<path d="M26 30 q-6 -12 4 -16 q4 8 10 10z" fill="#7a5c40"/><path d="M74 30 q6 -12 -4 -16 q-4 8 -10 10z" fill="#7a5c40"/>'
+    +'<ellipse cx="50" cy="56" rx="33" ry="36" fill="#96714e"/>'
+    +'<ellipse cx="50" cy="72" rx="19" ry="16" fill="#f3e4cb"/>'
+    +'<circle cx="37" cy="50" r="12.5" fill="#fff6ea"/><circle cx="63" cy="50" r="12.5" fill="#fff6ea"/>'
+    +'<circle cx="37" cy="50" r="6" fill="#3a2e26"/><circle cx="63" cy="50" r="6" fill="#3a2e26"/>'
+    +'<circle cx="39" cy="47.5" r="2" fill="#fff"/><circle cx="65" cy="47.5" r="2" fill="#fff"/>'
+    +'<path d="M44 60 h12 l-6 8z" fill="#f2a541"/>'
+    +'<path d="M38 78 q4 4 8 0 M54 78 q4 4 8 0 M46 84 q4 4 8 0" stroke="#c9a877" stroke-width="2" fill="none" stroke-linecap="round"/>';}
+  else if(id==="bear"){bg="#f3ead9";body=
+    '<circle cx="26" cy="30" r="13" fill="#8a5f3d"/><circle cx="74" cy="30" r="13" fill="#8a5f3d"/>'
+    +'<circle cx="26" cy="30" r="6.5" fill="#e8c9a8"/><circle cx="74" cy="30" r="6.5" fill="#e8c9a8"/>'
+    +'<circle cx="50" cy="57" r="34" fill="#a9744a"/><ellipse cx="50" cy="69" rx="18" ry="14" fill="#f0dcbc"/>'
+    +eyes+blush+'<ellipse cx="50" cy="64" rx="6" ry="4.4" fill="#4a3220"/>'
+    +'<path d="M50 68 v4 M50 72 q-1 4 -6 4 M50 72 q1 4 6 4" stroke="#7a5636" stroke-width="1.9" fill="none" stroke-linecap="round"/>'+leaf;}
+  else if(id==="deer"){bg="#e9f3dc";body=
+    '<path d="M32 28 q-12 -4 -13 -18 M27 18 q-8 0 -12 -6 M30 24 q-9 2 -15 -2" stroke="#a97c50" stroke-width="4" fill="none" stroke-linecap="round"/>'
+    +'<path d="M68 28 q12 -4 13 -18 M73 18 q8 0 12 -6 M70 24 q9 2 15 -2" stroke="#a97c50" stroke-width="4" fill="none" stroke-linecap="round"/>'
+    +'<ellipse cx="23" cy="44" rx="10" ry="6" fill="#c98d5a" transform="rotate(-32 23 44)"/><ellipse cx="77" cy="44" rx="10" ry="6" fill="#c98d5a" transform="rotate(32 77 44)"/>'
+    +'<circle cx="50" cy="58" r="33" fill="#d9a066"/><ellipse cx="50" cy="71" rx="17" ry="13" fill="#fdf0dd"/>'
+    +'<circle cx="34" cy="40" r="3" fill="#f6e3c8"/><circle cx="66" cy="40" r="3" fill="#f6e3c8"/><circle cx="50" cy="34" r="2.6" fill="#f6e3c8"/>'
+    +eyes+blush+'<ellipse cx="50" cy="67" rx="5" ry="3.8" fill="#7a4a2e"/>'
+    +'<path d="M50 71 q0 4 -5 4 M50 71 q0 4 5 4" stroke="#a97c50" stroke-width="1.8" fill="none" stroke-linecap="round"/>';}
+  else if(id==="hedgehog"){bg="#eef0dc";body=
+    '<path d="M50 8 L58 22 L72 14 L74 30 L89 28 L84 43 L97 50 L86 60 L94 73 L80 76 L82 90 L67 85 L60 97 L50 88 L40 97 L33 85 L18 90 L20 76 L6 73 L14 60 L3 50 L16 43 L11 28 L26 30 L28 14 L42 22z" fill="#7a5c40"/>'
+    +'<ellipse cx="50" cy="58" rx="29" ry="27" fill="#f6e7d2"/>'
+    +eyes+blush+'<ellipse cx="50" cy="65" rx="4.8" ry="3.6" fill="#5a4030"/>'
+    +'<path d="M50 69 q0 4 -5 4 M50 69 q0 4 5 4" stroke="#b08a63" stroke-width="1.8" fill="none" stroke-linecap="round"/>'
+    +'<circle cx="68" cy="30" r="5" fill="#e2574c"/><circle cx="66.5" cy="28.5" r="1.6" fill="#ffb3ab"/>';}
+  else if(id==="raccoon"){bg="#e6ecec";body=
+    '<path d="M27 34 L22 14 L42 24z" fill="#7d8a8c"/><path d="M73 34 L78 14 L58 24z" fill="#7d8a8c"/>'
+    +'<path d="M29 30 L27 20 L37 25z" fill="#f2d7d7"/><path d="M71 30 L73 20 L63 25z" fill="#f2d7d7"/>'
+    +'<circle cx="50" cy="57" r="34" fill="#a9b4b4"/>'
+    +'<path d="M18 52 q14 -12 32 -4 q18 -8 32 4 q-4 14 -18 15 q-14 -6 -28 0 q-14 -1 -18 -15z" fill="#5c6a6c"/>'
+    +'<ellipse cx="50" cy="72" rx="17" ry="13" fill="#f4f1e8"/>'
+    +'<circle cx="38" cy="55" r="4.4" fill="#fff"/><circle cx="62" cy="55" r="4.4" fill="#fff"/>'
+    +'<circle cx="38" cy="55" r="2.6" fill="#2e2a26"/><circle cx="62" cy="55" r="2.6" fill="#2e2a26"/>'
+    +blush+'<ellipse cx="50" cy="68" rx="5" ry="3.8" fill="#3d3430"/>'
+    +'<path d="M50 72 q0 4 -5 4 M50 72 q0 4 5 4" stroke="#8a9a9a" stroke-width="1.8" fill="none" stroke-linecap="round"/>';}
+  else return animalAvatarSVG("squirrel");
+  return '<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="森系动物头像">'
+    +'<circle cx="50" cy="50" r="50" fill="'+bg+'"/>'
+    +'<circle cx="16" cy="84" r="10" fill="#b9d8a8" opacity=".7"/><circle cx="86" cy="86" r="12" fill="#b9d8a8" opacity=".7"/>'
+    +body+'</svg>';
+}
+function isAnimalSeed(seed){return typeof seed==="string"&&seed.indexOf("animal:")===0
+  &&ANIMAL_AVATARS.some(a=>a.id===seed.slice(7))}
+function validAvatarUrl(u){return typeof u==="string"
+  &&(/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(u)||/^https:\/\//.test(u))}
+/* avatar HTML for any user: uploaded photo > chosen animal > legacy emoji */
+function avatarHTML(seed,url){
+  if(validAvatarUrl(url))return '<img src="'+esc(url)+'" alt="头像">';
+  if(isAnimalSeed(seed))return animalAvatarSVG(seed.slice(7));
+  return avatarOf(seed);
+}
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function treeTotal(){return S.target.trees.length+S.rand.trees.length}
+
+/* ----- profile card (username / signature / avatar) -----
+   signature + uploaded avatar live in profiles.signature/avatar_url once
+   supabase-profile-v2.sql has been run; before that they degrade into
+   progress.__profile (+ a localStorage backup) so nothing errors. */
+let profileColsV2=false;
+function profileCardBackupKey(){return "keieiProfileCard:"+((sbUser&&sbUser.id)||"")}
+function currentSignature(){return (sbProfile&&sbProfile.signature)||""}
+function currentAvatarUrl(){return (sbProfile&&sbProfile.avatar_url)||""}
+function applyProfileCard(prof){
+  if(!prof)return;
+  profileColsV2=("signature" in prof)||("avatar_url" in prof);
+  const embedded=(prof.progress&&prof.progress.__profile)||{};
+  let backup={};
+  try{backup=JSON.parse(localStorage.getItem(profileCardBackupKey())||"{}")}catch(e){}
+  prof.signature=prof.signature||embedded.signature||backup.signature||"";
+  prof.avatar_url=prof.avatar_url||embedded.avatar_url||backup.avatar_url||"";
+  if(backup.avatar_seed&&!isAnimalSeed(prof.avatar_seed)&&prof.avatar_seed!==backup.avatar_seed
+     &&String(prof.avatar_seed||"").indexOf("animal:")!==0)prof.avatar_seed=backup.avatar_seed;
+}
+function backupProfileCard(){
+  if(!sbUser||!sbProfile)return;
+  try{localStorage.setItem(profileCardBackupKey(),JSON.stringify({
+    signature:currentSignature(),avatar_url:currentAvatarUrl(),
+    avatar_seed:sbProfile.avatar_seed||""}))}catch(e){}
+}
 function validProgress(p){return p&&typeof p.total==="number"&&p.rand&&p.target&&Array.isArray(p.rand.trees)&&Array.isArray(p.target.trees)}
 function mergeProgress(local,cloud){
   if(!validProgress(cloud))return local;
@@ -992,12 +1138,12 @@ async function ensureProfileAndSync(){
       const nick=localStorage.getItem("keieiPendingNick")
         ||(sbUser.user_metadata&&sbUser.user_metadata.nickname)||(sbUser.email||"学员").split("@")[0];
       try{localStorage.removeItem("keieiPendingNick")}catch(e){}
-      const ins={id:sbUser.id,nickname:nick,avatar_seed:sbUser.id,
+      const ins={id:sbUser.id,nickname:nick,avatar_seed:"animal:"+ANIMAL_AVATARS[Math.abs([...sbUser.id].reduce((a,c)=>a+c.charCodeAt(0),0))%ANIMAL_AVATARS.length].id,
         total_answered:S.total,total_correct:S.right,trees:treeTotal(),progress:S};
       const {data,error}=await sb.from("profiles").insert(ins).select().single();
       if(error)throw error;prof=data;
     }
-    sbProfile=prof;
+    sbProfile=prof;applyProfileCard(sbProfile);backupProfileCard();
     const pendingNick=localStorage.getItem("keieiPendingNick");
     if(pendingNick){try{localStorage.removeItem("keieiPendingNick")}catch(e){}
       if(sbProfile.nickname!==pendingNick)sbProfile.nickname=pendingNick;}
@@ -1013,15 +1159,37 @@ async function ensureProfileAndSync(){
   }catch(e){console.warn("cloud sync init failed",e);syncingFor=null}
 }
 async function pushCloud(){
-  if(!sb||!sbUser)return;
-  const row={id:sbUser.id,
+  if(!sb||!sbUser)return false;
+  backupProfileCard();
+  const base={id:sbUser.id,
     nickname:(sbProfile&&sbProfile.nickname)||(sbUser.user_metadata&&sbUser.user_metadata.nickname)||"学员",
     avatar_seed:(sbProfile&&sbProfile.avatar_seed)||sbUser.id,
-    total_answered:S.total,total_correct:S.right,trees:treeTotal(),progress:S};
-  try{
-    const {data,error}=await sb.from("profiles").upsert(row,{onConflict:"id"}).select().single();
-    if(!error&&data)sbProfile=data;
-  }catch(e){console.warn("pushCloud failed",e)}
+    total_answered:S.total,total_correct:S.right,trees:treeTotal()};
+  const card={signature:currentSignature(),avatar_url:currentAvatarUrl()};
+  const attempts=profileColsV2
+    ?[Object.assign({},base,card,{progress:S}),
+      Object.assign({},base,{progress:Object.assign({},S,{__profile:card})})]
+    :[Object.assign({},base,{progress:Object.assign({},S,{__profile:card})})];
+  for(let i=0;i<attempts.length;i++){
+    try{
+      const {data,error}=await sb.from("profiles").upsert(attempts[i],{onConflict:"id"}).select().single();
+      if(error)throw error;
+      if(data){
+        const keepSig=card.signature,keepUrl=card.avatar_url,keepSeed=base.avatar_seed;
+        sbProfile=data;applyProfileCard(sbProfile);
+        if(!sbProfile.signature)sbProfile.signature=keepSig;
+        if(!sbProfile.avatar_url)sbProfile.avatar_url=keepUrl;
+        if(keepSeed)sbProfile.avatar_seed=keepSeed;
+        backupProfileCard();
+      }
+      return true;
+    }catch(e){
+      /* v2 columns not created yet -> fall through to progress.__profile */
+      if(i===attempts.length-1){console.warn("pushCloud failed",e);return false}
+      profileColsV2=false;
+    }
+  }
+  return false;
 }
 window.__cloudSync=function(){
   if(!sb||!sbUser)return;
@@ -1036,9 +1204,14 @@ async function renderRank(){
   if(!sb){list.innerHTML='<p style="color:#8a9a7c;font-size:14px;line-height:1.9">当前连不上排行榜服务（离线或网络问题），刷题不受影响。</p>';bar.innerHTML="";return}
   list.innerHTML='<p style="color:#8a9a7c;font-size:14px">加载中…</p>';
   try{
-    const {data,error}=await sb.from("leaderboard")
-      .select("id,nickname,avatar_seed,total_answered,total_correct,trees")
+    let {data,error}=await sb.from("leaderboard")
+      .select("id,nickname,avatar_seed,total_answered,total_correct,trees,signature,avatar_url")
       .order(rankSort,{ascending:false}).order("total_correct",{ascending:false}).limit(50);
+    if(error){ /* profile v2 SQL not run yet: old view shape */
+      ({data,error}=await sb.from("leaderboard")
+        .select("id,nickname,avatar_seed,total_answered,total_correct,trees")
+        .order(rankSort,{ascending:false}).order("total_correct",{ascending:false}).limit(50));
+    }
     if(error)throw error;
     const unit=rankSort==="trees"?"棵":"答对";
     if(!data||!data.length){
@@ -1047,10 +1220,15 @@ async function renderRank(){
       list.innerHTML=data.map((r,i)=>{
         const acc=r.total_answered?Math.round(r.total_correct/r.total_answered*100):0;
         const medal=i===0?"🥇":i===1?"🥈":i===2?"🥉":(i+1);
-        return '<div class="rankRow'+(sbUser&&r.id===sbUser.id?" me":"")+'">'
+        const isMe=sbUser&&r.id===sbUser.id;
+        const sig=r.signature||(isMe?currentSignature():"");
+        const seed=isMe&&sbProfile?sbProfile.avatar_seed:r.avatar_seed;
+        const aurl=r.avatar_url||(isMe?currentAvatarUrl():"");
+        return '<div class="rankRow'+(isMe?" me":"")+'">'
           +'<div class="rankNo'+(i<3?" top":"")+'">'+medal+'</div>'
-          +'<div class="avatar">'+avatarOf(r.avatar_seed||r.id)+'</div>'
-          +'<div class="rankMain"><div class="rankName">'+esc(r.nickname)+(sbUser&&r.id===sbUser.id?' <span class="badge now">我</span>':"")+'</div>'
+          +'<div class="avatar">'+avatarHTML(seed||r.id,aurl)+'</div>'
+          +'<div class="rankMain"><div class="rankName">'+esc(isMe&&sbProfile?sbProfile.nickname:r.nickname)+(isMe?' <span class="badge now">我</span>':"")+'</div>'
+          +(sig?'<div class="rankSig">'+esc(sig)+'</div>':"")
           +'<div class="rankSub">答题 '+r.total_answered+' · 正确率 '+acc+'% · 🌲 '+r.trees+' 棵</div></div>'
           +'<div class="rankNum"><b>'+(rankSort==="trees"?r.trees:r.total_correct)+'</b><span>'+unit+'</span></div></div>';
       }).join("");
@@ -1089,22 +1267,96 @@ function renderProfile(){
     +'<span>正确率 <b>'+acc+'%</b></span><span>🌲 森林 <b>'+treeTotal()+'</b> 棵</span></div>';
   if(sbUser){
     const nick=(sbProfile&&sbProfile.nickname)||"学员";
-    box.innerHTML='<div style="display:flex;align-items:center;gap:13px;margin-bottom:14px">'
-      +'<div class="avatar" style="width:56px;height:56px;font-size:30px">'+avatarOf(sbProfile&&sbProfile.avatar_seed||sbUser.id)+'</div>'
-      +'<div><div style="font-size:19px;font-weight:800;color:#2f5d33">'+esc(nick)+'</div>'
-      +'<div style="font-size:12.5px;color:#8a9a7c">'+esc(sbUser.email||"")+' · 进度已云端同步 ☁️</div></div></div>'
+    const sig=currentSignature(),aurl=currentAvatarUrl();
+    const seed=(sbProfile&&sbProfile.avatar_seed)||sbUser.id;
+    const grid=ANIMAL_AVATARS.map(a=>
+      '<button type="button" class="avatarChoice'+(!aurl&&seed==="animal:"+a.id?" selected":"")+'" data-animal="'+a.id+'">'
+      +'<span class="aFace">'+animalAvatarSVG(a.id)+'</span><span class="aName">'+a.name+'</span></button>').join("")
+      +'<label class="avatarChoice avatarUpload'+(aurl?" selected":"")+'" id="avatarUploadTile">'
+      +'<span class="aFace" id="avatarUploadFace">'+(aurl?'<img src="'+esc(aurl)+'" alt="我的照片">':"📷")+'</span>'
+      +'<span class="aName">'+(aurl?"我的照片":"上传照片")+'</span>'
+      +'<input id="avatarFile" type="file" accept="image/*" style="display:none"></label>';
+    box.innerHTML='<div class="profileCard">'
+      +'<div class="profileAvatar" id="profileAvatarPreview">'+avatarHTML(seed,aurl)+'</div>'
+      +'<div class="profileName">'+esc(nick)+'</div>'
+      +(sig?'<div class="profileSig">'+esc(sig)+'</div>'
+           :'<div class="profileSig empty">还没有个性签名，点下面「编辑资料卡」写一句吧 🌱</div>')
+      +'<div class="profileMail">'+esc(sbUser.email||"")+' · 进度已云端同步 ☁️</div>'
+      +'<button class="pillBtn solid profileEditBtn" id="profileEditToggle" type="button">✏️ 编辑资料卡</button></div>'
+      +'<div class="profileEditor" id="profileEditor" style="display:none">'
+      +'<div class="field"><label>用户名（排行榜上显示）</label>'
+      +'<input id="nickInput" type="text" maxlength="20" value="'+esc(nick)+'" placeholder="比如：小林同学"></div>'
+      +'<div class="field"><label>个性签名（最多 40 字）</label>'
+      +'<input id="sigInput" type="text" maxlength="40" value="'+esc(sig)+'" placeholder="比如：每天刷题，森林长高一点 🌲"></div>'
+      +'<div class="field"><label>头像：选一个森系小动物，或上传自己的照片</label>'
+      +'<div class="avatarGrid" id="avatarGrid">'+grid+'</div></div>'
+      +'<div class="profileMsg" id="profileMsg"></div>'
+      +'<div class="row"><button class="pillBtn solid" id="profileSave" type="button" style="padding:12px 26px">保存资料卡</button>'
+      +'<button class="pillBtn" id="profileCancel" type="button" style="padding:12px 22px">取消</button></div></div>'
       +stats
-      +'<div class="nickRow"><div class="field"><label>修改昵称</label><input id="nickInput" type="text" maxlength="20" value="'+esc(nick)+'"></div>'
-      +'<button class="pillBtn solid" id="nickSave" style="padding:12px 22px">保存昵称</button></div>'
       +'<h2 style="margin-top:22px">🗺️ 各学科大陆进度</h2>'+subjectProgressHTML()
       +'<div class="row"><button class="ghost" id="logoutBtn">退出登录</button></div>';
     $("transferBox").style.display="";
     $("logoutBtn").onclick=async()=>{await sb.auth.signOut();sbUser=null;sbProfile=null;syncingFor=null;
       renderAuthBar();renderProfile();switchView("home");showWelcome()};
-    $("nickSave").onclick=async()=>{
-      const v=$("nickInput").value.trim();if(!v)return;
-      if(sbProfile)sbProfile.nickname=v;
-      renderAuthBar();await pushCloud();renderProfile();
+    /* --- profile card editor --- */
+    let editSeed=seed,editUrl=aurl;
+    const pMsg=(t,k)=>{const el=$("profileMsg");el.textContent=t;el.className="profileMsg"+(k?" "+k:"")};
+    const markSelected=()=>{
+      document.querySelectorAll("#avatarGrid .avatarChoice[data-animal]").forEach(b=>
+        b.classList.toggle("selected",!editUrl&&editSeed==="animal:"+b.dataset.animal));
+      const tile=$("avatarUploadTile");if(tile)tile.classList.toggle("selected",!!editUrl);
+      $("profileAvatarPreview").innerHTML=avatarHTML(editSeed,editUrl);
+    };
+    $("profileEditToggle").onclick=()=>{
+      const ed=$("profileEditor"),open=ed.style.display==="none";
+      ed.style.display=open?"":"none";
+      $("profileEditToggle").textContent=open?"收起编辑":"✏️ 编辑资料卡";
+      if(open)ed.scrollIntoView({behavior:"smooth",block:"nearest"});
+    };
+    $("profileCancel").onclick=()=>renderProfile();
+    document.querySelectorAll("#avatarGrid .avatarChoice[data-animal]").forEach(b=>{
+      b.onclick=()=>{editSeed="animal:"+b.dataset.animal;editUrl="";markSelected();pMsg("","")};
+    });
+    $("avatarFile").addEventListener("change",ev=>{
+      const file=ev.target.files&&ev.target.files[0];if(!file)return;
+      if(!/^image\//.test(file.type)){pMsg("请选择图片文件哦。","err");return}
+      const objUrl=URL.createObjectURL(file),img=new Image();
+      img.onload=()=>{
+        try{
+          let size=256,quality=.82,data="";
+          for(let t=0;t<4;t++){
+            const cv=document.createElement("canvas");cv.width=size;cv.height=size;
+            const cx=cv.getContext("2d"),side=Math.min(img.naturalWidth,img.naturalHeight);
+            cx.drawImage(img,(img.naturalWidth-side)/2,(img.naturalHeight-side)/2,side,side,0,0,size,size);
+            data=cv.toDataURL("image/jpeg",quality);
+            if(data.length<90000)break;
+            size=Math.round(size*.75);quality=Math.max(.55,quality-.12);
+          }
+          editUrl=data;editSeed="custom";
+          $("avatarUploadFace").innerHTML='<img src="'+esc(data)+'" alt="我的照片">';
+          markSelected();pMsg("照片已裁成圆形头像大小，点「保存资料卡」生效。","ok");
+        }catch(e){pMsg("这张照片处理失败，换一张试试。","err")}
+        URL.revokeObjectURL(objUrl);
+      };
+      img.onerror=()=>{URL.revokeObjectURL(objUrl);pMsg("这张照片读不出来，换一张试试。","err")};
+      img.src=objUrl;
+    });
+    $("profileSave").onclick=async()=>{
+      const name=$("nickInput").value.trim(),signature=$("sigInput").value.trim().slice(0,40);
+      if(!name){pMsg("用户名不能为空哦。","err");return}
+      if(name.length>20){pMsg("用户名最多 20 字。","err");return}
+      const btn=$("profileSave");btn.disabled=true;pMsg("保存中…","ok");
+      if(!sbProfile)sbProfile={};
+      sbProfile.nickname=name;sbProfile.signature=signature;
+      sbProfile.avatar_seed=editSeed;sbProfile.avatar_url=editUrl;
+      backupProfileCard();renderAuthBar();
+      const ok=await pushCloud();
+      btn.disabled=false;
+      if(ok){renderProfile();
+        const t=$("profileEditToggle");if(t)t.textContent="✏️ 编辑资料卡";
+        alert("资料卡已保存 🌲 排行榜上也会显示新头像和签名。");}
+      else pMsg("保存到云端失败（网络问题），已先存在本机，联网后刷一题或重新保存即可同步。","err");
     };
   }else{
     $("transferBox").style.display="none";

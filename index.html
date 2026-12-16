@@ -326,28 +326,169 @@ display:flex;flex-direction:column;align-items:center;gap:4px;transition:.13s;co
   #v-profile .logoutRow .ghost{width:100%;min-height:50px}
   #v-profile .transfer{margin-top:22px}
 }
+
+/* ---------- v11: full mobile audit (<=640px, desktop untouched) ---------- */
+nav button .navIcon{margin-right:5px}
+@media(max-width:640px){
+  html{-webkit-text-size-adjust:100%}
+  body{font-size:15px}
+  /* header: title left, counts right, stat one line */
+  header{margin-top:10px;width:calc(100% - 20px);padding:14px 15px 12px;border-radius:18px}
+  header h1{font-size:22px;letter-spacing:2px;line-height:1.25;white-space:nowrap}
+  #topCounts{top:12px;right:15px;font-size:11px;line-height:1.65}
+  #headStat{display:inline-block;margin-top:7px;font-size:11.5px;padding:4px 11px;white-space:nowrap;max-width:none}
+  /* nav: 5 equal tabs, icon over label */
+  nav{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;padding:10px 10px 0;max-width:860px;margin:0 auto}
+  nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+    min-width:0;min-height:56px;padding:7px 2px;border-radius:16px;font-size:12px;line-height:1.25;white-space:nowrap}
+  nav button .navIcon{margin:0;font-size:17px;line-height:1.15}
+  nav button .navLabel{white-space:nowrap}
+  main{padding:12px 10px calc(96px + env(safe-area-inset-bottom))}
+  .panel{padding:16px 14px;border-radius:20px}
+  h2{font-size:17px;margin-bottom:10px}
+  .notice{font-size:13px;line-height:1.75;padding:11px 13px;text-align:left}
+  /* home hero compact */
+  .hero{padding:2px 2px 0}
+  .hero .heroTree{font-size:34px;line-height:1.1}
+  .hero h2{font-size:20px;margin:4px 0 3px;white-space:nowrap}
+  .hero p{font-size:12.5px;line-height:1.75}
+  /* mode cards: compact horizontal rows, no blank bulk */
+  .modeGrid{grid-template-columns:1fr;gap:10px;margin-top:14px}
+  .modeCard{display:grid;grid-template-columns:50px minmax(0,1fr) 22px;column-gap:12px;row-gap:1px;
+    align-items:center;height:auto;min-height:86px;padding:14px 14px;border-radius:18px}
+  .modeCard .mIcon{grid-row:1/4;display:flex;align-items:center;justify-content:center;
+    width:50px;height:50px;border-radius:16px;background:#eef6e2;border:1.5px solid #d8e6c8;font-size:26px;line-height:1}
+  .modeCard .mName{grid-column:2;font-size:16.5px;margin:0;line-height:1.35;white-space:nowrap}
+  .modeCard .mDesc{grid-column:2;font-size:12.5px;line-height:1.55}
+  .modeCard .mStatus{grid-column:2;font-size:12px;line-height:1.55;color:#7a9a6a;font-weight:700}
+  .modeCard .mStatus:empty{display:none}
+  .modeCard .mGo{grid-column:3;grid-row:1/4;margin:0;padding:0;text-align:center;font-size:0;color:#8fbf74}
+  .modeCard .mGo:after{content:"›";font-size:26px;font-weight:800;line-height:1}
+  .forestEntry{gap:12px;margin-top:10px;padding:13px 15px;border-radius:18px;min-height:68px}
+  .forestEntry .fIcon{font-size:28px;line-height:1}
+  .forestEntry .fName{font-size:15.5px;line-height:1.35}
+  .forestEntry .fDesc{font-size:12px;line-height:1.55}
+  .forestEntry .fArrow{font-size:22px}
+  #guestBanner{margin-top:10px;padding:10px 13px;font-size:12.5px;line-height:1.7;text-align:left;border-radius:14px}
+  /* quiz: stats grid, no ragged pills */
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:11px}
+  .stats span{display:flex;align-items:center;justify-content:center;gap:4px;min-width:0;
+    padding:7px 6px;font-size:12px;line-height:1.45;text-align:center;border-radius:14px}
+  .stats span b{font-size:13.5px;white-space:nowrap}
+  .stats span:nth-child(n+4){grid-column:1/-1;flex-wrap:wrap}
+  .stats .pbar{width:76px;flex:0 1 76px}
+  .card{min-height:520px}
+  .face{padding:20px 15px 20px 23px;border-radius:20px}
+  .tag{font-size:11.5px;padding:3px 9px;margin:0 5px 5px 0}
+  .q{font-size:17.5px;line-height:1.72;margin:13px 0}
+  .opt{margin:9px 0;padding:13px 14px;font-size:15.5px;line-height:1.6;min-height:52px;border-radius:15px}
+  .exp{font-size:15px;line-height:1.8;padding:14px}
+  .verdict{font-size:21px}
+  #quiz .row{margin-top:13px}
+  #quit{min-height:48px}
+  .plant{font-size:14px}
+  /* target picker modal */
+  .modalWrap{padding:10px;align-items:center}
+  .modalCard{border-radius:22px;padding:20px 16px;max-height:94dvh;overflow:auto}
+  .targetCard{max-height:94dvh}
+  .targetRule{font-size:12.5px;line-height:1.7}
+  .targetClose{width:42px;height:42px}
+  .tree .l1{margin-top:15px;font-size:14.5px;gap:8px}
+  .tree .l1>span{min-width:0;line-height:1.5}
+  .tree label{min-height:44px;padding:8px 12px;font-size:13.5px;margin:4px 6px 4px 0;line-height:1.45}
+  .targetFoot{bottom:-20px;padding-top:10px}
+  .targetFoot .big,.targetFoot .ghost{min-height:52px}
+  /* auth modal + welcome */
+  .modalCard h2{font-size:20px}
+  .authSub{font-size:12.5px;line-height:1.7;margin:6px 0 12px}
+  .field{margin:10px 0}
+  .field label{font-size:12.5px;line-height:1.55}
+  .field input{min-height:50px;padding:12px 14px}
+  .otpRow{gap:7px}
+  .otpRow button{min-height:50px;padding:0 13px;font-size:13.5px;white-space:nowrap}
+  .authSubmit,.authClose{min-height:52px}
+  .authSwitch{min-height:42px;padding:8px 2px;font-size:13px}
+  #welcome{padding:16px}
+  .welcomeCard{padding:6px 2px 82px}
+  .welcomeCard .wTree{font-size:54px}
+  .welcomeCard h1{font-size:31px;letter-spacing:5px;margin:10px 0 5px}
+  .welcomeCard .wSub{font-size:13px;margin-bottom:28px}
+  .wChoice{min-height:56px;padding:15px 18px;margin:12px 0;font-size:16px}
+  #welcomeHint{right:14px;max-width:82%;font-size:10.5px;line-height:1.65}
+  /* planet page */
+  .planetPanel{margin-bottom:14px}
+  .planetHead{gap:8px}
+  .planetSub{font-size:12px;line-height:1.6}
+  .labelToggle{min-height:40px;padding:7px 11px;font-size:12px}
+  .statChips{gap:6px;margin:10px 0}
+  .statChips span{padding:5px 10px;font-size:12px;line-height:1.5}
+  .statChips b{font-size:13.5px}
+  .planetCanvas{height:min(80vw,380px);min-height:268px}
+  .planetLabel{font-size:10px;padding:2px 7px}
+  .planetHint{bottom:8px;font-size:10px;padding:4px 11px;max-width:94%}
+  .planetEmpty{font-size:11.5px;padding:6px 12px;white-space:normal;text-align:center;line-height:1.55}
+  .progressRow{font-size:12px;gap:8px;flex-wrap:wrap}
+  .legendGrid{grid-template-columns:repeat(2,1fr);gap:8px;margin-top:11px}
+  .legendCard{padding:9px 10px;gap:8px;border-radius:14px}
+  .legendCard .lcSub{font-size:11px}
+  /* rank + wrong */
+  .sortRow{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+  .sortRow button{min-height:46px;padding:10px 8px;font-size:13.5px}
+  .myRankBar{font-size:13px;line-height:1.75;padding:11px 13px;border-radius:14px}
+  .rankRow{gap:9px;padding:10px;border-radius:15px;margin-bottom:7px}
+  .rankNo{flex-basis:28px;font-size:15px}
+  .rankNo.top{font-size:19px}
+  .avatar{width:38px;height:38px;font-size:19px}
+  .rankName{font-size:14.5px}
+  .rankSub,.rankSig{font-size:11.5px}
+  .rankNum b{font-size:16px}
+  .wrong-item{padding:12px 0;font-size:14px;line-height:1.72;overflow-wrap:anywhere}
+  /* profile leftovers */
+  .profileAvatar{width:84px;height:84px}
+  .profileName{font-size:20px}
+  .avatarChoice{min-height:92px}
+  .avatarChoice .aFace{width:48px;height:48px}
+  .avatarChoice .aName{font-size:11.5px;white-space:nowrap}
+  /* BGM: small round button, slider expands on tap */
+  .musicbar{right:12px;bottom:calc(12px + env(safe-area-inset-bottom));gap:0;padding:4px;border-width:1.5px}
+  .musicbar>span{display:none}
+  .musicbar button{width:42px;height:42px;font-size:15px;flex:0 0 auto}
+  .musicbar input[type=range]{width:0;opacity:0;margin:0;pointer-events:none;transition:width .25s,opacity .25s,margin .25s}
+  .musicbar.open{gap:8px;padding:4px 12px 4px 4px}
+  .musicbar.open input[type=range]{width:68px;opacity:1;pointer-events:auto}
+}
+@media(max-width:380px){
+  header h1{font-size:20px}
+  #headStat{font-size:11px;padding:4px 9px}
+  nav button{font-size:11.5px}
+  .hero h2{font-size:19px}
+  .modeCard{grid-template-columns:46px minmax(0,1fr) 18px;padding:13px 12px;min-height:82px}
+  .modeCard .mIcon{width:46px;height:46px;font-size:24px}
+  .stats span{font-size:11.5px}
+  .avatarGrid{gap:7px}
+}
 </style></head><body>
 <svg class="hills" viewBox="0 0 1440 150" preserveAspectRatio="none"><path d="M0 90 Q240 30 520 75 T1040 65 T1440 85 V150 H0Z" fill="#a9d18e" opacity=".65"/><path d="M0 120 Q300 70 640 105 T1440 110 V150 H0Z" fill="#7fb968" opacity=".75"/></svg>
 <header><div id="topCounts"><div>在线 <b class="onlineCount">–</b> 人</div><div>注册 <b class="regCount">–</b> 人</div></div><h1>🌲 経営の森</h1><div><span id="headStat"></span></div></header>
 <nav>
-<button data-v="home" class="on">开始刷题</button>
-<button data-v="forest">我的星球 🌍</button>
-<button data-v="wrong">错题回顾</button>
-<button data-v="rank">排行榜 🏆</button>
-<button data-v="profile">我的 👤</button>
+<button data-v="home" class="on"><span class="navIcon">✏️</span><span class="navLabel">开始刷题</span></button>
+<button data-v="forest"><span class="navIcon">🌍</span><span class="navLabel">我的星球</span></button>
+<button data-v="wrong"><span class="navIcon">🍂</span><span class="navLabel">错题回顾</span></button>
+<button data-v="rank"><span class="navIcon">🏆</span><span class="navLabel">排行榜</span></button>
+<button data-v="profile"><span class="navIcon">👤</span><span class="navLabel">我的</span></button>
 </nav>
 <main>
 <section id="v-home">
 <div class="panel" id="setup">
 <div class="notice" id="migrateNotice" style="display:none">🌱 旧进度已保留。答对满 100 题解锁新树种，只影响之后新种的树。</div>
 <div class="hero"><div class="heroTree">🌲</div><h2>刷题种树，长出你的星球</h2>
-<p>1500 道日语选择题 · 定向刷完一个知识体系在学科大陆种树<br>随机每答 10 题种一棵，答对解锁更高级的树种</p></div>
+<p>1500 道日语选择题<br>定向整组答对种树 · 随机每 10 题种一棵</p></div>
 <div class="modeGrid">
-<button class="modeCard" id="mTarget"><span class="mIcon">🎯</span><span class="mName">定向刷题</span><span class="mDesc">按学科与章节选范围，整组全部答对就在对应大陆种树</span><span class="mGo">点击选择板块 ›</span></button>
-<button class="modeCard" id="mRandom"><span class="mIcon">🎲</span><span class="mName">随机刷题</span><span class="mDesc">全题库随机出题，每答 10 题种一棵，答对 100 解锁新树种</span><span class="mStatus" id="randomCardStatus"></span><span class="mGo">点击立即开始 ›</span></button>
+<button class="modeCard" id="mTarget"><span class="mIcon">🎯</span><span class="mName">定向刷题</span><span class="mDesc">按学科章节选范围，整组答对种树</span><span class="mGo">点击选择板块 ›</span></button>
+<button class="modeCard" id="mRandom"><span class="mIcon">🎲</span><span class="mName">随机刷题</span><span class="mDesc">全题库随机 · 每答 10 题种一棵</span><span class="mStatus" id="randomCardStatus"></span><span class="mGo">点击立即开始 ›</span></button>
 </div>
-<button class="forestEntry" id="goForest"><span class="fIcon">🌍</span><span><span class="fName">我的星球</span><span class="fDesc">看看定向星球与随机星球上的森林长成什么样了</span></span><span class="fArrow">›</span></button>
-<div id="guestBanner">👀 游客体验中：本次做题种树不会保存，关闭页面后数据消失。注册登录后进度云端保存，还能用错题回顾与排行榜（在「我的」里注册）。</div>
+<button class="forestEntry" id="goForest"><span class="fIcon">🌍</span><span><span class="fName">我的星球</span><span class="fDesc">看看两颗星球上的森林</span></span><span class="fArrow">›</span></button>
+<div id="guestBanner">👀 游客体验中，数据不保存。登录后云端保存，可用错题回顾与排行榜（在「我的」注册）。</div>
 </div>
 <div id="quiz" style="display:none">
 <div class="stats" id="quizStats"></div>
@@ -430,7 +571,7 @@ display:flex;flex-direction:column;align-items:center;gap:4px;transition:.13s;co
 <script>
 /* auto-update: compare embedded BUILD_VERSION with version.json on the server;
    if the server is newer, reload once with a version param (sessionStorage guards loops) */
-window.BUILD_VERSION="2026-12-16.10";
+window.BUILD_VERSION="2026-12-16.11";
 (function(){
   try{
     var tried=sessionStorage.getItem("keieiUpdateTried");
@@ -518,6 +659,9 @@ if(s%3===2)tone(SCALE[MELODY[s%MELODY.length]]*2,t,.7,"sine",.07,bgmGain);
 bgmStep++;bgmTimer=setTimeout(bgmTick,560)}
 document.getElementById("bgmBtn").onclick=e=>{audio();bgmOn=!bgmOn;e.target.textContent=bgmOn?"⏸":"▶";if(bgmOn)bgmTick();else clearTimeout(bgmTimer)};
 document.getElementById("bgmVol").oninput=e=>{audio();bgmGain.gain.value=(e.target.value/100)*.16};
+(function(){const bar=document.querySelector(".musicbar");if(!bar)return;
+bar.addEventListener("click",e=>{e.stopPropagation();bar.classList.add("open")});
+document.addEventListener("click",e=>{if(!bar.contains(e.target))bar.classList.remove("open")})})();
 /* ---------- state v4: keep all progress; each random tree records its planting level ---------- */
 function freshState(){return {v:4,total:0,right:0,wrong:{},
 rand:{answered:0,correct:0,trees:[]},target:{qCorrect:{},sysDone:{},trees:[]}}}
@@ -564,7 +708,7 @@ openAuth("otp","「"+GUEST_LOCKED[b.dataset.v]+"」需要注册登录后才能�
 return}
 switchView(b.dataset.v)});
 $("goForest").onclick=()=>switchView("forest");
-function headStat(){$("headStat").textContent=`🌱 题库 ${QUESTIONS.length} 题 · 累计答题 ${S.total} · 正确率 ${S.total?Math.round(S.right/S.total*100):0}%`}
+function headStat(){$("headStat").textContent=`🌱 ${QUESTIONS.length} 题 · 已答 ${S.total} · 正确率 ${S.total?Math.round(S.right/S.total*100):0}%`}
 headStat();
 function renderRange(){
 const prevSel=new Set([...document.querySelectorAll(".l2chk:checked")].map(x=>x.dataset.l1+"|"+x.dataset.l2));

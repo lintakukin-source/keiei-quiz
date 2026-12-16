@@ -235,6 +235,19 @@ header h1{font-size:23px}
 .modeGrid{grid-template-columns:1fr}
 .welcomeCard h1{font-size:32px}
 }
+/* ---------- v6: one-tap quiz entry / target picker modal ---------- */
+.modeCard .mStatus{display:block;margin-top:9px;font-size:12px;font-weight:700;color:#3d7d40;background:#eef6e2;border:1.5px solid #cfe3ba;border-radius:999px;padding:5px 11px;line-height:1.6}
+.modeCard .mGo{display:block;margin-top:9px;font-size:12.5px;font-weight:800;color:#57a85a}
+.targetCard{max-width:640px;max-height:88vh;overflow:auto;text-align:left}
+.targetCard h2{text-align:left;margin-bottom:4px}
+.targetHead{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.targetClose{flex:0 0 auto;width:38px;height:38px;border-radius:50%;border:2px solid #cfe3ba;background:#eef6e2;color:#2f5d33;font-size:17px;font-weight:800;cursor:pointer;font-family:inherit}
+.targetRule{font-size:13.5px;color:#6b7d5e;line-height:1.8}
+.targetMsg{display:none;margin-top:12px;background:#fbe3dc;color:#a03d24;border-radius:12px;padding:10px 13px;font-size:13.5px;line-height:1.7}
+.targetFoot{position:sticky;bottom:-26px;background:#fffdf6;padding:12px 0 4px;margin-top:8px}
+.targetFoot .big{width:100%;margin-top:0}
+.targetFoot .ghost{width:100%;margin-top:9px}
+@media(max-width:640px){.targetCard{max-height:92vh}.targetFoot{bottom:-22px}}
 </style></head><body>
 <svg class="hills" viewBox="0 0 1440 150" preserveAspectRatio="none"><path d="M0 90 Q240 30 520 75 T1040 65 T1440 85 V150 H0Z" fill="#a9d18e" opacity=".65"/><path d="M0 120 Q300 70 640 105 T1440 110 V150 H0Z" fill="#7fb968" opacity=".75"/></svg>
 <header><div id="topCounts"><div>在线 <b class="onlineCount">–</b> 人</div><div>注册 <b class="regCount">–</b> 人</div></div><h1>🌲 経営の森</h1><div><span id="headStat"></span></div></header>
@@ -252,21 +265,11 @@ header h1{font-size:23px}
 <div class="hero"><div class="heroTree">🌲</div><h2>刷题种树，长出你的星球</h2>
 <p>1500 道日语选择题 · 定向刷完一个知识体系在学科大陆种树<br>随机每答 10 题种一棵，答对解锁更高级的树种</p></div>
 <div class="modeGrid">
-<button class="modeCard" id="mTarget"><span class="mIcon">🎯</span><span class="mName">定向刷题</span><span class="mDesc">按学科与章节选范围，整组全部答对就在对应大陆种树</span></button>
-<button class="modeCard" id="mRandom"><span class="mIcon">🎲</span><span class="mName">随机刷题</span><span class="mDesc">全题库随机出题，每答 10 题种一棵，答对 100 解锁新树种</span></button>
+<button class="modeCard" id="mTarget"><span class="mIcon">🎯</span><span class="mName">定向刷题</span><span class="mDesc">按学科与章节选范围，整组全部答对就在对应大陆种树</span><span class="mGo">点击选择板块 ›</span></button>
+<button class="modeCard" id="mRandom"><span class="mIcon">🎲</span><span class="mName">随机刷题</span><span class="mDesc">全题库随机出题，每答 10 题种一棵，答对 100 解锁新树种</span><span class="mStatus" id="randomCardStatus"></span><span class="mGo">点击立即开始 ›</span></button>
 </div>
 <button class="forestEntry" id="goForest"><span class="fIcon">🌍</span><span><span class="fName">我的星球</span><span class="fDesc">看看定向星球与随机星球上的森林长成什么样了</span></span><span class="fArrow">›</span></button>
 <div id="guestBanner">👀 游客体验中：本次做题种树不会保存，关闭页面后数据消失。注册登录后进度云端保存，还能用错题回顾与排行榜（在「我的」里注册）。</div>
-<div id="rangeBox" style="display:none">
-<p style="margin-top:16px;font-size:14px;color:#5a6e4e;line-height:1.9">勾选范围刷题。刷完一个体系整组题并全部答对，就在定向星球对应大陆种树（错题会在本轮末尾重刷）。</p>
-<div class="tree" id="rangeTree"></div>
-<button class="big" id="startTarget">开始定向刷题 🌱</button>
-</div>
-<div id="randomBox" style="display:none">
-<p style="margin-top:16px;font-size:14px;color:#5a6e4e;line-height:1.9">全题库随机。每答 10 题种一棵；累计答对每满 100 题解锁新树种，旧树不变。</p>
-<div class="stats" id="randomStatus" style="margin-top:12px"></div>
-<button class="big" id="startRandom">开始随机刷题 🌱</button>
-</div>
 </div>
 <div id="quiz" style="display:none">
 <div class="stats" id="quizStats"></div>
@@ -339,11 +342,17 @@ header h1{font-size:23px}
 <button class="ghost authClose" id="authClose" onclick="document.getElementById('authModal').style.display='none'">先随便看看</button>
 <div class="authSwitchRow"><button class="authSwitch" id="authRegSwitch" type="button" style="visibility:hidden">没有账号？注册</button><button class="authSwitch" id="authModeSwitch" type="button">密码登录</button></div>
 </div></div>
+<div class="modalWrap" id="targetModal" style="display:none"><div class="modalCard targetCard">
+<div class="targetHead"><div><h2>🎯 定向刷题</h2><div class="targetRule">勾选学科与章节。刷完一个体系整组题并全部答对，就在定向星球对应大陆种树（错题会在本轮末尾重刷）。</div></div><button class="targetClose" id="targetClose" type="button" aria-label="关闭">✕</button></div>
+<div class="tree" id="rangeTree"></div>
+<div class="targetMsg" id="targetMsg">请先勾选至少一个章节，再开始刷题。</div>
+<div class="targetFoot"><button class="big" id="startTarget">开始定向刷题 🌱</button><button class="ghost" id="targetCancel" type="button">取消</button></div>
+</div></div>
 <div class="musicbar"><span>🎵</span><button id="bgmBtn" title="背景音乐开关">▶</button><input type="range" id="bgmVol" min="0" max="100" value="45" title="音量"></div>
 <script>
 /* auto-update: compare embedded BUILD_VERSION with version.json on the server;
    if the server is newer, reload once with a version param (sessionStorage guards loops) */
-window.BUILD_VERSION="2026-12-16.5";
+window.BUILD_VERSION="2026-12-16.6";
 (function(){
   try{
     var tried=sessionStorage.getItem("keieiUpdateTried");
@@ -480,26 +489,39 @@ $("goForest").onclick=()=>switchView("forest");
 function headStat(){$("headStat").textContent=`🌱 题库 ${QUESTIONS.length} 题 · 累计答题 ${S.total} · 正确率 ${S.total?Math.round(S.right/S.total*100):0}%`}
 headStat();
 function renderRange(){
+const prevSel=new Set([...document.querySelectorAll(".l2chk:checked")].map(x=>x.dataset.l1+"|"+x.dataset.l2));
 const ranges={};QUESTIONS.forEach(q=>{(ranges[q.l1]=ranges[q.l1]||{});ranges[q.l1][q.l2]=(ranges[q.l1][q.l2]||0)+1});
 $("rangeTree").innerHTML=Object.keys(ranges).map(l1=>`<div class="l1"><span>${treeSVG(SPECIES[l1]||SPECIES["战略"],30)} ${l1}（${SPECIES[l1]?SPECIES[l1].name:""}）</span><label><input type="checkbox" class="l1chk" data-l1="${l1}"> 全选</label></div>`+
 Object.keys(ranges[l1]).map(l2=>{const done=S.target.sysDone[l1+"|"+l2];
-return `<label class="${done?"done":""}"><input type="checkbox" class="l2chk" data-l1="${l1}" data-l2="${l2}"> ${done?"✓ ":""}${l2}（${ranges[l1][l2]}题 · 种${sysTrees(ranges[l1][l2])}棵）</label>`}).join("")).join("");
-document.querySelectorAll(".l1chk").forEach(c=>c.onchange=()=>document.querySelectorAll(`.l2chk[data-l1="${c.dataset.l1}"]`).forEach(x=>x.checked=c.checked));}
+return `<label class="${done?"done":""}"><input type="checkbox" class="l2chk" data-l1="${l1}" data-l2="${l2}"${prevSel.has(l1+"|"+l2)?" checked":""}> ${done?"✓ ":""}${l2}（${ranges[l1][l2]}题 · 种${sysTrees(ranges[l1][l2])}棵）</label>`}).join("")).join("");
+document.querySelectorAll(".l1chk").forEach(c=>{const subs=[...document.querySelectorAll(`.l2chk[data-l1="${c.dataset.l1}"]`)];c.checked=subs.length>0&&subs.every(x=>x.checked);
+c.onchange=()=>{subs.forEach(x=>x.checked=c.checked);updateTargetSel()}});updateTargetSel()}
 renderRange();
-$("mTarget").onclick=()=>{$("rangeBox").style.display="";$("randomBox").style.display="none";
-$("mTarget").classList.add("on");$("mRandom").classList.remove("on");renderRange()};
+function updateTargetSel(){const sel=[...document.querySelectorAll(".l2chk:checked")];
+const n=sel.reduce((a,x)=>a+((systems[x.dataset.l1+"|"+x.dataset.l2]||[]).length),0);
+$("startTarget").textContent=sel.length?`开始定向刷题（已选 ${sel.length} 个章节 · ${n} 题）🌱`:"开始定向刷题 🌱";
+if(sel.length)$("targetMsg").style.display="none"}
+function openTarget(){renderRange();$("targetMsg").style.display="none";$("targetModal").style.display=""}
+function closeTarget(){$("targetModal").style.display="none"}
+$("mTarget").onclick=openTarget;
+$("targetClose").onclick=closeTarget;
+$("targetCancel").onclick=closeTarget;
+$("targetModal").addEventListener("click",e=>{if(e.target===$("targetModal"))closeTarget()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeTarget()});
+$("rangeTree").addEventListener("change",updateTargetSel);
 function randomStatusHTML(){const p=levelProgress(S.rand.correct),lv=LEVELS[p.i];
 return `<span>随机答题 <b>${S.rand.answered}</b> · 下一棵还差 <b>${10-S.rand.answered%10}</b> 题</span>`+
 `<span>随机答对 <b>${S.rand.correct}</b> · 现在种「${lv.name}」</span>`+
 (p.next?`<span>距解锁「${p.next.name}」还差答对 <b>${p.left}</b> 题 <span class="pbar"><i style="width:${p.pct}%"></i></span>${p.pct}%</span>`:`<span>已解锁最高树种「${lv.name}」🎉</span>`)}
-$("mRandom").onclick=()=>{$("randomBox").style.display="";$("rangeBox").style.display="none";
-$("mRandom").classList.add("on");$("mTarget").classList.remove("on");$("randomStatus").innerHTML=randomStatusHTML()};
+function renderRandomCard(){const p=levelProgress(S.rand.correct),lv=LEVELS[p.i];
+$("randomCardStatus").textContent=`已答 ${S.rand.answered} 题 · 下一棵还差 ${10-S.rand.answered%10} 题 · 现在种「${lv.name}」`+(p.next?` · 距「${p.next.name}」还差答对 ${p.left} 题`:" · 已解锁最高树种 🎉")}
+renderRandomCard();
+$("mRandom").onclick=()=>{mode="random";queue=shuffle(QUESTIONS);start()};
 $("startTarget").onclick=()=>{const sel=new Set([...document.querySelectorAll(".l2chk:checked")].map(x=>x.dataset.l1+"|"+x.dataset.l2));
-if(!sel.size){alert("请先勾选至少一个二级标题范围");return}
-mode="target";queue=shuffle(QUESTIONS.filter(q=>sel.has(q.l1+"|"+q.l2)));start()};
-$("startRandom").onclick=()=>{mode="random";queue=shuffle(QUESTIONS);start()};
-function start(){idx=0;sessionRight=0;sessionTotal=0;$("setup").style.display="none";$("quiz").style.display="";show(true)}
-$("quit").onclick=()=>{$("quiz").style.display="none";$("setup").style.display="";headStat();renderRange()};
+if(!sel.size){$("targetMsg").style.display="block";return}
+closeTarget();mode="target";queue=shuffle(QUESTIONS.filter(q=>sel.has(q.l1+"|"+q.l2)));start()};
+function start(){idx=0;sessionRight=0;sessionTotal=0;$("setup").style.display="none";$("quiz").style.display="";window.scrollTo(0,0);show(true)}
+$("quit").onclick=()=>{$("quiz").style.display="none";$("setup").style.display="";headStat();renderRange();renderRandomCard()};
 function stats(){let extra="";
 if(mode==="random"){extra=randomStatusHTML()}
 else{const q=queue[idx];if(q){const sys=systems[q.l1+"|"+q.l2];const doneN=sys.filter(x=>S.target.qCorrect[qid(x)]).length;
@@ -980,8 +1002,7 @@ async function ensureProfileAndSync(){
     if(validProgress(prof.progress)&&(prof.progress.total||0)>0){
       S=mergeProgress(S,prof.progress);
       localStorage.setItem("keieiQuiz",JSON.stringify(S));
-      headStat();renderRange();
-      if($("randomBox").style.display!=="none")$("randomStatus").innerHTML=randomStatusHTML();
+      headStat();renderRange();renderRandomCard();
     }
     renderAuthBar();
     await pushCloud();
@@ -1123,7 +1144,7 @@ window.__mainWelcomeGuest=()=>{
   guestMode=true;
   try{sessionStorage.setItem("keieiGuest","1")}catch(e){}
   S=freshState();save();hideWelcome();
-  headStat();renderRange();renderAuthBar();switchView("home");
+  headStat();renderRange();renderRandomCard();renderAuthBar();switchView("home");
 };
 window.__mainWelcomeLogin=()=>openAuth("otp");
 renderAuthBar();
@@ -1166,7 +1187,7 @@ if(sb){
         guestMode=false;
         try{sessionStorage.removeItem("keieiGuest");sessionStorage.removeItem("keieiGuestProgress")}catch(e){}
         const stored=migrateState(JSON.parse(localStorage.getItem("keieiQuiz")||"null")).S;
-        S=mergeProgress(stored,S);save();headStat();renderRange();
+        S=mergeProgress(stored,S);save();headStat();renderRange();renderRandomCard();
       }
     }
     renderAuthBar();

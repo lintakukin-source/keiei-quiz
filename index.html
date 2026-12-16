@@ -352,7 +352,7 @@ header h1{font-size:23px}
 <script>
 /* auto-update: compare embedded BUILD_VERSION with version.json on the server;
    if the server is newer, reload once with a version param (sessionStorage guards loops) */
-window.BUILD_VERSION="2026-12-16.6";
+window.BUILD_VERSION="2026-12-16.7";
 (function(){
   try{
     var tried=sessionStorage.getItem("keieiUpdateTried");
@@ -511,7 +511,6 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape")closeTarget()});
 $("rangeTree").addEventListener("change",updateTargetSel);
 function randomStatusHTML(){const p=levelProgress(S.rand.correct),lv=LEVELS[p.i];
 return `<span>随机答题 <b>${S.rand.answered}</b> · 下一棵还差 <b>${10-S.rand.answered%10}</b> 题</span>`+
-`<span>随机答对 <b>${S.rand.correct}</b> · 现在种「${lv.name}」</span>`+
 (p.next?`<span>距解锁「${p.next.name}」还差答对 <b>${p.left}</b> 题 <span class="pbar"><i style="width:${p.pct}%"></i></span>${p.pct}%</span>`:`<span>已解锁最高树种「${lv.name}」🎉</span>`)}
 function renderRandomCard(){const p=levelProgress(S.rand.correct),lv=LEVELS[p.i];
 $("randomCardStatus").textContent=`已答 ${S.rand.answered} 题 · 下一棵还差 ${10-S.rand.answered%10} 题 · 现在种「${lv.name}」`+(p.next?` · 距「${p.next.name}」还差答对 ${p.left} 题`:" · 已解锁最高树种 🎉")}
@@ -525,7 +524,10 @@ $("quit").onclick=()=>{$("quiz").style.display="none";$("setup").style.display="
 function stats(){let extra="";
 if(mode==="random"){extra=randomStatusHTML()}
 else{const q=queue[idx];if(q){const sys=systems[q.l1+"|"+q.l2];const doneN=sys.filter(x=>S.target.qCorrect[qid(x)]).length;
-extra=`<span>本体系 <b>${q.l2}</b> 已答对 <b>${doneN} / ${sys.length}</b>${S.target.sysDone[q.l1+"|"+q.l2]?" · ✓已种树":""}</span>`}}
+const nTrees=sysTrees(sys.length),spName=(SPECIES[q.l1]||{}).name||"树",pct=sys.length?Math.round(doneN/sys.length*100):0;
+extra=S.target.sysDone[q.l1+"|"+q.l2]
+?`<span>🌳 本体系「<b>${q.l2}</b>」已种下 <b>${nTrees}</b> 棵${spName} ✓</span>`
+:`<span>🌱 本体系整组答对种 <b>${nTrees}</b> 棵${spName} · 已答对 <b>${doneN} / ${sys.length}</b>，还差 <b>${sys.length-doneN}</b> 题 <span class="pbar"><i style="width:${pct}%"></i></span>${pct}%</span>`}}
 $("quizStats").innerHTML=`<span>模式 <b>${mode==="target"?"定向":"随机"}</b></span><span>进度 <b>${idx+1} / ${queue.length}</b></span><span>本轮正确 <b>${sessionRight} / ${sessionTotal}</b></span>${extra}`}
 function show(first){answered=false;$("plantMsg").textContent="";const q=queue[idx];stats();
 const card=$("card");card.classList.remove("flipped");

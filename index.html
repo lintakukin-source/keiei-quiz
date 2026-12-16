@@ -143,9 +143,10 @@ main{padding:14px 10px calc(150px + env(safe-area-inset-bottom))}
 .modalWrap{position:fixed;inset:0;z-index:80;background:rgba(47,77,51,.45);display:flex;align-items:center;justify-content:center;padding:18px}
 .modalCard{background:#fffdf6;border:2px solid #d8e6c8;border-radius:26px;padding:26px 24px;width:100%;max-width:380px;box-shadow:0 18px 44px rgba(47,77,51,.3)}
 .modalCard h2{text-align:center;font-size:21px}
-.authTabs{display:flex;gap:8px;margin:14px 0}
-.authTabs button{flex:1;padding:11px;border-radius:999px;border:2px solid #a8cc96;background:#fff;color:#2f5d33;font-weight:800;font-size:15px;cursor:pointer;font-family:inherit}
-.authTabs button.on{background:#57a85a;border-color:#57a85a;color:#fff}
+.authSub{text-align:center;font-size:13.5px;color:#8a9a7c;margin:8px 0 16px}
+.authSwitchRow{display:flex;justify-content:space-between;align-items:center;margin-top:14px;min-height:20px}
+.authSwitch{background:none;border:none;padding:4px 0;font-size:13px;color:#7a9a6a;cursor:pointer;font-family:inherit}
+.authSwitch:hover{color:#2f5d33;text-decoration:underline}
 .field{margin:11px 0}
 .field label{display:block;font-size:13px;font-weight:700;color:#5a6e4e;margin-bottom:5px}
 .field input{width:100%;font-size:16px;padding:13px 15px;border:2px solid #cfe3ba;border-radius:14px;background:#fff;color:#3d4a35;font-family:inherit;outline:none}
@@ -158,7 +159,6 @@ main{padding:14px 10px calc(150px + env(safe-area-inset-bottom))}
 .otpRow{display:flex;gap:8px}.otpRow input{flex:1;min-width:0;letter-spacing:3px;text-align:center;font-weight:800}
 .otpRow button{flex:0 0 auto;padding:0 16px;border-radius:14px;border:2px solid #57a85a;background:#57a85a;color:#fff;font-weight:800;font-size:14px;cursor:pointer;font-family:inherit}
 .otpRow button:disabled{background:#cfe3ba;border-color:#cfe3ba;color:#7d9270;cursor:default}
-.authTabs button{font-size:14px;padding:11px 4px}
 .rankRow{display:flex;align-items:center;gap:11px;padding:11px 12px;border-radius:16px;border:1.5px solid #e0eccf;background:rgba(255,255,255,.78);margin-bottom:8px}
 .rankRow.me{background:#dff2d8;border-color:#57a85a;box-shadow:0 3px 0 #a8cc96}
 .rankNo{flex:0 0 34px;text-align:center;font-size:17px;font-weight:800;color:#8a9a7c}
@@ -328,21 +328,22 @@ header h1{font-size:23px}
 </div><div id="welcomeHint">登录后进度云端保存，下次打开不用重复登录<br>游客不能用错题回顾 / 我的 / 排行榜，数据下次打开消失</div></div>
 <div class="modalWrap" id="authModal" style="display:none"><div class="modalCard">
 <h2>🌲 経営の森</h2>
-<div class="authTabs"><button id="tabLogin" class="on">密码登录</button><button id="tabRegister">注册</button><button id="tabOtp">验证码登录</button></div>
-<div class="field" id="nickField" style="display:none"><label>昵称（排行榜上显示的名字）</label><input id="authNick" type="text" maxlength="20" placeholder="比如：小林同学"></div>
+<div class="authSub" id="authSub">填邮箱收验证码，首次使用自动注册</div>
+<div class="field" id="nickField"><label>昵称（首次登录填，排行榜上显示；可留空之后再改）</label><input id="authNick" type="text" maxlength="20" placeholder="比如：小林同学"></div>
 <div class="field"><label>邮箱</label><input id="authEmail" type="email" autocomplete="email" placeholder="you@example.com"></div>
-<div class="field" id="passField"><label>密码（至少 6 位）</label><input id="authPass" type="password" autocomplete="current-password" placeholder="••••••••"></div>
-<div class="field" id="otpField" style="display:none"><label>邮箱验证码（8 位）</label><div class="otpRow"><input id="authOtp" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="输入验证码"><button id="sendOtpBtn" type="button">发送验证码</button></div></div>
+<div class="field" id="passField" style="display:none"><label>密码（至少 6 位）</label><input id="authPass" type="password" autocomplete="current-password" placeholder="••••••••"></div>
+<div class="field" id="otpField"><label>邮箱验证码（8 位）</label><div class="otpRow"><input id="authOtp" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="输入验证码"><button id="sendOtpBtn" type="button">发送验证码</button></div></div>
 <div id="authReason"></div>
 <div class="authMsg" id="authMsg"></div>
 <button class="big authSubmit" id="authSubmit">登录</button>
 <button class="ghost authClose" id="authClose" onclick="document.getElementById('authModal').style.display='none'">先随便看看</button>
+<div class="authSwitchRow"><button class="authSwitch" id="authRegSwitch" type="button" style="visibility:hidden">没有账号？注册</button><button class="authSwitch" id="authModeSwitch" type="button">密码登录</button></div>
 </div></div>
 <div class="musicbar"><span>🎵</span><button id="bgmBtn" title="背景音乐开关">▶</button><input type="range" id="bgmVol" min="0" max="100" value="45" title="音量"></div>
 <script>
 /* auto-update: compare embedded BUILD_VERSION with version.json on the server;
    if the server is newer, reload once with a version param (sessionStorage guards loops) */
-window.BUILD_VERSION="2026-12-16.4";
+window.BUILD_VERSION="2026-12-16.5";
 (function(){
   try{
     var tried=sessionStorage.getItem("keieiUpdateTried");
@@ -472,7 +473,7 @@ window.scrollTo(0,0)}
 const GUEST_LOCKED={wrong:"错题回顾",rank:"排行榜"};
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{
 if(guestMode&&!sbUser&&GUEST_LOCKED[b.dataset.v]){
-openAuth("register","「"+GUEST_LOCKED[b.dataset.v]+"」需要注册登录后才能使用。游客体验的数据不会保存；注册后进度云端保存、换手机不丢，错题回顾、排行榜、个人页全部可用。");
+openAuth("otp","「"+GUEST_LOCKED[b.dataset.v]+"」需要注册登录后才能使用。游客体验的数据不会保存；注册后进度云端保存、换手机不丢，错题回顾、排行榜、个人页全部可用。");
 return}
 switchView(b.dataset.v)});
 $("goForest").onclick=()=>switchView("forest");
@@ -808,7 +809,7 @@ document.addEventListener("pointerdown",()=>{if(AC&&AC.state==="suspended")AC.re
    合并结果写回本地并上传云端，之后每次答题防抖 3 秒自动上传。 */
 const SB_URL="https://scfsibczavmcagjrmlhy.supabase.co";
 const SB_KEY="sb_publishable_1FCNUuzCoDcDFiCc_oKsaw_CNolRqpJ";
-let sb=null,sbUser=null,sbProfile=null,syncTimer=null,authMode="login",syncingFor=null,rankSort="total_correct";
+let sb=null,sbUser=null,sbProfile=null,syncTimer=null,authMode="otp",syncingFor=null,rankSort="total_correct";
 try{if(window.supabase&&window.supabase.createClient)sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{detectSessionInUrl:true,persistSession:true,autoRefreshToken:true}})}catch(e){sb=null}
 const AVATARS=["🌲","🌸","🍁","🌿","🎋","🌻","🍀","🌰","🦉","🐿️","🦊","🐰"];
 function avatarOf(seed){let h=0;const s=String(seed||"keiei");for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))>>>0;return AVATARS[h%AVATARS.length]}
@@ -863,23 +864,26 @@ function updateOnlineUI(n){
   document.querySelectorAll(".onlineCount").forEach(el=>el.textContent=(lastOnlineCount==null?"–":lastOnlineCount));
 }
 /* ----- auth modal ----- */
-function openAuth(mode,reason){authMode=mode;$("authModal").style.display="flex";syncAuthTabs();
+function openAuth(mode,reason){authMode=mode||"otp";$("authModal").style.display="flex";syncAuthMode();
   authMsg(sb?"":"账号服务加载失败（网络较慢或被拦截）。请刷新页面重试，或先「随便看看」体验，之后在「我的」里登录。",sb?"":"err");
   const r=$("authReason");
   if(reason){r.textContent=reason;r.style.display="block"}else{r.textContent="";r.style.display="none"}
   $("authClose").textContent=guestMode?"继续随便看看":"先随便看看";}
 function closeAuth(){$("authModal").style.display="none"}
-function syncAuthTabs(){
-  $("tabLogin").classList.toggle("on",authMode==="login");
-  $("tabRegister").classList.toggle("on",authMode==="register");
-  $("tabOtp").classList.toggle("on",authMode==="otp");
+function syncAuthMode(){
+  $("authSub").textContent=authMode==="otp"?"填邮箱收验证码，首次使用自动注册"
+    :authMode==="register"?"邮箱密码注册":"邮箱密码登录";
   $("nickField").style.display=(authMode==="register"||authMode==="otp")?"":"none";
   $("nickField").querySelector("label").textContent=authMode==="otp"
     ?"昵称（首次登录填，排行榜上显示；可留空之后再改）":"昵称（排行榜上显示的名字）";
   $("passField").style.display=authMode==="otp"?"none":"";
   $("otpField").style.display=authMode==="otp"?"":"none";
-  $("authSubmit").textContent=authMode==="login"?"登录":authMode==="register"?"注册并登录":"验证码登录";
+  $("authSubmit").textContent=authMode==="register"?"注册并登录":"登录";
   $("authPass").autocomplete=authMode==="login"?"current-password":"new-password";
+  $("authModeSwitch").textContent=authMode==="otp"?"密码登录":"验证码登录";
+  const reg=$("authRegSwitch");
+  reg.style.visibility=authMode==="otp"?"hidden":"visible";
+  reg.textContent=authMode==="register"?"已有账号？登录":"没有账号？注册";
 }
 function authMsg(text,kind){const el=$("authMsg");el.textContent=text;el.className="authMsg"+(kind?" "+kind:"")}
 function authErrText(e){
@@ -1083,7 +1087,7 @@ function renderProfile(){
     $("transferBox").style.display="none";
     box.innerHTML='<div class="notice">👀 你正在以游客身份体验：本次做题种树不会保存，关闭页面后数据消失；错题回顾、排行榜、个人进度需要注册登录后才能使用。<br>'
       +'注册登录后进度云端保存、换手机不丢，下次打开不用重复登录。<br>'
-      +'<button class="big" style="margin-top:10px" onclick="openAuth(\'register\')">邮箱注册 / 登录</button></div>';
+      +'<button class="big" style="margin-top:10px" onclick="openAuth(\'otp\')">邮箱注册 / 登录</button></div>';
   }
   updateOnlineUI(lastOnlineCount);updateRegUI();
 }
@@ -1102,9 +1106,8 @@ function initPresence(){
   });
 }
 /* ----- wire up ----- */
-$("tabLogin").onclick=()=>{authMode="login";syncAuthTabs();authMsg("","")};
-$("tabRegister").onclick=()=>{authMode="register";syncAuthTabs();authMsg("","")};
-$("tabOtp").onclick=()=>{authMode="otp";syncAuthTabs();authMsg("","")};
+$("authModeSwitch").onclick=()=>{authMode=authMode==="otp"?"login":"otp";syncAuthMode();authMsg("","")};
+$("authRegSwitch").onclick=()=>{authMode=authMode==="register"?"login":"register";syncAuthMode();authMsg("","")};
 $("sendOtpBtn").onclick=sendOtp;
 $("authOtp").addEventListener("keydown",e=>{if(e.key==="Enter")doAuth()});
 $("authClose").onclick=closeAuth;
@@ -1122,7 +1125,7 @@ window.__mainWelcomeGuest=()=>{
   S=freshState();save();hideWelcome();
   headStat();renderRange();renderAuthBar();switchView("home");
 };
-window.__mainWelcomeLogin=()=>openAuth("login");
+window.__mainWelcomeLogin=()=>openAuth("otp");
 renderAuthBar();
 if(!guestMode&&(!hasStoredSession()||!sb))showWelcome();
 /* email-confirm callback: handle ?code= (PKCE) and #access_token (implicit)

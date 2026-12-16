@@ -188,21 +188,18 @@ header h1{color:#fff;text-shadow:0 2px 6px rgba(0,0,0,.18);font-size:27px}
 font-weight:600;letter-spacing:.5px;text-shadow:0 1px 3px rgba(0,0,0,.2)}
 #topCounts b{font-size:13px}
 #welcome{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;padding:18px;
-background:linear-gradient(180deg,#dff0d8 0%,#eef7e4 45%,#f7f3df 100%);overflow:auto}
-.welcomeCard{width:100%;max-width:460px;text-align:center;padding:10px 2px}
-.welcomeCard .wTree{font-size:56px;line-height:1}
-.welcomeCard h1{font-size:34px;letter-spacing:4px;color:#2f5d33;margin:8px 0 4px}
-.welcomeCard .wSub{font-size:14px;color:#6b7d5e;line-height:1.8;margin-bottom:20px}
-.wChoice{display:block;width:100%;text-align:left;border-radius:22px;padding:18px 20px;margin:12px 0;cursor:pointer;
-font-family:inherit;transition:.15s}
+background:linear-gradient(180deg,#e9f5de 0%,#d8eec6 52%,#8fbf74 100%);overflow:auto}
+.welcomeCard{width:100%;max-width:380px;text-align:center;padding:10px 2px 64px}
+.welcomeCard .wTree{font-size:64px;line-height:1}
+.welcomeCard h1{font-size:38px;letter-spacing:6px;color:#2f5d33;margin:12px 0 6px}
+.welcomeCard .wSub{font-size:14px;color:#5f7a52;letter-spacing:1px;margin-bottom:34px}
+.wChoice{display:block;width:100%;text-align:center;border-radius:999px;padding:16px 20px;margin:14px 0;cursor:pointer;
+font-family:inherit;font-size:17px;font-weight:800;letter-spacing:1px;transition:.15s}
 .wChoice:active{transform:translateY(2px)}
-.wChoice .wTitle{font-size:18px;font-weight:800;display:block;margin-bottom:5px}
-.wChoice .wDesc{font-size:13px;line-height:1.75;display:block}
 .wLogin{background:linear-gradient(180deg,#6fbf6a,#4d9c52);border:2px solid #4d9c52;color:#fff;box-shadow:0 5px 0 #37753c}
-.wLogin .wDesc{color:rgba(255,255,255,.92)}
-.wGuest{background:rgba(255,253,246,.95);border:2px dashed #a8cc96;color:#3d4a35;box-shadow:0 4px 0 #cfe3ba}
-.wGuest .wTitle{color:#2f5d33}
-.wGuest .wDesc{color:#7a5a1e}
+.wGuest{background:rgba(255,255,255,.75);border:2px solid rgba(255,255,255,.9);color:#2f5d33;box-shadow:0 4px 0 rgba(47,93,51,.25)}
+#welcomeHint{position:absolute;right:16px;bottom:calc(14px + env(safe-area-inset-bottom));text-align:right;
+color:#fff;font-size:11px;line-height:1.7;letter-spacing:.5px;text-shadow:0 1px 3px rgba(47,93,51,.45);pointer-events:none}
 .hero{text-align:center;padding:6px 4px 2px}
 .hero .heroTree{font-size:44px;line-height:1.1}
 .hero h2{font-size:22px;margin:6px 0 4px}
@@ -233,7 +230,7 @@ header h1{font-size:23px}
 #topCounts{top:13px;right:15px;font-size:11px;line-height:1.7}
 #headStat{font-size:11.5px;padding:4px 11px;max-width:calc(100% - 92px)}
 .modeGrid{grid-template-columns:1fr}
-.welcomeCard h1{font-size:29px}
+.welcomeCard h1{font-size:32px}
 }
 </style></head><body>
 <svg class="hills" viewBox="0 0 1440 150" preserveAspectRatio="none"><path d="M0 90 Q240 30 520 75 T1040 65 T1440 85 V150 H0Z" fill="#a9d18e" opacity=".65"/><path d="M0 120 Q300 70 640 105 T1440 110 V150 H0Z" fill="#7fb968" opacity=".75"/></svg>
@@ -322,12 +319,10 @@ header h1{font-size:23px}
 </main>
 <div id="welcome" style="display:none"><div class="welcomeCard">
 <div class="wTree">🌲</div><h1>経営の森</h1>
-<div class="wSub">1500 道经营学日语选择题<br>刷题种树，长出属于你的两颗星球</div>
-<button class="wChoice wLogin" id="welcomeLogin"><span class="wTitle">✉️ 邮箱登录 / 注册</span>
-<span class="wDesc">进度云端保存，换手机不丢；错题回顾、排行榜、个人页全部可用。登录一次，下次打开不用重复登录。</span></button>
-<button class="wChoice wGuest" id="welcomeGuest"><span class="wTitle">👀 随便看看（游客体验）</span>
-<span class="wDesc">只能一次性体验做题种树：<b>不能用错题回顾、我的、排行榜</b>，而且<b>数据不会保存，下次打开就消失</b>。之后想保存进度，可在「我的」里注册。</span></button>
-</div></div>
+<div class="wSub">刷题种树，长出你的星球</div>
+<button class="wChoice wLogin" id="welcomeLogin">邮箱登录 / 注册</button>
+<button class="wChoice wGuest" id="welcomeGuest">随便看看</button>
+</div><div id="welcomeHint">登录后进度云端保存，下次打开不用重复登录<br>游客不能用错题回顾 / 我的 / 排行榜，数据下次打开消失</div></div>
 <div class="modalWrap" id="authModal" style="display:none"><div class="modalCard">
 <h2>🌲 経営の森</h2>
 <div class="authTabs"><button id="tabLogin" class="on">登录</button><button id="tabRegister">注册</button></div>
@@ -343,7 +338,7 @@ header h1{font-size:23px}
 <script>
 /* auto-update: compare embedded BUILD_VERSION with version.json on the server;
    if the server is newer, reload once with a version param (sessionStorage guards loops) */
-window.BUILD_VERSION="2026-12-16.1";
+window.BUILD_VERSION="2026-12-16.2";
 (function(){
   try{
     var tried=sessionStorage.getItem("keieiUpdateTried");

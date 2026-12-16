@@ -155,6 +155,10 @@ main{padding:14px 10px calc(150px + env(safe-area-inset-bottom))}
 .authMsg.ok{display:block;background:#dff2d8;color:#2f5d33}
 .authSubmit{width:100%;margin-top:16px}
 .authClose{width:100%;margin-top:10px}
+.otpRow{display:flex;gap:8px}.otpRow input{flex:1;min-width:0;letter-spacing:3px;text-align:center;font-weight:800}
+.otpRow button{flex:0 0 auto;padding:0 16px;border-radius:14px;border:2px solid #57a85a;background:#57a85a;color:#fff;font-weight:800;font-size:14px;cursor:pointer;font-family:inherit}
+.otpRow button:disabled{background:#cfe3ba;border-color:#cfe3ba;color:#7d9270;cursor:default}
+.authTabs button{font-size:14px;padding:11px 4px}
 .rankRow{display:flex;align-items:center;gap:11px;padding:11px 12px;border-radius:16px;border:1.5px solid #e0eccf;background:rgba(255,255,255,.78);margin-bottom:8px}
 .rankRow.me{background:#dff2d8;border-color:#57a85a;box-shadow:0 3px 0 #a8cc96}
 .rankNo{flex:0 0 34px;text-align:center;font-size:17px;font-weight:800;color:#8a9a7c}
@@ -324,10 +328,11 @@ header h1{font-size:23px}
 </div><div id="welcomeHint">登录后进度云端保存，下次打开不用重复登录<br>游客不能用错题回顾 / 我的 / 排行榜，数据下次打开消失</div></div>
 <div class="modalWrap" id="authModal" style="display:none"><div class="modalCard">
 <h2>🌲 経営の森</h2>
-<div class="authTabs"><button id="tabLogin" class="on">登录</button><button id="tabRegister">注册</button></div>
+<div class="authTabs"><button id="tabLogin" class="on">密码登录</button><button id="tabRegister">注册</button><button id="tabOtp">验证码登录</button></div>
 <div class="field" id="nickField" style="display:none"><label>昵称（排行榜上显示的名字）</label><input id="authNick" type="text" maxlength="20" placeholder="比如：小林同学"></div>
 <div class="field"><label>邮箱</label><input id="authEmail" type="email" autocomplete="email" placeholder="you@example.com"></div>
-<div class="field"><label>密码（至少 6 位）</label><input id="authPass" type="password" autocomplete="current-password" placeholder="••••••••"></div>
+<div class="field" id="passField"><label>密码（至少 6 位）</label><input id="authPass" type="password" autocomplete="current-password" placeholder="••••••••"></div>
+<div class="field" id="otpField" style="display:none"><label>邮箱验证码（8 位）</label><div class="otpRow"><input id="authOtp" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="输入验证码"><button id="sendOtpBtn" type="button">发送验证码</button></div></div>
 <div id="authReason"></div>
 <div class="authMsg" id="authMsg"></div>
 <button class="big authSubmit" id="authSubmit">登录</button>
@@ -337,7 +342,7 @@ header h1{font-size:23px}
 <script>
 /* auto-update: compare embedded BUILD_VERSION with version.json on the server;
    if the server is newer, reload once with a version param (sessionStorage guards loops) */
-window.BUILD_VERSION="2026-12-16.3";
+window.BUILD_VERSION="2026-12-16.4";
 (function(){
   try{
     var tried=sessionStorage.getItem("keieiUpdateTried");
@@ -867,8 +872,13 @@ function closeAuth(){$("authModal").style.display="none"}
 function syncAuthTabs(){
   $("tabLogin").classList.toggle("on",authMode==="login");
   $("tabRegister").classList.toggle("on",authMode==="register");
-  $("nickField").style.display=authMode==="register"?"":"none";
-  $("authSubmit").textContent=authMode==="login"?"登录":"注册并登录";
+  $("tabOtp").classList.toggle("on",authMode==="otp");
+  $("nickField").style.display=(authMode==="register"||authMode==="otp")?"":"none";
+  $("nickField").querySelector("label").textContent=authMode==="otp"
+    ?"昵称（首次登录填，排行榜上显示；可留空之后再改）":"昵称（排行榜上显示的名字）";
+  $("passField").style.display=authMode==="otp"?"none":"";
+  $("otpField").style.display=authMode==="otp"?"":"none";
+  $("authSubmit").textContent=authMode==="login"?"登录":authMode==="register"?"注册并登录":"验证码登录";
   $("authPass").autocomplete=authMode==="login"?"current-password":"new-password";
 }
 function authMsg(text,kind){const el=$("authMsg");el.textContent=text;el.className="authMsg"+(kind?" "+kind:"")}
@@ -880,11 +890,16 @@ function authErrText(e){
   if(/valid email/i.test(m))return "邮箱格式看起来不对，请检查一下。";
   if(/Email not confirmed/i.test(m))return "邮箱还没确认，请先去邮箱点确认链接，再回来登录。";
   if(/rate limit|too many/i.test(m))return "操作太频繁了，稍等一会儿再试。";
+  var sec=m.match(/after (\d+) seconds/i);
+  if(sec)return "发送太频繁了，请 "+sec[1]+" 秒后再试。";
+  if(/token.*(expired|invalid)|invalid.*token|otp.*(expired|invalid)/i.test(m))return "验证码不对或已过期，请重新发送后再试。";
+  if(/signups not allowed|otp.*disabled|magic link/i.test(m))return "验证码登录还没开通，请先用密码登录。";
   return "出错了："+m;
 }
 async function doAuth(){
   if(!sb){authMsg("当前网络连不上账号服务，可以先离线刷题，进度存在本机。","err");return}
   const email=$("authEmail").value.trim(),pass=$("authPass").value,nick=$("authNick").value.trim();
+  if(authMode==="otp")return verifyOtpLogin(email,nick);
   if(!email||!pass){authMsg("请填写邮箱和密码。","err");return}
   if(authMode==="register"&&!nick){authMsg("请给自己起个昵称，排行榜上会显示。","err");return}
   $("authSubmit").disabled=true;authMsg("处理中…","ok");
@@ -903,6 +918,42 @@ async function doAuth(){
   }catch(e){authMsg(authErrText(e),"err")}
   $("authSubmit").disabled=false;
 }
+/* ----- email OTP login (first time = auto register) ----- */
+let otpCooldown=0,otpTimer=null,otpSentTo="";
+async function sendOtp(){
+  if(!sb){authMsg("当前网络连不上账号服务，可以先离线刷题，进度存在本机。","err");return}
+  const email=$("authEmail").value.trim();
+  if(!email||!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){authMsg("请先填写正确的邮箱，再发送验证码。","err");return}
+  if(otpCooldown>0)return;
+  const btn=$("sendOtpBtn");btn.disabled=true;authMsg("正在发送验证码…","ok");
+  try{
+    const {error}=await sb.auth.signInWithOtp({email,
+      options:{shouldCreateUser:true,emailRedirectTo:"https://lintakukin-source.github.io/keiei-quiz/"}});
+    if(error)throw error;
+    otpSentTo=email;
+    authMsg("验证码已发到 "+email+"，请查收邮箱（没收到看垃圾邮件），输入 8 位验证码登录。首次使用会自动注册。","ok");
+    otpCooldown=60;btn.textContent=otpCooldown+" 秒后重发";
+    clearInterval(otpTimer);
+    otpTimer=setInterval(()=>{otpCooldown--;
+      if(otpCooldown<=0){clearInterval(otpTimer);btn.disabled=false;btn.textContent="重新发送"}
+      else btn.textContent=otpCooldown+" 秒后重发";},1000);
+    $("authOtp").focus();
+  }catch(e){authMsg(authErrText(e),"err");btn.disabled=false}
+}
+async function verifyOtpLogin(email,nick){
+  const code=$("authOtp").value.trim();
+  if(!email){authMsg("请填写邮箱。","err");return}
+  if(!code){authMsg("请先点「发送验证码」，再输入邮箱收到的 8 位验证码。","err");return}
+  if(!/^\d{6,8}$/.test(code)){authMsg("验证码是 8 位数字，请检查一下。","err");return}
+  if(nick)try{localStorage.setItem("keieiPendingNick",nick)}catch(e){}
+  $("authSubmit").disabled=true;authMsg("验证中…","ok");
+  try{
+    const {error}=await sb.auth.verifyOtp({email,token:code,type:"email"});
+    if(error)throw error;
+    authMsg("登录成功 🎉","ok");setTimeout(closeAuth,500);
+  }catch(e){authMsg(authErrText(e),"err")}
+  $("authSubmit").disabled=false;
+}
 /* ----- cloud profile + sync ----- */
 async function ensureProfileAndSync(){
   if(!sb||!sbUser||syncingFor===sbUser.id)return;
@@ -910,13 +961,18 @@ async function ensureProfileAndSync(){
   try{
     let {data:prof}=await sb.from("profiles").select("*").eq("id",sbUser.id).maybeSingle();
     if(!prof){
-      const nick=(sbUser.user_metadata&&sbUser.user_metadata.nickname)||(sbUser.email||"学员").split("@")[0];
+      const nick=localStorage.getItem("keieiPendingNick")
+        ||(sbUser.user_metadata&&sbUser.user_metadata.nickname)||(sbUser.email||"学员").split("@")[0];
+      try{localStorage.removeItem("keieiPendingNick")}catch(e){}
       const ins={id:sbUser.id,nickname:nick,avatar_seed:sbUser.id,
         total_answered:S.total,total_correct:S.right,trees:treeTotal(),progress:S};
       const {data,error}=await sb.from("profiles").insert(ins).select().single();
       if(error)throw error;prof=data;
     }
     sbProfile=prof;
+    const pendingNick=localStorage.getItem("keieiPendingNick");
+    if(pendingNick){try{localStorage.removeItem("keieiPendingNick")}catch(e){}
+      if(sbProfile.nickname!==pendingNick)sbProfile.nickname=pendingNick;}
     if(validProgress(prof.progress)&&(prof.progress.total||0)>0){
       S=mergeProgress(S,prof.progress);
       localStorage.setItem("keieiQuiz",JSON.stringify(S));
@@ -1048,6 +1104,9 @@ function initPresence(){
 /* ----- wire up ----- */
 $("tabLogin").onclick=()=>{authMode="login";syncAuthTabs();authMsg("","")};
 $("tabRegister").onclick=()=>{authMode="register";syncAuthTabs();authMsg("","")};
+$("tabOtp").onclick=()=>{authMode="otp";syncAuthTabs();authMsg("","")};
+$("sendOtpBtn").onclick=sendOtp;
+$("authOtp").addEventListener("keydown",e=>{if(e.key==="Enter")doAuth()});
 $("authClose").onclick=closeAuth;
 $("authSubmit").onclick=doAuth;
 $("authPass").addEventListener("keydown",e=>{if(e.key==="Enter")doAuth()});

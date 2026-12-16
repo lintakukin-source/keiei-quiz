@@ -660,7 +660,7 @@ border:2px solid rgba(255,255,255,.55);color:#fff;font-family:inherit;font-size:
 <script>
 /* auto-update: compare embedded BUILD_VERSION with version.json on the server;
    if the server is newer, reload once with a version param (sessionStorage guards loops) */
-window.BUILD_VERSION="2026-12-16.14";
+window.BUILD_VERSION="2026-12-16.15";
 (function(){
   try{
     var tried=sessionStorage.getItem("keieiUpdateTried");
@@ -741,17 +741,18 @@ function sfxPlant(){const t=audio().currentTime;[523.3,659.3,784,1046.5,1318.5].
 const SCALE=[261.6,293.7,329.6,392,440,523.3,587.3,659.3];
 const MELODY=[0,2,4,5,4,2,1,2,0,2,4,7,5,4,2,1,0,2,4,5,4,2,1,0];
 const CHORDS=[[130.8,196,261.6],[110,164.8,220],[87.3,130.8,174.6],[98,146.8,196]];
-/* BGM library: 3 focus music tracks + 3 white-noise soundscapes,
+/* BGM library: 3 focus music tracks + 2 white-noise soundscapes,
    all synthesized locally with WebAudio (single file, works offline). */
 const BGM_TRACKS=[
  {id:"healing",icon:"🌲",name:"森林治愈",sub:"原有治愈曲"},
  {id:"piano",icon:"🎹",name:"专注钢琴",sub:"轻柔钢琴旋律"},
- {id:"lofi",icon:"☕",name:"Lo-fi 氛围",sub:"温暖和弦垫底"},
- {id:"rain",icon:"🌧️",name:"雨声",sub:"白噪音 · 安神"},
+ {id:"lofi",icon:"🎧",name:"Lo-fi 氛围",sub:"温暖和弦垫底"},
  {id:"stream",icon:"🍃",name:"森林溪流",sub:"白噪音 · 鸟鸣"},
- {id:"ocean",icon:"🌊",name:"海洋海浪",sub:"白噪音 · 潮汐"}];
+ {id:"cafe",icon:"☕",name:"咖啡厅人声",sub:"白噪音 · 交谈声浪"}];
 let bgmTrack="healing",bgmNodes=[],bgmGen=0;
-try{const _t=localStorage.getItem("keieiBgmTrack");if(BGM_TRACKS.some(x=>x.id===_t))bgmTrack=_t}catch(e){}
+try{const _t=localStorage.getItem("keieiBgmTrack");
+ if(BGM_TRACKS.some(x=>x.id===_t))bgmTrack=_t;
+ else localStorage.setItem("keieiBgmTrack",bgmTrack)}catch(e){}
 function bgmVolVal(){try{const v=parseInt(localStorage.getItem("keieiBgmVol"),10);if(v>=0&&v<=100)return v}catch(e){}return 45}
 function applyBgmVol(){if(bgmGain)bgmGain.gain.value=(bgmVolVal()/100)*.16}
 const _audio=audio;audio=function(){const ac=_audio();applyBgmVol();return ac};
@@ -791,6 +792,13 @@ function birdChirp(dest){const ac=audio(),t=ac.currentTime+.05,o=ac.createOscill
  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.014,t+.03);
  g.gain.exponentialRampToValueAtTime(.0001,t+.24);
  o.connect(g);g.connect(dest);o.start(t);o.stop(t+.3)}
+function cupClink(dest){const ac=audio(),t=ac.currentTime+.05;
+ /* faint porcelain cup / spoon tick, far away in the room */
+ [[3150+Math.random()*500,.007,.16],[4550+Math.random()*700,.004,.11]].forEach(([f,v,d])=>{
+  const o=ac.createOscillator(),g=ac.createGain();o.type="sine";o.frequency.value=f;
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.006);
+  g.gain.exponentialRampToValueAtTime(.0001,t+d);
+  o.connect(g);g.connect(dest);o.start(t);o.stop(t+d+.03)})}
 function stopBgmSound(){clearTimeout(bgmTimer);bgmTimer=null;
  bgmNodes.forEach(n=>{try{n.stop()}catch(e){}try{n.disconnect()}catch(e){}});bgmNodes=[]}
 const PIANO_CHORDS=[[220,261.6,329.6],[174.6,220,261.6],[196,246.9,293.7],[164.8,196,246.9]];
@@ -813,10 +821,6 @@ function bgmTick(gen){if(!bgmOn||gen!==bgmGen)return;const ac=audio(),t=ac.curre
  if(s%3===2)tone(SCALE[MELODY[s%MELODY.length]]*2,t,.7,"sine",.07,bgmGain);
  bgmStep++;bgmTimer=setTimeout(()=>bgmTick(gen),560)}
 function startBgmSound(){stopBgmSound();const gen=++bgmGen;bgmStep=0;audio();
- if(bgmTrack==="rain"){
-  noiseLayer(bgmGain,{type:"lowpass",freq:620,gain:.16,lfoHz:.05,lfoDepth:.018});
-  noiseLayer(bgmGain,{type:"bandpass",freq:1500,q:.4,gain:.018,lfoHz:.09,lfoDepth:.005});
-  return}
  if(bgmTrack==="stream"){
   noiseLayer(bgmGain,{type:"bandpass",freq:520,q:.5,gain:.13,fLfoHz:.07,fLfoDepth:130,lfoHz:.06,lfoDepth:.016});
   noiseLayer(bgmGain,{type:"lowpass",freq:1100,gain:.05,lfoHz:.05,lfoDepth:.01});
@@ -824,9 +828,19 @@ function startBgmSound(){stopBgmSound();const gen=++bgmGen;bgmStep=0;audio();
    if(Math.random()<.75)birdChirp(bgmGain);
    bgmTimer=setTimeout(chirp,3500+Math.random()*5500)})();
   return}
- if(bgmTrack==="ocean"){
-  noiseLayer(bgmGain,{type:"lowpass",freq:360,gain:.14,lfoHz:.07,lfoDepth:.055,fLfoHz:.07,fLfoDepth:85});
-  noiseLayer(bgmGain,{type:"bandpass",freq:650,q:.5,gain:.025,lfoHz:.07,lfoDepth:.014});
+ if(bgmTrack==="cafe"){
+  /* distant conversation murmur: several soft band-passed noise layers in the
+     voice formant range, each swelling/fading at its own slow rate so the
+     babble feels like many far-off talkers, never intelligible or harsh.
+     Gains follow the previous noise-reduction pass (well under the music). */
+  noiseLayer(bgmGain,{type:"lowpass",freq:240,gain:.045,lfoHz:.04,lfoDepth:.008});
+  noiseLayer(bgmGain,{type:"bandpass",freq:320,q:.7,gain:.055,fLfoHz:.06,fLfoDepth:55,lfoHz:.13,lfoDepth:.02});
+  noiseLayer(bgmGain,{type:"bandpass",freq:520,q:.8,gain:.045,fLfoHz:.09,fLfoDepth:90,lfoHz:.21,lfoDepth:.018});
+  noiseLayer(bgmGain,{type:"bandpass",freq:780,q:.9,gain:.026,fLfoHz:.07,fLfoDepth:120,lfoHz:.17,lfoDepth:.011});
+  noiseLayer(bgmGain,{type:"bandpass",freq:1150,q:1,gain:.010,fLfoHz:.11,fLfoDepth:160,lfoHz:.27,lfoDepth:.004});
+  (function clink(){if(!bgmOn||gen!==bgmGen||bgmTrack!=="cafe")return;
+   if(Math.random()<.7)cupClink(bgmGain);
+   bgmTimer=setTimeout(clink,4500+Math.random()*7000)})();
   return}
  bgmTick(gen)}
 function renderBgmUI(){

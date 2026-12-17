@@ -718,7 +718,7 @@ border-radius:999px;padding:3px 9px;display:none}
 <script>
 /* auto-update: compare embedded BUILD_VERSION with version.json on the server;
    if the server is newer, reload once with a version param (sessionStorage guards loops) */
-window.BUILD_VERSION="2026-12-17.7";
+window.BUILD_VERSION="2026-12-17.8";
 (function(){
   try{
     var tried=sessionStorage.getItem("keieiUpdateTried");
@@ -2038,7 +2038,7 @@ function openPlanets(){
  async logout(){if(!valid())return;classic=false;closeFrame();try{await sb.auth.signOut()}catch(e){}sbUser=null;sbProfile=null;syncingFor=null;renderAuthBar();switchView('home');showWelcome()},
  fail(){if(!valid())return;classic=true;closeFrame();back.textContent='双星页面未能载入 · 点击重试'}
  }
- document.body.classList.add('waitSpace');setTimeout(()=>{if(valid()&&f.hidden)window.spaceAPI.fail()},30000);f.src='./planets-v1.html?v=collections-7';document.body.append(f)
+ document.body.classList.add('waitSpace');setTimeout(()=>{if(valid()&&f.hidden)window.spaceAPI.fail()},30000);f.src='./planets-v1.html?v=collections-8';document.body.append(f)
 }
 back.onclick=()=>{classic=false;openPlanets()}
 const guest=window.__mainWelcomeGuest

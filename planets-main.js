@@ -339,7 +339,7 @@ function station(){
  return B.finish()
 }
 const models={},reduced=matchMedia('(prefers-reduced-motion:reduce)').matches
-let flying=false
+let flying=false,visiting=false,visitRow=null
 function model(m,moon=false){
  let inner=false,labels=[]
  const scene=new T.Scene(),cam=new T.OrthographicCamera(-1,1,1,-1,.1,20)
@@ -365,7 +365,7 @@ function model(m,moon=false){
  }
  let dirty=true,land,signature,drag=null,inertia=0,phase=.38,lastT=0,hold=0
  const btn=document.createElement('button')
- btn.onpointerenter=btn.onpointerdown=()=>hold=performance.now()+1800;btn.className='station';btn.ariaLabel='卫星 · 森の惑星';btn.onclick=()=>fly('random',btn)
+ btn.onpointerenter=btn.onpointerdown=()=>hold=performance.now()+1800;btn.className='station';btn.ariaLabel='卫星 · 森の惑星';btn.onclick=()=>{if(!visiting)fly('random',btn)}
  function draw(t){
  if(flying&&!dirty)return; if(!c.isConnected||inner===el('reader').hidden||!c.offsetWidth||inner&&el(stack.at(-1))?.contentDocument!==c.ownerDocument)return
  if(reduced&&!dirty&&!drag&&abs(inertia)<.001)return
@@ -410,7 +410,7 @@ function model(m,moon=false){
  const hit=coords.map(([a,b],i)=>{const v=vec(a,b).applyQuaternion(globe.quaternion),k=1+.31*counts[i]/325;return {i,d:v.z<-.24?10:Math.hypot(x-v.x*k,y-v.y*k)}}).sort((a,b)=>a.d-b.d)[0]
  if(hit.d<.7)study.trail(hit.i)
  }
- if(tap&&!inner)fly(m?'book':'target',c)
+ if(tap&&!inner&&!visiting)fly(m?'book':'target',c)
  }
  c.onpointercancel=c.onlostpointercapture=()=>{drag=null}
  return {draw,focus(i){const [a,b]=coords[i];globe.rotation.set(b-.69,-a,0);hold=performance.now()+6000;inertia=0;dirty=true;lastT=-500},attach(node,inside=false){
@@ -459,13 +459,13 @@ function fallbackPlanet(node,k,home){
  const moon=document.createElement('button');moon.setAttribute('aria-label','卫星');moon.style.cssText='position:absolute;inset:32% auto auto 71%;width:27%;height:27%';moon.onclick=()=>fly('random',node);node.append(moon)
  }
 }
-function world(kind){
+function world(kind,visit){
  const m=kind==='y',s=forest.S,title=m?'山の惑星':'森の惑星'
  const group=document.createElement('div');group.className='world '+(m?'mount':'wood')
- group.innerHTML='<div class="art '+kind+'"></div><button class="label">'+title+'</button><div class="sub">'+(m?'插旗 '+routes.filter(r=>r.flag).length+' / 7 · 已学 '+study.state.learned.length+' 张':'森星 '+s.target.trees.length+' 棵 · 卫星 '+s.rand.trees.length+' 棵')+'</div>'
+ group.innerHTML='<div class="art '+kind+'"></div><button class="label">'+title+'</button><div class="sub">'+(visit?visit.sub:(m?'插旗 '+routes.filter(r=>r.flag).length+' / 7 · 已学 '+study.state.learned.length+' 张':'森星 '+s.target.trees.length+' 棵 · 卫星 '+s.rand.trees.length+' 棵'))+'</div>'
  const art=group.firstChild
- try{(models[kind]??=model(m)).attach(art)}catch(e){fallbackPlanet(art,kind,true)}
- group.querySelector('.label').onclick=()=>fly(m?'book':'target',art)
+ try{(models[kind]??=model(m)).attach(art)}catch(e){fallbackPlanet(art,kind,!visit)}
+ group.querySelector('.label').onclick=visit?null:()=>fly(m?'book':'target',art)
  if(false){const b=document.createElement('button');b.className='random';b.textContent='卫星 · 森の惑星 ›';b.onclick=()=>fly('random',art.querySelector('.station')||art);group.append(b)}
  return group
 }
@@ -1028,14 +1028,14 @@ function go(name,origin){
  el('home').hidden=el('brand').hidden=el('news').hidden=!home
  el('back').hidden=el('detail').hidden=home
  el('worlds').replaceChildren();el('detail').replaceChildren()
- for(const k of Object.keys(navs))el('nav-'+k).classList.toggle('active',k===(navs[name]?name:'home'))
+ for(const k of Object.keys(navs))el('nav-'+k).classList.toggle('active',k===(name==='visit'?'rank':navs[name]?name:'home'))
  const s=forest.S,d=el('detail')
  if(home){
   el('worlds').append(world('f'),world('y'))
   const card=study.cards.find(c=>c.id===last)
   el('resume').innerHTML=icon('mark')+(card?'继续学习':'开始学习')+'<b>'+(card?.title||'知识框架树')+'</b><span>›</span>'
   el('resume').onclick=()=>card?review(card.id):learn()
- }else if(name==='rank')renderRank(d,s)
+ }else if(name==='rank'){visiting=false;renderRank(d,s)}else if(name==='visit')renderVisit(d,s)
  else renderAccount(d,s)
  el('status').textContent=home?(visitor?'游客 · 临时体验':(models.y?'拖动旋转 · 点击进入':'点击星球进入')):(visitor?'游客 · 临时体验':'山星进度存本机')
  scrollTo(0,0)
@@ -1118,8 +1118,8 @@ function renderRank(d,s){
  const player=mountain?[study.state.learned.length,study.state.mastered.length]:[s.right,s.target.trees.length+s.rand.trees.length]
  const units=mountain?['张','张']:['题','棵']
  const qid=q=>{let h=0;for(let i=0;i<q.q.length;i++)h=(h*31+q.q.charCodeAt(i))>>>0;return 'q'+h}
- const cloudBoard=cloudRows&&cloudRows.length?cloudRows.map(r=>{const self=r.id===bridge.id;return{label:r.nickname||'学员',avatar:self?person.avatar:(r.avatar||r.avatar_url||'🌲'),score:mountain?(self?player:[0,0]):[Math.max(r.total_correct||0,self?player[0]:0),Math.max(r.trees||0,self?player[1]:0)],self}}):null
- const rows=classBoard?[...(cloudBoard||[{label:person.name,avatar:person.avatar,score:player,self:true}]),...(cloudBoard&&!cloudBoard.some(r=>r.self)?[{label:person.name,avatar:person.avatar,score:player,self:true}]:[]),...comparison.map(p=>({label:p.name,avatar:p.avatar,score:p.scores[selectedPlanet]}))]:mountain?subjects.map((label,i)=>{
+ const cloudBoard=cloudRows&&cloudRows.length?cloudRows.map(r=>{const self=r.id===bridge.id;return{label:r.nickname||'学员',avatar:self?person.avatar:(r.avatar||r.avatar_url||'🌲'),score:mountain?(self?player:[0,0]):[Math.max(r.total_correct||0,self?player[0]:0),Math.max(r.trees||0,self?player[1]:0)],self,cloud:r}}):null
+ const rows=classBoard?[...(cloudBoard||[{label:person.name,avatar:person.avatar,score:player,self:true}]),...(cloudBoard&&!cloudBoard.some(r=>r.self)?[{label:person.name,avatar:person.avatar,score:player,self:true}]:[]),...comparison.map(p=>({label:p.name,avatar:p.avatar,score:p.scores[selectedPlanet],comp:p}))]:mountain?subjects.map((label,i)=>{
  const earned=study.cards.filter(c=>c.subject===label&&routes[i].done.has(c.id)).length
  return {label,info:rangeName(i),score:[earned,stats[i]],total:counts[i]}
  }):Object.entries(forest.SPECIES).map(([label,sp])=>{
@@ -1137,12 +1137,12 @@ function renderRank(d,s){
  ${rows.map((r,i)=>{
  const score=r.score[mode]
  if(!i||score!==rows[i-1].score[mode])place=i+1
- if(classBoard)return '<div class="rankRow"><span class="rankNo '+(place<=3&&rows.length>1?'medal':'')+'" data-n="'+place+'">'+(rows.length>1?place:'–')+'</span><div class="student"><span class="badgeFace"></span><span class="studentName"></span>'+(r.self?'<small>我</small>':'')+'</div><div class="rankValue">'+score+' '+units[mode]+'</div></div>'
+ if(classBoard)return '<div class="rankRow"><span class="rankNo '+(place<=3&&rows.length>1?'medal':'')+'" data-n="'+place+'">'+(rows.length>1?place:'–')+'</span><button class="student" aria-label="参观星球"><span class="badgeFace"></span><span class="studentName"></span>'+(r.self?'<small>我</small>':'')+'<small>🌍 看星球</small></button><div class="rankValue">'+score+' '+units[mode]+'</div></div>'
  return '<div class="rankRow"><span data-n="'+place+'" class="rankNo '+(place<=3&&score?'medal':'')+'">'+(score?place:'–')+'</span><div class="rankLabel">'+r.label+'<small>'+r.info+'</small></div><div class="rankValue">'+score+(mountain||!mode?' / '+r.total:'')+' '+units[mode]+'</div></div>'
  }).join('')}
  ${classBoard?'<div class="localCompare"><input hidden type="file" multiple accept=".json,application/json" id="compareFiles"><button class="action" id="selectResults">'+(comparison.length?'重新选择成绩':'载入同学成绩')+'</button>'+(comparison.length?'<button id="clearResults">清空对比</button>':'')+'</div><p class="rankNote">本机预览 · 可多选同学授权的进度文件进行临时比较。<br>不会覆盖你的记录，刷新后清除对比。</p>':'<p class="rankNote">'+(mountain?'按各板块完成的卡片数排序':'定向题按答对的不同题目计数，随机题按答对次数计数')+'</p>'}</section>`
  if(classBoard){
- d.querySelectorAll('.student').forEach((node,i)=>{node.querySelector('.studentName').textContent=rows[i].label;drawAvatar(node.querySelector('.badgeFace'),rows[i].avatar)})
+ d.querySelectorAll('.student').forEach((node,i)=>{node.querySelector('.studentName').textContent=rows[i].label;drawAvatar(node.querySelector('.badgeFace'),rows[i].avatar);node.onclick=()=>{visitRow=rows[i];go('visit')}})
  el('selectResults').onclick=()=>el('compareFiles').click()
  el('compareFiles').onchange=e=>readResults(e.target.files)
  if(el('clearResults'))el('clearResults').onclick=()=>{comparison=[];renderRank(d,s)}
@@ -1151,6 +1151,38 @@ function renderRank(d,s){
  d.querySelectorAll('[data-board]').forEach(b=>b.onclick=()=>{selectedPlanet=+b.dataset.board;renderRank(d,s)})
  d.querySelectorAll('[data-sort]').forEach(b=>b.onclick=()=>{sortModes[selectedPlanet]=+b.dataset.sort;renderRank(d,s)})
 }
+function renderVisit(d,s){
+ visiting=true
+ const r=visitRow||{label:person.name,avatar:person.avatar,self:true}
+ const species=Object.keys(forest.SPECIES)
+ let target=[],rand=[],correct=0,totalTrees=0,learned=null,mastered=null
+ if(r.self){target=s.target.trees;rand=s.rand.trees;correct=s.right;totalTrees=target.length+rand.length;learned=study.state.learned.length;mastered=study.state.mastered.length}
+ else if(r.cloud){
+  const p=r.cloud.progress||{}
+  target=((p.target&&p.target.trees)||[]).filter(x=>x&&species.includes(x.l1)).map((x,i)=>({l1:x.l1,born:x.born||i}))
+  rand=((p.rand&&p.rand.trees)||[]).map(x=>({lv:Math.min(5,Math.max(0,x&&x.lv||0))}))
+  correct=r.cloud.total_correct||0;totalTrees=Math.max(r.cloud.trees||0,target.length+rand.length)
+  for(let i=target.length+rand.length;i<totalTrees;i++)target.push({l1:species[i%species.length],born:i})
+ }else if(r.comp){
+  correct=r.comp.scores[0][0];totalTrees=r.comp.scores[0][1];learned=r.comp.scores[1][0];mastered=r.comp.scores[1][1]
+  for(let i=0;i<totalTrees;i++)target.push({l1:species[i%species.length],born:i})
+ }
+ d.innerHTML=`<section class="boards"><h2>${icon('rank')}参观星球</h2>
+ <div class="myResult"><div class="badgeFace"></div><div class="rankUser"><strong></strong><small>只读参观 · 不影响你的进度</small></div><div class="rankTotals">种树 ${totalTrees} 棵<small>答对 ${correct} 题</small></div></div>
+ <div id="visitWorlds"></div>
+ <p class="rankNote">${learned==null?'山星学习进度保存在同学本机，云端暂未同步；森星与卫星按云端种树数据呈现。':'山星已学 '+learned+' 张 · 背完 '+mastered+' 张'}</p>
+ <div class="localCompare"><button class="action" id="visitBack">‹ 返回排行榜</button></div></section>`
+ drawAvatar(d.querySelector('.badgeFace'),r.avatar);d.querySelector('.rankUser strong').textContent=r.label
+ el('visitBack').onclick=()=>go('rank')
+ const ownTarget=s.target.trees,ownRand=s.rand.trees,ownRoutes=routes.slice()
+ s.target.trees=target;s.rand.trees=rand
+ if(!r.self)for(let i=0;i<7;i++)routes[i]={...ownRoutes[i],lit:0,flag:false}
+ const box=el('visitWorlds')
+ box.append(world('f',{sub:'森星 '+target.length+' 棵 · 卫星 '+rand.length+' 棵'}),world('y',{sub:learned==null?'七座山峰 · 学习进度本机保存':'已学 '+learned+' 张 · 背完 '+mastered+' 张'}))
+ s.target.trees=ownTarget;s.rand.trees=ownRand
+ for(let i=0;i<7;i++)routes[i]=ownRoutes[i]
+}
+
 function backup(){
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({v:1,person,last,book:study.state,quiz:forest.S})],{type:'application/json'}));a.download='双星进度.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)
 }
@@ -1207,7 +1239,7 @@ function matchQuestions(){
  }
 }
 function loadFrame(id,source){return new Promise(resolve=>{el(id).onload=resolve;el(id).srcdoc=source.replace("</head>",()=>el("fonts").outerHTML+"</head>")})}
-Promise.all([fetch('planets-book.html?v=2026-12-17.6').then(r=>r.text()).then(t=>loadFrame('book',t)),fetch('planets-quiz.html?v=2026-12-17.6').then(r=>r.text()).then(t=>loadFrame('quiz',t))]).then(()=>{
+Promise.all([fetch('planets-book.html?v=2026-12-17.7').then(r=>r.text()).then(t=>loadFrame('book',t)),fetch('planets-quiz.html?v=2026-12-17.7').then(r=>r.text()).then(t=>loadFrame('quiz',t))]).then(()=>{
  study=el('book').contentWindow.study;forest=el('quiz').contentWindow.forest
  matchQuestions();refresh();requestAnimationFrame(animate);bridge.ready()
 }).catch(e=>{console.error(e);bridge.fail();popup('载入失败','请用 Chrome 或 Safari 打开下载的完整网页。')})

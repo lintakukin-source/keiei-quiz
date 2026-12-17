@@ -1044,13 +1044,13 @@ let person={avatar:'🦊',name:'我的学习',bio:''},selectedPlanet=0,sortModes
 try{person=JSON.parse(storage.getItem('planet-profile'))||person}catch{}
 const cloudCard=bridge.profile()
 if(cloudCard.name){person.name=cloudCard.name;person.bio=cloudCard.bio;if(cloudCard.avatar)person.avatar=cloudCard.avatar}
-if(visitor)person.name='游客'
+if(visitor)person.name='游客';else if(bridge.edit)bridge.edit(person)
 const accountSVG=d=>'<svg viewBox="0 0 24 24" aria-hidden="true">'+d+'</svg>'
 function drawAvatar(box,avatar){
  box.replaceChildren()
  if(typeof avatar==='string'&&/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(avatar)){
  const img=document.createElement('img');img.alt='头像';img.src=avatar;box.append(img)
- }else box.textContent=Array.from('🦊🐧🐱🐻🐼🐨🐰🐶').includes(avatar)?avatar:'🦊'
+ }else box.textContent=['🦊','🐧','🐱','🐻','🐼','🐨','🐰','🐶','🐿️','🦉','🦌','🦔','🦝','🌲','🌸','🍁','🌿','🎋','🌻','🍀','🌰'].includes(avatar)?avatar:'🌲'
 }
 function profileArt(){
  const trees=[0,26,57,88,120,501,537,560,606,633].map((x,i)=>'<path transform="translate('+x+' '+(155-abs(310-x)*.14)+') scale('+(1+cos(i*4)*.38)+')" fill="'+(i%2?'#77ad76':'#619b72')+'" d="M0 0v-26h-17l11-22h-8l12-20h-6L3 -93l13 25h-6l12 20h-9l11 22H6V0Z"/>').join('')
@@ -1061,7 +1061,7 @@ function renderAccount(d,s){
  d.innerHTML=`<section class="account">
  <div class="profileCard">${profileArt()}<button class="profileAvatar" aria-label="更换头像" onclick="profile()"></button>
  <div class="profileName" id="who"></div><div class="profileSig" id="bio"></div><button class="profileEdit" onclick="profile()">编辑资料</button></div>
- <div style="text-align:center;margin:15px auto"><button class="action" onclick="bridge.classic(visitor?'login':'profile')">${visitor?'邮箱登录 / 注册':'账号管理与退出登录'}</button></div><div class="progressPair">
+ <div style="text-align:center;margin:15px auto"><button class="action" onclick="${visitor?"bridge.classic('login')":'bridge.logout()'}">${visitor?'邮箱登录 / 注册':'退出登录'}</button></div><div class="progressPair">
  <button class="mini" onclick="run('lobby')"><b>森の惑星</b><strong>${trees} <span>棵树</span></strong><small>答对 ${s.right} / ${s.total} 题</small></button>
  <button class="mini" onclick="learn('alps')"><b>山の惑星</b><strong>${flags} / 7 <span>插旗</span></strong><small>学完 ${study.state.learned.length} · 背完 ${study.state.mastered.length}</small></button>
  </div>
@@ -1096,7 +1096,7 @@ function profile(){
  person=update;bridge.edit(update);el('modal').close();go('me')
  }
 }
-let classBoard=true,comparison=[],cloudRows=null,cloudAt=0,cloudLoading=false
+const classBoard=true;let comparison=[],cloudRows=null,cloudAt=0,cloudLoading=false
 function loadCloud(d,s){if(cloudLoading||!bridge.leaderboard||Date.now()-cloudAt<30000)return;cloudLoading=true;bridge.leaderboard().then(r=>{cloudRows=r&&r.rows||[];cloudAt=Date.now();const rc=el('regCount');if(rc&&r&&r.count!=null)rc.textContent='已注册 '+r.count+' 人';if(d&&screenName==='rank')renderRank(d,s)}).catch(()=>{}).finally(()=>cloudLoading=false)}
 async function readResults(files){
  const next=[]
@@ -1118,7 +1118,7 @@ function renderRank(d,s){
  const player=mountain?[study.state.learned.length,study.state.mastered.length]:[s.right,s.target.trees.length+s.rand.trees.length]
  const units=mountain?['张','张']:['题','棵']
  const qid=q=>{let h=0;for(let i=0;i<q.q.length;i++)h=(h*31+q.q.charCodeAt(i))>>>0;return 'q'+h}
- const cloudBoard=classBoard&&!mountain&&cloudRows&&cloudRows.length?cloudRows.map(r=>({label:r.nickname||'学员',avatar:r.avatar_url||'🌲',score:[r.total_correct||0,r.trees||0],self:r.id===bridge.id})):null
+ const cloudBoard=cloudRows&&cloudRows.length?cloudRows.map(r=>{const self=r.id===bridge.id;return{label:r.nickname||'学员',avatar:self?person.avatar:(r.avatar||r.avatar_url||'🌲'),score:mountain?(self?player:[0,0]):[Math.max(r.total_correct||0,self?player[0]:0),Math.max(r.trees||0,self?player[1]:0)],self}}):null
  const rows=classBoard?[...(cloudBoard||[{label:person.name,avatar:person.avatar,score:player,self:true}]),...(cloudBoard&&!cloudBoard.some(r=>r.self)?[{label:person.name,avatar:person.avatar,score:player,self:true}]:[]),...comparison.map(p=>({label:p.name,avatar:p.avatar,score:p.scores[selectedPlanet]}))]:mountain?subjects.map((label,i)=>{
  const earned=study.cards.filter(c=>c.subject===label&&routes[i].done.has(c.id)).length
  return {label,info:rangeName(i),score:[earned,stats[i]],total:counts[i]}
@@ -1133,7 +1133,7 @@ function renderRank(d,s){
  d.innerHTML=`<section class="boards"><h2>${icon('rank')}排行榜</h2>
  <div class="planetTabs">${tabs(['森の惑星','山の惑星'],selectedPlanet,'board')}</div>
  <div class="myResult"><div class="badgeFace"></div><div class="rankUser"><strong></strong><small>本机个人成绩</small></div><div class="rankTotals">${metrics[mode]} ${player[mode]} ${units[mode]}<small>${metrics[1-mode]} ${player[1-mode]} ${units[1-mode]}</small></div></div>
- <div class="boardHeader"><div class="boardScope"><button data-scope="students" aria-pressed="${classBoard}">同学榜</button><button data-scope="topics" aria-pressed="${!classBoard}">${mountain?'七峰榜':'学科榜'}</button></div><div class="metricTabs">${tabs(metrics.map(m=>''+m+'数'),mode,'sort')}</div></div>
+ <div class="boardHeader"><div class="boardScope"><button aria-pressed="true">同学榜</button></div><div class="metricTabs">${tabs(metrics.map(m=>''+m+'数'),mode,'sort')}</div></div>
  ${rows.map((r,i)=>{
  const score=r.score[mode]
  if(!i||score!==rows[i-1].score[mode])place=i+1
@@ -1141,7 +1141,6 @@ function renderRank(d,s){
  return '<div class="rankRow"><span data-n="'+place+'" class="rankNo '+(place<=3&&score?'medal':'')+'">'+(score?place:'–')+'</span><div class="rankLabel">'+r.label+'<small>'+r.info+'</small></div><div class="rankValue">'+score+(mountain||!mode?' / '+r.total:'')+' '+units[mode]+'</div></div>'
  }).join('')}
  ${classBoard?'<div class="localCompare"><input hidden type="file" multiple accept=".json,application/json" id="compareFiles"><button class="action" id="selectResults">'+(comparison.length?'重新选择成绩':'载入同学成绩')+'</button>'+(comparison.length?'<button id="clearResults">清空对比</button>':'')+'</div><p class="rankNote">本机预览 · 可多选同学授权的进度文件进行临时比较。<br>不会覆盖你的记录，刷新后清除对比。</p>':'<p class="rankNote">'+(mountain?'按各板块完成的卡片数排序':'定向题按答对的不同题目计数，随机题按答对次数计数')+'</p>'}</section>`
- d.querySelectorAll('[data-scope]').forEach(b=>b.onclick=()=>{classBoard=b.dataset.scope==='students';renderRank(d,s)})
  if(classBoard){
  d.querySelectorAll('.student').forEach((node,i)=>{node.querySelector('.studentName').textContent=rows[i].label;drawAvatar(node.querySelector('.badgeFace'),rows[i].avatar)})
  el('selectResults').onclick=()=>el('compareFiles').click()
@@ -1208,7 +1207,7 @@ function matchQuestions(){
  }
 }
 function loadFrame(id,source){return new Promise(resolve=>{el(id).onload=resolve;el(id).srcdoc=source.replace("</head>",()=>el("fonts").outerHTML+"</head>")})}
-Promise.all([fetch('planets-book.html?v=2026-12-17.5').then(r=>r.text()).then(t=>loadFrame('book',t)),fetch('planets-quiz.html?v=2026-12-17.5').then(r=>r.text()).then(t=>loadFrame('quiz',t))]).then(()=>{
+Promise.all([fetch('planets-book.html?v=2026-12-17.6').then(r=>r.text()).then(t=>loadFrame('book',t)),fetch('planets-quiz.html?v=2026-12-17.6').then(r=>r.text()).then(t=>loadFrame('quiz',t))]).then(()=>{
  study=el('book').contentWindow.study;forest=el('quiz').contentWindow.forest
  matchQuestions();refresh();requestAnimationFrame(animate);bridge.ready()
 }).catch(e=>{console.error(e);bridge.fail();popup('载入失败','请用 Chrome 或 Safari 打开下载的完整网页。')})

@@ -111,11 +111,11 @@ function terrain(m){
 }
 const coords=[[1.68,-.21],[-1.45,-.44],[-1.15,.45],[1.11,.56],[-.14,1.16],[2.83,.42],[.56,-.82]]
 const lampTotal=i=>Math.ceil(counts[i]/5)
-/* 七峰路灯分色：戦略金黄/組織樱粉/市場枫红/高階冰蓝/発展橙/補足紫藤紫/文献竹绿 */
+/* 七峰路灯分色：戦略金黄/組織浅粉白/市場深红/高階冰蓝/発展橙/補足紫藤紫/文献竹绿 */
 const lampPalette=[
  {css:'#ffcf3f',deep:0xcc7a00,bulb:0xffe873,light:'#fff3c4'},
- {css:'#ff7eb6',deep:0xd6337a,bulb:0xffb3d1,light:'#ffe0ee'},
- {css:'#ff4b33',deep:0xb81f0d,bulb:0xff9a86,light:'#ffd9d2'},
+ {css:'#ffd7e6',deep:0xf2a9c4,bulb:0xfff0f6,light:'#fff7fa'},
+ {css:'#c1121f',deep:0x7f0d16,bulb:0xe5383b,light:'#ffb3ab'},
  {css:'#4fc3ff',deep:0x0d6fb8,bulb:0xa8e2ff,light:'#dcf3ff'},
  {css:'#ff8a1e',deep:0xc25a00,bulb:0xffc38a,light:'#ffe7d2'},
  {css:'#b06bff',deep:0x6d28c9,bulb:0xd3aaff,light:'#efe2ff'},
@@ -1390,7 +1390,7 @@ window.__applyCloudSync=function(cloudStudy,cloudPrefs){
  else if(stack.at(-1)==='book'){const bd=el('book').contentDocument;const av=bd&&bd.getElementById('view-alps');if(av&&!av.classList.contains('hidden')&&study.tab)study.tab('alps')}
 }
 function loadFrame(id,source){return new Promise(resolve=>{el(id).onload=resolve;el(id).srcdoc=source.replace("</head>",()=>el("fonts").outerHTML+"</head>")})}
-Promise.all([fetch('planets-book.html?v=2026-12-18.32').then(r=>r.text()).then(t=>loadFrame('book',t)),fetch('planets-quiz.html?v=2026-12-18.32').then(r=>r.text()).then(t=>loadFrame('quiz',t))]).then(()=>{
+Promise.all([fetch('planets-book.html?v=2026-12-18.33').then(r=>r.text()).then(t=>loadFrame('book',t)),fetch('planets-quiz.html?v=2026-12-18.33').then(r=>r.text()).then(t=>loadFrame('quiz',t))]).then(()=>{
  study=el('book').contentWindow.study;forest=el('quiz').contentWindow.forest
  matchQuestions();refresh();requestAnimationFrame(animate);document.documentElement.classList.add('booted');bridge.ready()
 }).catch(e=>{console.error(e);bridge.fail();popup('载入失败','请用 Chrome 或 Safari 打开下载的完整网页。')})

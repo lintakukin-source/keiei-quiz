@@ -378,34 +378,34 @@ function model(m,moon=false){
  sun.shadow.camera.updateProjectionMatrix();sun.shadow.bias=-.0003;sun.shadow.normalBias=.007
  const rim=new T.DirectionalLight(0x9edfff,2.6);rim.position.set(2,2,-4);scene.add(sun,rim)
  globe.add(terrain(m),new T.Mesh(new T.SphereGeometry(1,84,64),new T.MeshStandardMaterial({color:m?'#2597b2':'#42bfda',roughness:.43})))
- let sat=station()
+ let sat=station();sat.rotation.order='YXZ'
  if(moon){globe.clear();globe.add(sat);globe.scale.setScalar(3.38)}
  if(!m&&!moon){
  const ring=new T.Mesh(new T.TorusGeometry(1.70,.029,10,144),new T.MeshStandardMaterial({color:0xffc565,metalness:.18,roughness:.32}))
  ring.rotation.order='ZXY';ring.rotation.set(1.32,0,.24);scene.add(ring,sat)
  }
- let dirty=true,land,signature,drag=null,inertia=0,phase=.38,lastT=0,hold=0
+ let dirty=true,land,signature,drag=null,inertia=0,phase=.38,lastT=0,hold=0,satRotX=-.04,satRotY=-.09,satInertia=0
  const btn=document.createElement('button')
  btn.onpointerenter=()=>hold=performance.now()+1800;btn.className='station';btn.ariaLabel='卫星 · 森の惑星';btn.style.touchAction='none';btn.style.cursor='grab'
  let satDragEnd=0
- btn.onpointerdown=e=>{hold=performance.now()+1800;if(flying||drag)return;try{btn.setPointerCapture(e.pointerId)}catch(_){}drag={id:e.pointerId,x:e.clientX,y:e.clientY,startX:e.clientX,startY:e.clientY,sat:true};inertia=0}
- btn.onpointermove=e=>{if(!drag||drag.id!==e.pointerId||!drag.sat)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.hypot(e.clientX-drag.startX,e.clientY-drag.startY)>6)drag.moved=true;if(drag.moved){hold=performance.now()+1800;inertia=dx*4/c.clientHeight;dirty=true;globe.rotation.y+=inertia;globe.rotation.x=T.MathUtils.clamp(globe.rotation.x+dy*4/c.clientHeight,-1.55,1.55);phase-=dx*.004}drag.x=e.clientX;drag.y=e.clientY}
+ btn.onpointerdown=e=>{hold=performance.now()+1800;if(flying||drag)return;try{btn.setPointerCapture(e.pointerId)}catch(_){}drag={id:e.pointerId,x:e.clientX,y:e.clientY,startX:e.clientX,startY:e.clientY,sat:true};inertia=0;satInertia=0}
+ btn.onpointermove=e=>{if(!drag||drag.id!==e.pointerId||!drag.sat)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.hypot(e.clientX-drag.startX,e.clientY-drag.startY)>6)drag.moved=true;if(drag.moved){hold=performance.now()+1800;satInertia=dx*6/c.clientHeight;dirty=true;satRotY+=satInertia;satRotX=T.MathUtils.clamp(satRotX+dy*6/c.clientHeight,-1.55,1.55)}drag.x=e.clientX;drag.y=e.clientY}
  btn.onpointerup=e=>{if(!drag||drag.id!==e.pointerId||!drag.sat)return;dirty=true;if(drag.moved)satDragEnd=performance.now();drag=null;hold=performance.now()+5000}
  btn.onpointercancel=btn.onlostpointercapture=()=>{if(drag&&drag.sat){if(drag.moved)satDragEnd=performance.now();drag=null}}
  btn.onclick=()=>{if(performance.now()-satDragEnd<350)return;if(!visiting)fly('random',btn)}
  function draw(t){
  if(flying&&!dirty)return; if(!c.isConnected||inner===el('reader').hidden||!c.offsetWidth||inner&&el(stack.at(-1))?.contentDocument!==c.ownerDocument)return
- if(reduced&&!dirty&&!drag&&abs(inertia)<.001)return
+ if(reduced&&!dirty&&!drag&&abs(inertia)<.001&&abs(satInertia)<.001)return
  if(t-lastT<33&&!drag&&!flying)return
  dirty=false;const dt=Math.min(50,t-lastT);lastT=t
  if(!drag&&!flying){
- globe.rotation.y+=inertia;inertia*=.9
+ globe.rotation.y+=inertia;inertia*=.9;satRotY+=satInertia;satInertia*=.9
  if(!reduced&&t>hold){globe.rotation.y+=dt*.000048;phase+=dt*.00018}
  }
  if(!m&&!moon&&!inner){
  const angle=.25+1.32*(1-Math.cos(phase)),x=1.70*cos(angle),y=.422*sin(angle)
  sat.position.set(x*cos(.24)-y*sin(.24),x*sin(.24)+y*cos(.24),1.647*sin(angle)+.28)
- sat.rotation.set(-.04,-.09,.09*sin(phase))
+ sat.rotation.set(satRotX,satRotY,0)
  sat.scale.setScalar(.96)
  btn.style.left=(50+50*sat.position.x/hw)+'%';btn.style.top=(50-50*sat.position.y/hh)+'%'
  }
@@ -449,7 +449,7 @@ function model(m,moon=false){
  if(!m&&!moon)scene.children.forEach(obj=>{if(obj===sat||obj.geometry?.type==='TorusGeometry')obj.visible=!inner})
  
  const key=m?routes.map(r=>r.lit+'-'+r.flag).join():JSON.stringify([forest.S.target.trees.map(t=>[t.born,t.l1]),forest.S.rand.trees.map(t=>t.lv)])
- if(signature!==key){if(land){globe.rotation.set(0,0,0);inertia=0;globe.remove(land);land.traverse(o=>o.geometry?.dispose())}
+ if(signature!==key){satRotX=-.04;satRotY=-.09;satInertia=0;if(land){globe.rotation.set(0,0,0);inertia=0;globe.remove(land);land.traverse(o=>o.geometry?.dispose())}
  if(!m){sat.geometry.dispose();sat.geometry=station().geometry}
  if(!moon){land=landscape(m);globe.add(land)}signature=key}
  node.append(c);if(!m&&!moon&&!inner)node.append(btn)
@@ -1263,7 +1263,7 @@ function matchQuestions(){
  }
 }
 function loadFrame(id,source){return new Promise(resolve=>{el(id).onload=resolve;el(id).srcdoc=source.replace("</head>",()=>el("fonts").outerHTML+"</head>")})}
-Promise.all([fetch('planets-book.html?v=2026-12-18.10').then(r=>r.text()).then(t=>loadFrame('book',t)),fetch('planets-quiz.html?v=2026-12-18.10').then(r=>r.text()).then(t=>loadFrame('quiz',t))]).then(()=>{
+Promise.all([fetch('planets-book.html?v=2026-12-18.11').then(r=>r.text()).then(t=>loadFrame('book',t)),fetch('planets-quiz.html?v=2026-12-18.11').then(r=>r.text()).then(t=>loadFrame('quiz',t))]).then(()=>{
  study=el('book').contentWindow.study;forest=el('quiz').contentWindow.forest
  matchQuestions();refresh();requestAnimationFrame(animate);document.documentElement.classList.add('booted');bridge.ready()
 }).catch(e=>{console.error(e);bridge.fail();popup('载入失败','请用 Chrome 或 Safari 打开下载的完整网页。')})

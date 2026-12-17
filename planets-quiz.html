@@ -88,8 +88,9 @@ small{color:#8a9a7c}
 .bgmOpt.on{background:#e4f3d8;border-color:#57a85a;color:#2f5d33;box-shadow:inset 0 0 0 1px #57a85a}
 .bgmVolRow{display:flex;align-items:center;gap:8px;margin-top:12px;color:#5a6e4e;font-size:12.5px}
 .bgmVolRow input{flex:1;accent-color:#57a85a}
-.pbar{display:inline-block;vertical-align:middle;width:110px;height:10px;background:#e3ecd2;border:1.5px solid #b9d8a8;border-radius:999px;overflow:hidden;margin:0 4px}
-.pbar i{display:block;height:100%;background:linear-gradient(90deg,#7cc45f,#57a85a);border-radius:999px;transition:width .5s}
+.pbar{position:relative;display:inline-block;vertical-align:middle;width:110px;height:10px;background:#e3ecd2;border:1.5px solid #b9d8a8;border-radius:999px;overflow:hidden;margin:0 4px;padding:0;flex:none}
+.pbar i{position:absolute;left:0;top:0;bottom:0;display:block;height:auto;background:linear-gradient(90deg,#7cc45f,#57a85a);border-radius:999px;transition:width .5s}
+.stats .pbar{display:inline-block;padding:0}
 .transfer{margin-top:22px;border-top:2px dashed #d8e6c8;padding-top:16px}
 .transfer textarea{width:100%;min-height:64px;font-size:16px;border:2px solid #cfe3ba;border-radius:14px;padding:10px;margin-top:10px;font-family:monospace;word-break:break-all;background:rgba(255,255,255,.85);color:#3d4a35}
 .planetPanel{margin-bottom:20px}
@@ -671,4 +672,4 @@ body .musicbar{position:absolute;top:26px;right:max(21px,calc(50% - 410px));bott
 </div>
 <div class="musicRow"><button id="bgmBtn" title="播放 / 暂停" aria-label="播放或暂停背景音乐">▶</button><span id="bgmNow">森林治愈</span><button id="bgmListBtn" title="选择音乐" aria-label="选择专注音乐">🎵</button></div>
 </div>
-<script src="planets-quiz.js?v=2026-12-18.13"></script></body></html>
+<script src="planets-quiz.js?v=2026-12-18.14"></script></body></html>

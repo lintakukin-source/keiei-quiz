@@ -173,14 +173,15 @@ function greenery(B,a,b,i,scale){
  const s=scale
  ball('#607737',0,0,0,.084*s,.01*s,.079*s)
  ball('#724627',0,.072*s,0,.022*s,.099*s,.022*s)
- if(i===0||i===4){
+ if(i===0||i===3){
  for(let k=0;k<3;k++){
  const r=(.091-.017*k)*s
  for(let j=0;j<7;j++)put(pebble,['#245236','#316945','#548858'][k],r*.57*cos(j*.9),(.11+k*.064)*s,r*.57*sin(j*.9),.48*r,.055*s,.48*r)
  ball(['#1d6749','#37825b','#62a75a'][k],0,(.137+k*.061)*s,0,r*.82,.081*s,r*.82)}
  }else{
- const c=['#43894c','#ff91aa','#ed6429','#ffc829','#3b8c70','#7dbd4c'][i]
+ const c=['#43894c','#ff91aa','#ed6429','#3b8c70','#ffc829','#9b7ed9','#7dbd4c'][i]
  for(let k=0;k<5;k++)ball(c,.053*s*cos(k*2.4),(.14+.017*k)*s,.053*s*sin(k*2.4),.069*s,.082*s,.068*s)
+ if(i===5)for(let k=0;k<6;k++)ball(k%2?'#7a5fc0':'#b79ced',.075*s*cos(k*1.05),(.075+.012*k)*s,.075*s*sin(k*1.05),.032*s,.075*s,.032*s)
  }}
 function landscape(m){
  seed=m?217:111
@@ -285,8 +286,8 @@ function landscape(m){
  const entries=[...forest.S.target.trees.map(t=>[Object.keys(forest.SPECIES).indexOf(t.l1),false,t.born]),].sort((a,b)=>a[2]-b[2])
  for(const [i,rand] of entries){
  for(let k=0;k<160;k++){
- const a=(rand?.91:[-1.12,.82,-.88,1.29,-.53,.38][i])+((rnd()-.5)*(k<22?.69:tau))
- const b=k<22?[.55,.49,-.27,-.39,1.02,-.82][i]+(rnd()-.5)*.4:Math.asin(2*rnd()-1)
+ const a=(rand?.91:[-1.12,.82,-.88,-.53,1.29,2.35,.38][i])+((rnd()-.5)*(k<22?.69:tau))
+ const b=k<22?[.55,.49,-.27,1.02,-.39,-.55,-.82][i]+(rnd()-.5)*.4:Math.asin(2*rnd()-1)
  const v=vec(a,b)
  if(radius(v,0)<1.012||v.distanceTo(vec(H,L))<.35||used.some(u=>u.distanceTo(v)<(k<75?.18:k<130?.133:.088)))continue
  used.push(v);greenery(B,a,b,i,(k<75?.78:.54)+rnd()*.27);break
@@ -1181,7 +1182,8 @@ function renderVisit(d,s){
  if(r.self){target=s.target.trees;rand=s.rand.trees;correct=s.right;totalTrees=target.length+rand.length;learned=study.state.learned.length;mastered=study.state.mastered.length}
  else if(r.cloud){
   const p=r.cloud.progress||{}
-  target=((p.target&&p.target.trees)||[]).filter(x=>x&&species.includes(x.l1)).map((x,i)=>({l1:x.l1,born:x.born||i}))
+  const OLD_L1={'战略':'戦略','组织':'組織','市场':'市場','高阶理论':'高階理論','发展理论':'発展理論','文献阅读·统计学基础':'文献・統計'};
+  target=((p.target&&p.target.trees)||[]).map(x=>x&&({...x,l1:OLD_L1[x.l1]||x.l1})).filter(x=>x&&species.includes(x.l1)).map((x,i)=>({l1:x.l1,born:x.born||i}))
   rand=((p.rand&&p.rand.trees)||[]).map(x=>({lv:Math.min(5,Math.max(0,x&&x.lv||0))}))
   correct=r.cloud.total_correct||0;totalTrees=Math.max(r.cloud.trees||0,target.length+rand.length)
   for(let i=target.length+rand.length;i<totalTrees;i++)target.push({l1:species[i%species.length],born:i})
@@ -1263,7 +1265,7 @@ function matchQuestions(){
  }
 }
 function loadFrame(id,source){return new Promise(resolve=>{el(id).onload=resolve;el(id).srcdoc=source.replace("</head>",()=>el("fonts").outerHTML+"</head>")})}
-Promise.all([fetch('planets-book.html?v=2026-12-18.13').then(r=>r.text()).then(t=>loadFrame('book',t)),fetch('planets-quiz.html?v=2026-12-18.13').then(r=>r.text()).then(t=>loadFrame('quiz',t))]).then(()=>{
+Promise.all([fetch('planets-book.html?v=2026-12-18.14').then(r=>r.text()).then(t=>loadFrame('book',t)),fetch('planets-quiz.html?v=2026-12-18.14').then(r=>r.text()).then(t=>loadFrame('quiz',t))]).then(()=>{
  study=el('book').contentWindow.study;forest=el('quiz').contentWindow.forest
  matchQuestions();refresh();requestAnimationFrame(animate);document.documentElement.classList.add('booted');bridge.ready()
 }).catch(e=>{console.error(e);bridge.fail();popup('载入失败','请用 Chrome 或 Safari 打开下载的完整网页。')})

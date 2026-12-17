@@ -97,3 +97,6 @@ header h1,#tools{white-space:nowrap}
 }
 
 #news #regCount{margin-left:auto;text-align:right;flex:none}
+
+.unlocks{margin:10px 4px}.track{height:8px;border-radius:10px;background:#ffffff26;overflow:hidden;margin-top:9px;position:relative}.track i{position:absolute;left:0;top:0;bottom:0;display:block;background:var(--gold);border-radius:8px;transition:width .5s}
+.line i{position:relative;overflow:hidden}.line em{position:absolute;left:0;top:0;bottom:0}

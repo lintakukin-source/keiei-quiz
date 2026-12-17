@@ -35,6 +35,35 @@ function sfxFly(kind){const ac=sfxCtx();if(!ac)return;const t=ac.currentTime,dur
 function sfxTick(){const now=performance.now();if(now-lastTickAt<90)return;lastTickAt=now;sfxTone(660,520,0,.07,'sine',.04)}
 function sfxSummit(){[523.3,659.3,784].forEach((f,i)=>sfxTone(f,f,i*.09,.55,'triangle',.055))}
 function sfxLamp(){[880,1174.7,1568].forEach((f,i)=>sfxTone(f,f,i*.11,.7,'sine',.06));sfxTone(2093,2093,.34,.9,'sine',.035)}
+/* 点灯庆祝统一入口：学/背完保存(refresh)与云同步(__applyCloudSync)后都查，
+   新点亮才铃音+全局toast一次；旧版只在登山页动画结束查，连续学习不进登山页就永不触发 */
+const lampToastQueue=[];let lampToastBusy=false
+function showLampToast(i,L){
+ const run=()=>{
+  if(!lampToastQueue.length){lampToastBusy=false;return}
+  lampToastBusy=true;const [pi,lit]=lampToastQueue.shift()
+  sfxLamp()
+  let toast=document.getElementById('lampToastGlobal')
+  if(!toast){toast=document.createElement('div');toast.id='lampToastGlobal';toast.className='lampToastGlobal';document.body.append(toast)}
+  toast.style.background=lampPalette[pi].css;toast.style.boxShadow='0 6px 24px '+lampPalette[pi].css+',0 0 0 3px '+lampPalette[pi].light
+  toast.textContent='💡 '+subjects[pi]+' 路灯点亮！　'+lit+' / '+routes[pi].lamps
+  toast.hidden=false;toast.classList.remove('pop');void toast.offsetWidth;toast.classList.add('pop')
+  clearTimeout(toast._t);toast._t=setTimeout(()=>{toast.hidden=true;run()},2600)
+ }
+ lampToastQueue.push([i,L]);if(!lampToastBusy)run()
+}
+function checkLampCelebration(){
+ if(!routes.length||routes.some(r=>!r))return
+ const patch={}
+ routes.forEach((r,i)=>{
+  let seen=0;try{seen=+storage.getItem('lamp-lit-'+i)||0}catch(e){}
+  if(r.lit>seen){
+   try{storage.setItem('lamp-lit-'+i,r.lit)}catch(e){}
+   patch[i]=r.lit;showLampToast(i,r.lit)
+  }
+ })
+ if(Object.keys(patch).length&&!visitor&&bridge.savePrefs)bridge.savePrefs({lampLit:patch})
+}
 function resumeSfx(){try{if(window.__bgmAC&&window.__bgmAC.state!=='running'){const r=window.__bgmAC.resume();if(r&&r.catch)r.catch(()=>{})}if(forest&&forest.resumeAudio)forest.resumeAudio()}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)resumeSfx()});
 window.addEventListener('pageshow',resumeSfx);window.addEventListener('focus',resumeSfx);
@@ -1073,12 +1102,7 @@ function climb(node,i){
  q('.altBar i').style.width=100*v+'%'
  if(L!==prev){
  const wasLit=prev;prev=L;q('#lit').style.color=lampPalette[i].css;q('#lit').textContent='● 💡 路灯　'+L+' / '+routes[i].lamps+' · 每学5张点1灯'
- if(t===1&&wasLit>=0){let seen=0;try{seen=+storage.getItem('lamp-lit-'+i)||0}catch(e){}
-  try{storage.setItem('lamp-lit-'+i,L)}catch(e){}if(!visitor&&bridge.savePrefs)bridge.savePrefs({lampLit:{[i]:L}})
-  if(L>seen){sfxLamp()
-   const toast=q('.lampToast');toast.hidden=false;toast.style.background=lampPalette[i].css;toast.style.boxShadow='0 6px 24px '+lampPalette[i].css+',0 0 0 3px '+lampPalette[i].light;toast.textContent='💡 路灯点亮！　'+L+' / '+routes[i].lamps;toast.classList.remove('pop');void toast.offsetWidth;toast.classList.add('pop')
-   q('#lit').classList.remove('pop');void q('#lit').offsetWidth;q('#lit').classList.add('pop')
-   clearTimeout(toast._t);toast._t=setTimeout(()=>{toast.hidden=true},2600)}}
+ /* 庆祝由 checkLampCelebration 统一触发，避免登山页重复响铃 */
  if(paint)return
  q('#peakFlag').style.display=L>=routes[i].lamps&&routes[i].flag?'':'none'
  Array.from(lights.children).forEach((g,j)=>{g.style.color=j<L?'#fff297':'#627b87';g.firstElementChild.style.opacity=j<L?1:0})
@@ -1139,7 +1163,7 @@ function refresh(){
  if(!visitor&&bridge.saveStudy)bridge.saveStudy(study.state)
  const done=new Set(study.state.mastered)
  stats=subjects.map(k=>study.cards.filter(c=>c.subject===k&&done.has(c.id)).length)
- refreshRoutes();if(el('reader').hidden)go(screenName)
+ refreshRoutes();checkLampCelebration();if(el('reader').hidden)go(screenName)
 }
 function go(name,origin){
  const rect=origin?.getBoundingClientRect()
@@ -1381,16 +1405,16 @@ window.__applyCloudSync=function(cloudStudy,cloudPrefs){
  if(cloudPrefs){
   if(cloudPrefs.last){last=cloudPrefs.last;try{storage.setItem('planet-last',last)}catch(e){}}
   if(cloudPrefs.person&&cloudPrefs.person.name){person={...person,...cloudPrefs.person};try{storage.setItem('planet-profile',JSON.stringify(person))}catch(e){}}
-  if(cloudPrefs.lampLit)Object.keys(cloudPrefs.lampLit).forEach(i=>{try{const cur=+storage.getItem('lamp-lit-'+i)||0;if(cloudPrefs.lampLit[i]>cur)storage.setItem('lamp-lit-'+i,cloudPrefs.lampLit[i])}catch(e){}})
+  /* lampLit 不预合并：云端同步来的新灯也要在本机提示一次，由 checkLampCelebration 统一记账 */
   if(forest&&forest.setBgm)forest.setBgm(cloudPrefs.bgmTrack,cloudPrefs.bgmVol)
  }
  stats=subjects.map(k=>study.cards.filter(c=>c.subject===k&&study.state.mastered.includes(c.id)).length)
- refreshRoutes()
+ refreshRoutes();checkLampCelebration()
  if(el('reader').hidden)go(screenName)
  else if(stack.at(-1)==='book'){const bd=el('book').contentDocument;const av=bd&&bd.getElementById('view-alps');if(av&&!av.classList.contains('hidden')&&study.tab)study.tab('alps')}
 }
 function loadFrame(id,source){return new Promise(resolve=>{el(id).onload=resolve;el(id).srcdoc=source.replace("</head>",()=>el("fonts").outerHTML+"</head>")})}
-Promise.all([fetch('planets-book.html?v=2026-12-18.34').then(r=>r.text()).then(t=>loadFrame('book',t)),fetch('planets-quiz.html?v=2026-12-18.34').then(r=>r.text()).then(t=>loadFrame('quiz',t))]).then(()=>{
+Promise.all([fetch('planets-book.html?v=2026-12-18.35').then(r=>r.text()).then(t=>loadFrame('book',t)),fetch('planets-quiz.html?v=2026-12-18.35').then(r=>r.text()).then(t=>loadFrame('quiz',t))]).then(()=>{
  study=el('book').contentWindow.study;forest=el('quiz').contentWindow.forest
  matchQuestions();refresh();requestAnimationFrame(animate);document.documentElement.classList.add('booted');bridge.ready()
 }).catch(e=>{console.error(e);bridge.fail();popup('载入失败','请用 Chrome 或 Safari 打开下载的完整网页。')})

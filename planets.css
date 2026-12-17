@@ -112,3 +112,6 @@ header h1,#tools{white-space:nowrap}
 .lampRays{animation:lampBreath 2.8s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
 @keyframes lampBreath{0%,100%{opacity:.55;transform:scale(.92)}50%{opacity:1;transform:scale(1.08)}}
 @media(prefers-reduced-motion:reduce){.lampRays{animation:none}}
+
+.lampToastGlobal{position:fixed;left:50%;top:14%;transform:translateX(-50%);z-index:9999;color:#4a2c00;font-weight:800;font-size:17px;padding:12px 22px;border-radius:999px;pointer-events:none;white-space:nowrap}
+.lampToastGlobal.pop{animation:lampPop .55s cubic-bezier(.2,1.6,.4,1)}

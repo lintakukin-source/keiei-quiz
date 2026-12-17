@@ -114,9 +114,9 @@ const lampTotal=i=>Math.ceil(counts[i]/5)
 const ascentAngle=(i,t)=>.55+Math.min(3.5,Math.max(2,lampTotal(i)/16))*tau*t
 const postAt=(j,total)=>.02+.95*j/total
 const beaconMaterial=new T.ShaderMaterial({
- transparent:true,depthWrite:false,uniforms:{diam:{value:30}},
+ transparent:true,depthWrite:false,blending:T.AdditiveBlending,uniforms:{diam:{value:72}},
  vertexShader:'uniform float diam; void main(){gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);gl_PointSize=diam;}',
- fragmentShader:'void main(){float r=length(gl_PointCoord-vec2(.5))*2.;float a=1.-smoothstep(.04,.98,r);gl_FragColor=vec4(mix(vec3(1.,.52,.03),vec3(1.,.99,.65),1.-smoothstep(.1,.45,r)),a*a*.96);}'
+ fragmentShader:'void main(){float r=length(gl_PointCoord-vec2(.5))*2.;float halo=pow(max(0.,1.-r),2.2);float core=1.-smoothstep(.02,.30,r);vec3 col=mix(vec3(1.,.45,.02),vec3(1.,.82,.25),halo);col=mix(col,vec3(1.,.99,.82),core);gl_FragColor=vec4(col,clamp(halo*.85+core,0.,1.));}'
 })
 function massif(i,batch){
  const {put,anchor,ball,box}=batch,[a,b]=coords[i],h=[.34,.32,.41,.385,.465,.355,.285][i],w=[.62,.59,.70,.46,.72,.66,.53][i]
@@ -157,11 +157,12 @@ function massif(i,batch){
  const x=pt.x+.021*sin(u),z=pt.z+.024*cos(u),y=pt.y+.022
  if(j<=lights){
  const w=new V(x,y+.032,z+.03).applyAxisAngle(new V(1,0,0),pi/2-b).applyAxisAngle(new V(0,1,0),a).add(vec(a,b))
- batch.beacons.push(w);ball(0x684128,x,y,z,.024)
+ batch.beacons.push(w);ball(0x684128,x,y,z,.034)
  }
  if(j<=lights){
- ball(0xffa622,x,y+.013,z+.008,.026)
- ball(0xfff6a0,x,y+.022,z+.019,.02)
+ ball(0xff9a12,x,y+.018,z+.01,.044)
+ ball(0xffe873,x,y+.03,z+.024,.033)
+ ball(0xfffbe0,x,y+.04,z+.036,.021)
  }
  }
  if(routes[i].flag){
@@ -746,16 +747,19 @@ function mountainView(host,i){
  for(let j=0;j<260;j++){
  const p=route(j/260);ball(0xffebbf,p.x,p.y+.023,p.z+.022,.014)
  }
- const bulbs=[],lampN=lampTotal(i)
+ const bulbs=[],glows=[],lampN=lampTotal(i)
+ const glowTex=(()=>{const cv=document.createElement('canvas');cv.width=cv.height=128;const g=cv.getContext('2d'),gr=g.createRadialGradient(64,64,2,64,64,64);gr.addColorStop(0,'rgba(255,252,220,1)');gr.addColorStop(.22,'rgba(255,214,92,.95)');gr.addColorStop(.5,'rgba(255,150,26,.42)');gr.addColorStop(1,'rgba(255,120,0,0)');g.fillStyle=gr;g.fillRect(0,0,128,128);return new T.CanvasTexture(cv)})()
  for(let j=1;j<=lampN;j++){
  const pr=postAt(j,lampN),p=route(pr),a=arc(pr),side=j%2?1:-1
  const x=p.x+cos(a)*.11*side,z=p.z-sin(a)*.11*side,y=p.y-.03
- ball(0x72634e,x,y,z,.05,.03,.055)
- box(0x453628,x,y+.05,z,.016,.14,.018)
- put(cone,0x2a3b43,x,y+.175,z,.058,.045,.058)
- put(cylinder,0x523f32,x,y+.1,z,.043,.015,.043)
- const lamp=new T.Mesh(new T.CylinderGeometry(.037,.034,.06,10),new T.MeshBasicMaterial())
- lamp.position.set(x,y+.132,z);scene.add(lamp);bulbs.push(lamp)
+ ball(0x72634e,x,y,z,.07,.04,.075)
+ box(0x453628,x,y+.07,z,.024,.2,.026)
+ put(cone,0x2a3b43,x,y+.245,z,.088,.062,.088)
+ put(cylinder,0x523f32,x,y+.14,z,.064,.02,.064)
+ const lamp=new T.Mesh(new T.CylinderGeometry(.058,.052,.095,12),new T.MeshBasicMaterial())
+ lamp.position.set(x,y+.185,z);scene.add(lamp);bulbs.push(lamp)
+ const glow=new T.Sprite(new T.SpriteMaterial({map:glowTex,transparent:true,depthWrite:false,blending:T.AdditiveBlending,opacity:.95}))
+ glow.position.set(x,y+.185,z);glow.scale.set(.52,.52,1);scene.add(glow);glows.push(glow)
  }
  const land=B.finish();land.castShadow=land.receiveShadow=true;scene.add(land)
  const hiker=new T.Group(),heroSphere=new T.SphereGeometry(1,22,16)
@@ -860,7 +864,7 @@ function mountainView(host,i){
  const seg=Math.min(7,Math.floor(v*8))
  host.parentElement.querySelector('.siteName').textContent='第 '+(seg+1)+' 段 · '+localNames[seg]
  flag.visible=routes[i].flag&&v>.98
- bulbs.forEach((b,j)=>b.material.color.set(j<L?0xffe349:0x7795a3))
+ bulbs.forEach((b,j)=>b.material.color.set(j<L?0xffdf4d:0x7795a3));glows.forEach((g,j)=>g.visible=j<L)
  gold.geometry.setDrawRange(0,Math.round(v*samples)*48)
  invalidate()
  }
@@ -976,7 +980,7 @@ function climb(node,i){
  const lights=q('#lanterns')
  if(!paint)for(let j=1;j<=routes[i].lamps;j++){
  const a=at(postAt(j,routes[i].lamps)),side=j%2?-1:1
- lights.insertAdjacentHTML('beforeend','<g transform="translate('+(a.x+(j===8?-30:side*16))+' '+a.y+')"><circle cy="-25" r="25" fill="url(#halo)"/><use href="#post"/></g>')
+ lights.insertAdjacentHTML('beforeend','<g transform="translate('+(a.x+(j===8?-30:side*16))+' '+a.y+') scale(1.55)"><circle cy="-25" r="34" fill="url(#halo)"/><use href="#post"/></g>')
  }
  let prev=-1
  function frame(t){
@@ -1283,7 +1287,7 @@ function matchQuestions(){
  }
 }
 function loadFrame(id,source){return new Promise(resolve=>{el(id).onload=resolve;el(id).srcdoc=source.replace("</head>",()=>el("fonts").outerHTML+"</head>")})}
-Promise.all([fetch('planets-book.html?v=2026-12-18.18').then(r=>r.text()).then(t=>loadFrame('book',t)),fetch('planets-quiz.html?v=2026-12-18.18').then(r=>r.text()).then(t=>loadFrame('quiz',t))]).then(()=>{
+Promise.all([fetch('planets-book.html?v=2026-12-18.19').then(r=>r.text()).then(t=>loadFrame('book',t)),fetch('planets-quiz.html?v=2026-12-18.19').then(r=>r.text()).then(t=>loadFrame('quiz',t))]).then(()=>{
  study=el('book').contentWindow.study;forest=el('quiz').contentWindow.forest
  matchQuestions();refresh();requestAnimationFrame(animate);document.documentElement.classList.add('booted');bridge.ready()
 }).catch(e=>{console.error(e);bridge.fail();popup('载入失败','请用 Chrome 或 Safari 打开下载的完整网页。')})

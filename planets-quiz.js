@@ -294,7 +294,7 @@ $("faceBack").innerHTML=`<div class="verdict ${ok?"ok":"ng"}">${ok?"⭕ 正解�
 ${q.opts.map((o,j)=>`<button lang="ja" class="opt ${j===q.ans?"right":j===i?"wrong":""}" disabled>${"ABCD"[j]}．${o}</button>`).join("")}
 <div lang="ja" class="exp"><b>解説：</b>${q.exp}<br><small>${q.l1} ＞ ${q.l2} ＞ ${q.kp}</small></div>
 ${plant?`<div class="plant">${plant}</div>`:""}
-${mode==="target"&&!ok&&!reviewMode?`<div class="plant" style="color:#c65a3e">这道错题会在本轮末尾重新出现，答对才计入种树进度。</div>`:""}
+${!ok?`<div class="plant" style="color:#c65a3e">⛰️ 去山星复习对应卡片：${q.l1} ＞ ${q.l2} ＞ ${q.kp}${mode==="target"&&!reviewMode?"<br>这道错题会在本轮末尾重新出现，答对才计入种树进度。":""}</div>`:""}
 <div class="row"><button class="big" id="next" style="margin-top:6px">${idx+1<queue.length?"次の問題 →":"本轮完成"}</button></div>`;
 $("card").classList.add("flipped");
 $("next").onclick=()=>{if(idx+1<queue.length){idx++;show()}else{$("quit").click();alert(reviewMode?`纯复习完成：${sessionRight} / ${sessionTotal} 正确（不种树、不计分）。`:`本轮完成：${sessionRight} / ${sessionTotal} 正确。去「我的星球」看看你的星球吧 🌍`)}};}

@@ -304,7 +304,14 @@ ${!ok?`<div class="plant" style="color:#c65a3e">⛰️ 去山星复习对应卡�
 $("card").classList.add("flipped");
 $("next").onclick=()=>{if(idx+1<queue.length){idx++;show()}else{$("quit").click();alert(reviewMode?`纯复习完成：${sessionRight} / ${sessionTotal} 正确（不种树、不计分）。`:`本轮完成：${sessionRight} / ${sessionTotal} 正确。去「我的星球」看看你的星球吧 🌍`)}};}
 function renderWrong(){const w=Object.values(S.wrong);
-$("wrongList").innerHTML=w.length?w.map(x=>`<div class="wrong-item"><span class="tag">${x.l1}</span><span class="tag">${x.l2}</span><br><b>${x.q}</b><br>正解：${"ABCD"[x.ans]}．${x.opts[x.ans]}<br><small>${x.exp}</small></div>`).join(""):"<p>暂无错题，继续保持 🎉</p>"}
+$("wrongList").innerHTML=w.length?`<p class="wrong-count">共 ${w.length} 道错题 · 点一行查看详情</p>`+w.map((x,i)=>`<button class="wrong-row" data-wrong="${i}"><span class="tag">${x.l1}</span><span class="wrong-q" lang="ja">${x.q}</span><span class="wrong-chev">›</span></button>`).join(""):"<p>暂无错题，继续保持 🎉</p>";
+document.querySelectorAll(".wrong-row").forEach(b=>b.onclick=()=>openWrongDetail(+b.dataset.wrong))}
+function openWrongDetail(i){const x=Object.values(S.wrong)[i];if(!x)return renderWrong();
+$("wrongList").innerHTML=`<div class="wrong-detail"><button class="wrong-back" id="wrongBack">‹ 返回错题列表</button><br><span class="tag">${x.l1}</span><span class="tag">${x.l2}</span>${x.kp?`<span class="tag">${x.kp}</span>`:""}<div class="wrong-detail-q" lang="ja">${x.q}</div>${(x.opts||[]).map((o,j)=>`<button lang="ja" class="opt ${j===x.ans?"right":""}" disabled>${"ABCD"[j]}．${o}</button>`).join("")}<div class="wrong-ans">正解：${"ABCD"[x.ans]}．${x.opts[x.ans]}</div><div class="exp" lang="ja"><b>解説：</b>${x.exp}</div><button class="big" id="wrongRetry">重练</button><span id="wrongCardSlot"></span></div>`;
+$("wrongBack").onclick=renderWrong;
+$("wrongRetry").onclick=()=>window.forest.run('retry',[x]);
+try{const id=parent.lookup(x);if(id){const link=document.createElement('button');link.className='big';link.textContent='学习知识卡';link.onclick=()=>parent.review(id);$("wrongCardSlot").append(link)}}catch(e){}
+window.scrollTo(0,0)}
 function stopForest3D(){}
 window.forest={S,QUESTIONS,SPECIES,LEVELS,treeSVG,renderWrong,
 play(id){unlockAudio();if(id)selectBgmTrack(id,true);else $('bgmBtn').click();return bgmOn},
@@ -329,7 +336,7 @@ switchView(welcome?'forest':kind==='wrong'?'wrong':'home');$('quiz').style.displ
 $('setup').style.display=welcome||kind==='wrong'?'':'none';renderRandomCard();if(kind==='random')$('mRandom').click();else if(kind==='target')openTarget();else if(qs){reviewMode=false;mode='target';queue=shuffle(qs);start()}};
 
 const originalAnswer=answer;answer=function(i){originalAnswer(i);let id=parent.lookup(queue[idx]);if(id){const b=document.createElement('button');b.className='big';b.textContent='回山の惑星学习 ›';b.onclick=()=>parent.review(id);$('faceBack').append(b)}};
-const oldWrong=renderWrong;renderWrong=function(){oldWrong();const items=Object.values(S.wrong);document.querySelectorAll('.wrong-item').forEach((el,i)=>{const b=document.createElement('button');b.className='big';b.textContent='重练';b.onclick=()=>window.forest.run('retry',[items[i]]);el.append(b);const id=parent.lookup(items[i]);if(id){const link=b.cloneNode();link.textContent='学习知识卡';link.onclick=()=>parent.review(id);el.append(link)}})};
+/* 错题：一行列表，点进详情（正解/解析/重练/学习知识卡） */
 
 /* 按钮轻点击音（选项已有翻卡+答对/答错音，不叠加） */
 let __lastTickQ=0;

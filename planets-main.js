@@ -1037,7 +1037,7 @@ function go(name,origin){
   el('resume').onclick=()=>card?review(card.id):learn()
  }else if(name==='rank'){visiting=false;renderRank(d,s)}else if(name==='visit')renderVisit(d,s)
  else renderAccount(d,s)
- el('status').textContent=home?(visitor?'游客 · 临时体验':(models.y?'拖动旋转 · 点击进入':'点击星球进入')):(visitor?'游客 · 临时体验':'山星进度存本机')
+ el('status').textContent=home?(visitor?'游客 · 临时体验':(models.y?'拖动旋转 · 点击进入':'点击星球进入')):''
  scrollTo(0,0)
 }
 let person={avatar:'🦊',name:'我的学习',bio:''},selectedPlanet=0,sortModes=[0,0]
@@ -1066,8 +1066,6 @@ function renderAccount(d,s){
  <button class="mini" onclick="learn('alps')"><b>山の惑星</b><strong>${flags} / 7 <span>插旗</span></strong><small>学完 ${study.state.learned.length} · 背完 ${study.state.mastered.length}</small></button>
  </div>
  <section class="port">
- <h3>${accountSVG('<rect x="5" y="2" width="14" height="20" rx="3"/><path d="M10 18h4"/>')}手机使用与进度迁移</h3>
- <p>${visitor?'游客进度仅在本标签页临时保留，登录后以账号记录为准。':'森星刷题进度沿用账号云同步。山星学习、背诵和收藏保存在当前浏览器，换机前请导出备份。'}</p>
  <div class="transferPair"><button onclick="backup()">${accountSVG('<path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/>')}导出进度</button><button onclick="el('importer').click()">${accountSVG('<path d="M12 16V4M7 9l5-5 5 5M4 16v5h16v-5"/>')}导入进度</button></div>
  <input type="file" hidden id="importer" accept=".json,application/json" onchange="restore(this.files[0]);this.value=''">
  </section></section>`
@@ -1132,7 +1130,7 @@ function renderRank(d,s){
  let place=0
  d.innerHTML=`<section class="boards"><h2>${icon('rank')}排行榜</h2>
  <div class="planetTabs">${tabs(['森の惑星','山の惑星'],selectedPlanet,'board')}</div>
- <div class="myResult"><div class="badgeFace"></div><div class="rankUser"><strong></strong><small>本机个人成绩</small></div><div class="rankTotals">${metrics[mode]} ${player[mode]} ${units[mode]}<small>${metrics[1-mode]} ${player[1-mode]} ${units[1-mode]}</small></div></div>
+ <div class="myResult"><div class="badgeFace"></div><div class="rankUser"><strong></strong></div><div class="rankTotals">${metrics[mode]} ${player[mode]} ${units[mode]}<small>${metrics[1-mode]} ${player[1-mode]} ${units[1-mode]}</small></div></div>
  <div class="boardHeader"><div class="boardScope"><button aria-pressed="true">同学榜</button></div><div class="metricTabs">${tabs(metrics.map(m=>''+m+'数'),mode,'sort')}</div></div>
  ${rows.map((r,i)=>{
  const score=r.score[mode]
@@ -1140,12 +1138,9 @@ function renderRank(d,s){
  if(classBoard)return '<div class="rankRow"><span class="rankNo '+(place<=3&&rows.length>1?'medal':'')+'" data-n="'+place+'">'+(rows.length>1?place:'–')+'</span><button class="student" aria-label="参观星球"><span class="badgeFace"></span><span class="studentName"></span>'+(r.self?'<small>我</small>':'')+'<small>🌍 看星球</small></button><div class="rankValue">'+score+' '+units[mode]+'</div></div>'
  return '<div class="rankRow"><span data-n="'+place+'" class="rankNo '+(place<=3&&score?'medal':'')+'">'+(score?place:'–')+'</span><div class="rankLabel">'+r.label+'<small>'+r.info+'</small></div><div class="rankValue">'+score+(mountain||!mode?' / '+r.total:'')+' '+units[mode]+'</div></div>'
  }).join('')}
- ${classBoard?'<div class="localCompare"><input hidden type="file" multiple accept=".json,application/json" id="compareFiles"><button class="action" id="selectResults">'+(comparison.length?'重新选择成绩':'载入同学成绩')+'</button>'+(comparison.length?'<button id="clearResults">清空对比</button>':'')+'</div><p class="rankNote">本机预览 · 可多选同学授权的进度文件进行临时比较。<br>不会覆盖你的记录，刷新后清除对比。</p>':'<p class="rankNote">'+(mountain?'按各板块完成的卡片数排序':'定向题按答对的不同题目计数，随机题按答对次数计数')+'</p>'}</section>`
+ ${classBoard?'':'<p class="rankNote">'+(mountain?'按各板块完成的卡片数排序':'定向题按答对的不同题目计数，随机题按答对次数计数')+'</p>'}</section>`
  if(classBoard){
  d.querySelectorAll('.student').forEach((node,i)=>{node.querySelector('.studentName').textContent=rows[i].label;drawAvatar(node.querySelector('.badgeFace'),rows[i].avatar);node.onclick=()=>{visitRow=rows[i];go('visit')}})
- el('selectResults').onclick=()=>el('compareFiles').click()
- el('compareFiles').onchange=e=>readResults(e.target.files)
- if(el('clearResults'))el('clearResults').onclick=()=>{comparison=[];renderRank(d,s)}
  }
  drawAvatar(d.querySelector('.badgeFace'),person.avatar);d.querySelector('.rankUser strong').textContent=person.name
  d.querySelectorAll('[data-board]').forEach(b=>b.onclick=()=>{selectedPlanet=+b.dataset.board;renderRank(d,s)})
@@ -1170,7 +1165,7 @@ function renderVisit(d,s){
  d.innerHTML=`<section class="boards"><h2>${icon('rank')}参观星球</h2>
  <div class="myResult"><div class="badgeFace"></div><div class="rankUser"><strong></strong><small>只读参观 · 不影响你的进度</small></div><div class="rankTotals">种树 ${totalTrees} 棵<small>答对 ${correct} 题</small></div></div>
  <div id="visitWorlds"></div>
- <p class="rankNote">${learned==null?'山星学习进度保存在同学本机，云端暂未同步；森星与卫星按云端种树数据呈现。':'山星已学 '+learned+' 张 · 背完 '+mastered+' 张'}</p>
+ ${learned==null?'':'<p class="rankNote">山星已学 '+learned+' 张 · 背完 '+mastered+' 张</p>'}
  <div class="localCompare"><button class="action" id="visitBack">‹ 返回排行榜</button></div></section>`
  drawAvatar(d.querySelector('.badgeFace'),r.avatar);d.querySelector('.rankUser strong').textContent=r.label
  el('visitBack').onclick=()=>go('rank')
@@ -1178,7 +1173,7 @@ function renderVisit(d,s){
  s.target.trees=target;s.rand.trees=rand
  if(!r.self)for(let i=0;i<7;i++)routes[i]={...ownRoutes[i],lit:0,flag:false}
  const box=el('visitWorlds')
- box.append(world('f',{sub:'森星 '+target.length+' 棵 · 卫星 '+rand.length+' 棵'}),world('y',{sub:learned==null?'七座山峰 · 学习进度本机保存':'已学 '+learned+' 张 · 背完 '+mastered+' 张'}))
+ box.append(world('f',{sub:'森星 '+target.length+' 棵 · 卫星 '+rand.length+' 棵'}),world('y',{sub:learned==null?'':'已学 '+learned+' 张 · 背完 '+mastered+' 张'}))
  s.target.trees=ownTarget;s.rand.trees=ownRand
  for(let i=0;i<7;i++)routes[i]=ownRoutes[i]
 }
@@ -1241,7 +1236,7 @@ function matchQuestions(){
  }
 }
 function loadFrame(id,source){return new Promise(resolve=>{el(id).onload=resolve;el(id).srcdoc=source.replace("</head>",()=>el("fonts").outerHTML+"</head>")})}
-Promise.all([fetch('planets-book.html?v=2026-12-18.4').then(r=>r.text()).then(t=>loadFrame('book',t)),fetch('planets-quiz.html?v=2026-12-18.4').then(r=>r.text()).then(t=>loadFrame('quiz',t))]).then(()=>{
+Promise.all([fetch('planets-book.html?v=2026-12-18.5').then(r=>r.text()).then(t=>loadFrame('book',t)),fetch('planets-quiz.html?v=2026-12-18.5').then(r=>r.text()).then(t=>loadFrame('quiz',t))]).then(()=>{
  study=el('book').contentWindow.study;forest=el('quiz').contentWindow.forest
- matchQuestions();refresh();requestAnimationFrame(animate);bridge.ready()
+ matchQuestions();refresh();requestAnimationFrame(animate);document.documentElement.classList.add('booted');bridge.ready()
 }).catch(e=>{console.error(e);bridge.fail();popup('载入失败','请用 Chrome 或 Safari 打开下载的完整网页。')})

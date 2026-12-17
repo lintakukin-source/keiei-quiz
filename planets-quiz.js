@@ -132,7 +132,7 @@ S=(g&&g.v===4)?g:freshState();S.rand.trees.forEach(t=>{if(typeof t.lv!=="number"
 else{const r=migrateState((()=>{try{return parent.bridge.progress()}catch{return null}})());S=r.S;migrated=r.migrated}
 function save(){parent.bridge.saveQuiz(S)}
 function hasStoredSession(){try{return Object.keys(localStorage).some(k=>/^sb-.*-auth-token$/.test(k)&&storage.getItem(k))}catch(e){return false}}
-let mode=null,queue=[],idx=0,sessionRight=0,sessionTotal=0,answered=false;
+let mode=null,queue=[],idx=0,sessionRight=0,sessionTotal=0,answered=false,reviewMode=false;
 const $=id=>document.getElementById(id);
 if(migrated)$("migrateNotice").style.display="";
 function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
@@ -140,8 +140,8 @@ function qid(q){let h=0;const s=q.q;for(let i=0;i<s.length;i++)h=(h*31+s.charCod
 const systems={};QUESTIONS.forEach(q=>{const k=q.l1+"|"+q.l2;(systems[k]=systems[k]||[]).push(q)});
 if(!S.seen||typeof S.seen!=="object")S.seen={};
 function unseen(list){return list.filter(q=>!S.seen[qid(q)])}
-function poolQueue(list,label){const rest=unseen(list);if(rest.length)return shuffle(rest);
-if(confirm(label+"的题已经全部做过了。\n要重置这部分刷题记忆，重新刷一遍吗？")){list.forEach(q=>delete S.seen[qid(q)]);save();return shuffle(list)}return null}
+function poolQueue(list,label){const rest=unseen(list);reviewMode=false;if(rest.length)return shuffle(rest);
+if(confirm(label+"的题已经全部做过了。\n进入纯复习模式重复刷吗？（不种树、不计分）")){reviewMode=true;return shuffle(list)}return null}
 function sysTrees(count){return Math.max(1,Math.round(count/10)*10/5)}
 function switchView(v){
 if(v!=="forest"&&typeof clearVisit==="function")clearVisit();
@@ -202,7 +202,7 @@ const nTrees=sysTrees(sys.length),spName=(SPECIES[q.l1]||{}).name||"树",pct=sys
 extra=S.target.sysDone[q.l1+"|"+q.l2]
 ?`<span>🌳 本体系「<b>${q.l2}</b>」已种下 <b>${nTrees}</b> 棵${spName} ✓</span>`
 :`<span>🌱 本体系整组答对种 <b>${nTrees}</b> 棵${spName} · 已答对 <b>${doneN} / ${sys.length}</b>，还差 <b>${sys.length-doneN}</b> 题 <span class="pbar"><i style="width:${pct}%"></i></span>${pct}%</span>`}}
-$("quizStats").innerHTML=`<span>模式 <b>${mode==="target"?"定向":"随机"}</b></span><span>进度 <b>${idx+1} / ${queue.length}</b></span><span>本轮正确 <b>${sessionRight} / ${sessionTotal}</b></span>${extra}`}
+$("quizStats").innerHTML=`<span>模式 <b>${mode==="target"?"定向":"随机"}${reviewMode?" · 纯复习（不种树、不计分）":""}</b></span><span>进度 <b>${idx+1} / ${queue.length}</b></span><span>本轮正确 <b>${sessionRight} / ${sessionTotal}</b></span>${extra}`}
 function show(first){answered=false;$("plantMsg").textContent="";const q=queue[idx];stats();
 const card=$("card");card.classList.remove("flipped");
 if(!first){card.classList.remove("turning");void card.offsetWidth;card.classList.add("turning");sfxFlip()}
@@ -211,11 +211,12 @@ q.opts.map((o,i)=>`<button lang="ja" class="opt" data-i="${i}">${"ABCD"[i]}．${
 document.querySelectorAll(".opt").forEach(b=>b.onclick=()=>answer(+b.dataset.i));}
 function answer(i){if(answered)return;answered=true;const q=queue[idx];const ok=i===q.ans;
 S.seen[qid(q)]=1;save();
-sessionTotal++;S.total++;if(ok){sessionRight++;S.right++}
+sessionTotal++;if(ok)sessionRight++;if(!reviewMode){S.total++;if(ok)S.right++}
 const key=q.l1+"|"+q.l2+"|"+q.kp;
-if(ok)delete S.wrong[key];else S.wrong[key]={q:q.q,opts:q.opts,ans:q.ans,exp:q.exp,l1:q.l1,l2:q.l2,kp:q.kp};
+if(!reviewMode){if(ok)delete S.wrong[key];else S.wrong[key]={q:q.q,opts:q.opts,ans:q.ans,exp:q.exp,l1:q.l1,l2:q.l2,kp:q.kp}}
 let plant="";
-if(mode==="random"){
+if(reviewMode){plant="📖 纯复习模式 · 本题不种树、不计分"}
+else if(mode==="random"){
 const prevLv=levelIdx(S.rand.correct);
 S.rand.answered++;if(ok)S.rand.correct++;
 if(S.rand.answered%10===0){const plv=levelIdx(S.rand.correct);
@@ -238,10 +239,10 @@ $("faceBack").innerHTML=`<div class="verdict ${ok?"ok":"ng"}">${ok?"⭕ 正解�
 ${q.opts.map((o,j)=>`<button lang="ja" class="opt ${j===q.ans?"right":j===i?"wrong":""}" disabled>${"ABCD"[j]}．${o}</button>`).join("")}
 <div lang="ja" class="exp"><b>解説：</b>${q.exp}<br><small>${q.l1} ＞ ${q.l2} ＞ ${q.kp}</small></div>
 ${plant?`<div class="plant">${plant}</div>`:""}
-${mode==="target"&&!ok?`<div class="plant" style="color:#c65a3e">这道错题会在本轮末尾重新出现，答对才算完成该体系。</div>`:""}
+${mode==="target"&&!ok&&!reviewMode?`<div class="plant" style="color:#c65a3e">这道错题会在本轮末尾重新出现，答对才算完成该体系。</div>`:""}
 <div class="row"><button class="big" id="next" style="margin-top:6px">${idx+1<queue.length?"次の問題 →":"本轮完成"}</button></div>`;
 $("card").classList.add("flipped");
-$("next").onclick=()=>{if(idx+1<queue.length){idx++;show()}else{$("quit").click();alert(`本轮完成：${sessionRight} / ${sessionTotal} 正确。去「我的星球」看看你的星球吧 🌍`)}};}
+$("next").onclick=()=>{if(idx+1<queue.length){idx++;show()}else{$("quit").click();alert(reviewMode?`纯复习完成：${sessionRight} / ${sessionTotal} 正确（不种树、不计分）。`:`本轮完成：${sessionRight} / ${sessionTotal} 正确。去「我的星球」看看你的星球吧 🌍`)}};}
 function renderWrong(){const w=Object.values(S.wrong);
 $("wrongList").innerHTML=w.length?w.map(x=>`<div class="wrong-item"><span class="tag">${x.l1}</span><span class="tag">${x.l2}</span><br><b>${x.q}</b><br>正解：${"ABCD"[x.ans]}．${x.opts[x.ans]}<br><small>${x.exp}</small></div>`).join(""):"<p>暂无错题，继续保持 🎉</p>"}
 function stopForest3D(){}
@@ -262,7 +263,7 @@ window.forest.run=function(kind,qs){oldClose();
 const welcome=kind==='lobby'||kind==='moon';
 if(welcome)planetChoice=kind==='moon'?'r':'f'
 switchView(welcome?'forest':kind==='wrong'?'wrong':'home');$('quiz').style.display='none';
-$('setup').style.display=welcome||kind==='wrong'?'':'none';renderRandomCard();if(kind==='random')$('mRandom').click();else if(kind==='target')openTarget();else if(qs){mode='target';queue=shuffle(qs);start()}};
+$('setup').style.display=welcome||kind==='wrong'?'':'none';renderRandomCard();if(kind==='random')$('mRandom').click();else if(kind==='target')openTarget();else if(qs){reviewMode=false;mode='target';queue=shuffle(qs);start()}};
 
 const originalAnswer=answer;answer=function(i){originalAnswer(i);let id=parent.lookup(queue[idx]);if(id){const b=document.createElement('button');b.className='big';b.textContent='回山の惑星学习 ›';b.onclick=()=>parent.review(id);$('faceBack').append(b)}};
 const oldWrong=renderWrong;renderWrong=function(){oldWrong();const items=Object.values(S.wrong);document.querySelectorAll('.wrong-item').forEach((el,i)=>{const b=document.createElement('button');b.className='big';b.textContent='重练';b.onclick=()=>window.forest.run('retry',[items[i]]);el.append(b);const id=parent.lookup(items[i]);if(id){const link=b.cloneNode();link.textContent='学习知识卡';link.onclick=()=>parent.review(id);el.append(link)}})};

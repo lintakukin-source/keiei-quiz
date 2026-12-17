@@ -109,15 +109,18 @@ function selectBgmTrack(id,play){if(!BGM_TRACKS.some(x=>x.id===id))return;
  document.addEventListener("click",e=>{if(!bar.contains(e.target))bar.classList.remove("open")});
  renderBgmUI()})();
 /* ---------- state v4: keep all progress; each random tree records its planting level ---------- */
-function freshState(){return {v:4,total:0,right:0,wrong:{},
+function freshState(){return {v:4,total:0,right:0,wrong:{},seen:{},
 rand:{answered:0,correct:0,trees:[]},target:{qCorrect:{},sysDone:{},trees:[]}}}
 function migrateState(raw){let st=raw,mig=false;
 if(!st||st.v!==4){const old=st||{},or=old.rand||{},ot=old.target||{};
-st={v:4,total:old.total||0,right:old.right||0,wrong:old.wrong||{},
+st={v:4,total:old.total||0,right:old.right||0,wrong:old.wrong||{},seen:old.seen||{},
 rand:{answered:or.answered||0,correct:or.correct||0,
 trees:(or.trees||[]).map(t=>({born:t.born||0,lv:(typeof t.lv==="number")?Math.max(0,Math.min(LEVELS.length-1,t.lv)):0}))},
 target:{qCorrect:ot.qCorrect||{},sysDone:ot.sysDone||{},trees:ot.trees||[]}};
 mig=!!(old.total||(or.trees||[]).length)}
+if(!st.seen||typeof st.seen!=="object")st.seen={};
+Object.keys((st.target&&st.target.qCorrect)||{}).forEach(k=>st.seen[k]=1);
+Object.values(st.wrong||{}).forEach(x=>{if(x&&x.q){let h=0;for(let i=0;i<x.q.length;i++)h=(h*31+x.q.charCodeAt(i))>>>0;st.seen["q"+h]=1}});
 st.rand.trees.forEach(t=>{if(typeof t.lv!=="number")t.lv=0});
 return {S:st,migrated:mig}}
 /* guest mode: progress lives only in sessionStorage, gone when the page/tab closes;
@@ -135,6 +138,10 @@ if(migrated)$("migrateNotice").style.display="";
 function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function qid(q){let h=0;const s=q.q;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))>>>0;return "q"+h}
 const systems={};QUESTIONS.forEach(q=>{const k=q.l1+"|"+q.l2;(systems[k]=systems[k]||[]).push(q)});
+if(!S.seen||typeof S.seen!=="object")S.seen={};
+function unseen(list){return list.filter(q=>!S.seen[qid(q)])}
+function poolQueue(list,label){const rest=unseen(list);if(rest.length)return shuffle(rest);
+if(confirm(label+"的题已经全部做过了。\n要重置这部分刷题记忆，重新刷一遍吗？")){list.forEach(q=>delete S.seen[qid(q)]);save();return shuffle(list)}return null}
 function sysTrees(count){return Math.max(1,Math.round(count/10)*10/5)}
 function switchView(v){
 if(v!=="forest"&&typeof clearVisit==="function")clearVisit();
@@ -165,8 +172,8 @@ document.querySelectorAll(".l1chk").forEach(c=>{const subs=[...document.querySel
 c.onchange=()=>{subs.forEach(x=>x.checked=c.checked);updateTargetSel()}});updateTargetSel()}
 renderRange();
 function updateTargetSel(){const sel=[...document.querySelectorAll(".l2chk:checked")];
-const n=sel.reduce((a,x)=>a+((systems[x.dataset.l1+"|"+x.dataset.l2]||[]).length),0);
-$("startTarget").textContent=sel.length?`开始定向刷题（已选 ${sel.length} 个章节 · ${n} 题）🌱`:"开始定向刷题 🌱";
+const n=sel.reduce((a,x)=>a+unseen(systems[x.dataset.l1+"|"+x.dataset.l2]||[]).length,0);
+$("startTarget").textContent=sel.length?`开始定向刷题（已选 ${sel.length} 个章节 · ${n} 道未做题）🌱`:"开始定向刷题 🌱";
 if(sel.length)$("targetMsg").style.display="none"}
 function openTarget(){renderRange();$("targetMsg").style.display="none";$("targetModal").style.display=""}
 function closeTarget(){$("targetModal").style.display="none"}
@@ -180,12 +187,12 @@ function randomStatusHTML(){const p=levelProgress(S.rand.correct),lv=LEVELS[p.i]
 return `<span>随机答题 <b>${S.rand.answered}</b> · 下一棵还差 <b>${10-S.rand.answered%10}</b> 题</span>`+
 (p.next?`<span>距解锁「${p.next.name}」还差答对 <b>${p.left}</b> 题 <span class="pbar"><i style="width:${p.pct}%"></i></span>${p.pct}%</span>`:`<span>已解锁最高树种「${lv.name}」🎉</span>`)}
 function renderRandomCard(){
-$("randomCardStatus").textContent=`下一棵还差 ${10-S.rand.answered%10} 题`}
+$("randomCardStatus").textContent=`下一棵还差 ${10-S.rand.answered%10} 题 · 未做 ${unseen(QUESTIONS).length} 题`}
 renderRandomCard();
-$("mRandom").onclick=()=>{mode="random";queue=shuffle(QUESTIONS);start()};
+$("mRandom").onclick=()=>{const q2=poolQueue(QUESTIONS,"随机题库");if(!q2)return;mode="random";queue=q2;start()};
 $("startTarget").onclick=()=>{const sel=new Set([...document.querySelectorAll(".l2chk:checked")].map(x=>x.dataset.l1+"|"+x.dataset.l2));
 if(!sel.size){$("targetMsg").style.display="block";return}
-oldClose();mode="target";queue=shuffle(QUESTIONS.filter(q=>sel.has(q.l1+"|"+q.l2)));start()};
+const q2=poolQueue(QUESTIONS.filter(q=>sel.has(q.l1+"|"+q.l2)),"所选章节");if(!q2)return;oldClose();mode="target";queue=q2;start()};
 function start(){idx=0;sessionRight=0;sessionTotal=0;$("setup").style.display="none";$("quiz").style.display="";window.scrollTo(0,0);show(true)}
 $("quit").onclick=()=>{$("quiz").style.display="none";$("setup").style.display="";headStat();renderRange();renderRandomCard()};
 function stats(){let extra="";
@@ -203,6 +210,7 @@ $("faceFront").innerHTML=`<span class="tag">${q.l1}</span><span class="tag">${q.
 q.opts.map((o,i)=>`<button lang="ja" class="opt" data-i="${i}">${"ABCD"[i]}．${o}</button>`).join("");
 document.querySelectorAll(".opt").forEach(b=>b.onclick=()=>answer(+b.dataset.i));}
 function answer(i){if(answered)return;answered=true;const q=queue[idx];const ok=i===q.ans;
+S.seen[qid(q)]=1;save();
 sessionTotal++;S.total++;if(ok){sessionRight++;S.right++}
 const key=q.l1+"|"+q.l2+"|"+q.kp;
 if(ok)delete S.wrong[key];else S.wrong[key]={q:q.q,opts:q.opts,ans:q.ans,exp:q.exp,l1:q.l1,l2:q.l2,kp:q.kp};

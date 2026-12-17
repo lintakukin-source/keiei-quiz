@@ -718,7 +718,7 @@ border-radius:999px;padding:3px 9px;display:none}
 <script>
 /* auto-update: compare embedded BUILD_VERSION with version.json on the server;
    if the server is newer, reload once with a version param (sessionStorage guards loops) */
-window.BUILD_VERSION="2026-12-17.2";
+window.BUILD_VERSION="2026-12-17.1";
 (function(){
   try{
     var tried=sessionStorage.getItem("keieiUpdateTried");
@@ -1570,7 +1570,7 @@ async function pushCloud(){
   const base={id:sbUser.id,
     nickname:(sbProfile&&sbProfile.nickname)||(sbUser.user_metadata&&sbUser.user_metadata.nickname)||"学员",
     avatar_seed:(sbProfile&&sbProfile.avatar_seed)||sbUser.id,
-    total_answered:Math.max(S.total,(sbProfile&&sbProfile.total_answered)||0),total_correct:Math.max(S.right,(sbProfile&&sbProfile.total_correct)||0),trees:Math.max(treeTotal(),(sbProfile&&sbProfile.trees)||0)};
+    total_answered:S.total,total_correct:S.right,trees:treeTotal()};
   const card={signature:currentSignature(),avatar_url:currentAvatarUrl()};
   const attempts=profileColsV2
     ?[Object.assign({},base,card,{progress:S}),
@@ -2030,70 +2030,13 @@ function openPlanets(){
  window.spaceAPI={
  id,progress:()=>valid()?JSON.parse(JSON.stringify(S)):null,
  profile:()=>({name:sbProfile?.nickname,bio:currentSignature(),avatar:currentAvatarUrl()}),
- async leaderboard(){if(!sb||!valid())return[];let {data,error}=await sb.from("leaderboard").select("id,nickname,total_answered,total_correct,trees,avatar_url,progress");if(error){({data,error}=await sb.from("leaderboard").select("id,nickname,total_answered,total_correct,trees"))}return error?[]:(data||[])},
  saveQuiz(next){if(!valid()||!validProgress(next))return;S=JSON.parse(JSON.stringify(next));save()},
  edit(p){if(!valid()||!sbProfile)return;sbProfile.nickname=p.name;sbProfile.signature=p.bio;sbProfile.avatar_url=p.avatar.startsWith('data:image/jpeg;base64,')?p.avatar:'';backupProfileCard();window.__cloudSync()},
  ready(){if(!valid())return;document.body.classList.remove('waitSpace');f.hidden=false;document.body.classList.add('inSpace')},
  classic(view){if(!valid())return;classic=view!=='login';closeFrame();headStat();renderRange();renderRandomCard();switchView(view==='login'?'home':view);if(view==='login')openAuth('otp')},
  fail(){if(!valid())return;classic=true;closeFrame();back.textContent='双星页面未能载入 · 点击重试'}
  }
-
-/* --- old-user sync patch (keeps GPT design untouched) --- */
-async function fetchCloudRows(){
- if(!sb)return[];
- let {data,error}=await sb.from("leaderboard").select("id,nickname,total_answered,total_correct,trees,avatar_url,progress");
- if(error){({data,error}=await sb.from("leaderboard").select("id,nickname,total_answered,total_correct,trees"))}
- return error?[]:(data||[]);
-}
-function patchPlanetsFrame(f){
- const doc=f.contentDocument;if(!doc||doc.__syncPatched)return;doc.__syncPatched=true;
- let cloud=null;
- const scoreOf=(r,mountain)=>{const p=r.progress||{},pl=p.__planet||{};
-  return mountain?[Math.max(pl.learned?.length||0,p.learned?.length||0),Math.max(pl.mastered?.length||0,p.mastered?.length||0)]
-   :[Math.max(r.total_correct||0,p.right||0),Math.max(r.trees||0,(p.target?.trees?.length||0)+(p.rand?.trees?.length||0))]};
- const obs=new MutationObserver(()=>apply());
- const apply=()=>{obs.disconnect();try{
-  doc.querySelectorAll('button').forEach(b=>{if(b.textContent.includes('森星云端榜'))b.remove()});
-  const news=doc.getElementById('news');
-  if(news&&cloud&&!doc.getElementById('regCount')){
-   const sp=doc.createElement('span');sp.id='regCount';sp.style.cssText='margin-left:auto;flex:none';
-   sp.textContent='已注册 '+cloud.length+' 人';news.append(sp);
-  }
-  const rc=doc.getElementById('regCount');if(rc&&cloud){const t='已注册 '+cloud.length+' 人';if(rc.textContent!==t)rc.textContent=t}
-  const boards=doc.querySelector('.boards');if(!boards||!cloud)return;
-  const tabs=[...boards.querySelectorAll('.planetTabs button')];
-  const mountain=tabs.findIndex(b=>b.getAttribute('aria-pressed')==='true')===1;
-  const scope=boards.querySelector('[data-scope="students"]');
-  if(!scope||scope.getAttribute('aria-pressed')!=='true')return;
-  const metricTabs=[...boards.querySelectorAll('.metricTabs button')];
-  const mode=Math.max(0,metricTabs.findIndex(b=>b.getAttribute('aria-pressed')==='true'));
-  const key=(mountain?'y':'f')+mode+':'+cloud.map(r=>r.id+scoreOf(r,mountain)[mode]).join(',');
-  if(boards.dataset.cloudKey===key)return;boards.dataset.cloudKey=key;
-  boards.querySelectorAll('.cloudRow').forEach(n=>n.remove());
-  const rows=[...boards.querySelectorAll('.rankRow')];
-  if(!rows.length)return;
-  const unit=(rows[0].querySelector('.rankValue')?.textContent||'').replace(/[\d\s]/g,'');
-  const mine=sbUser?.id;
-  cloud.filter(r=>r.id!==mine).forEach(r=>{
-   const row=rows[0].cloneNode(true);row.classList.add('cloudRow');
-   const name=row.querySelector('.studentName');if(name)name.textContent=r.nickname||'学员';
-   row.querySelectorAll('small').forEach(n=>{if(n.textContent==='我')n.remove()});
-   const face=row.querySelector('.badgeFace');
-   if(face){face.replaceChildren();if(r.avatar_url&&r.avatar_url.startsWith('data:image')){const img=doc.createElement('img');img.alt='头像';img.src=r.avatar_url;face.append(img)}else face.textContent='🦊'}
-   const val=row.querySelector('.rankValue');if(val)val.textContent=scoreOf(r,mountain)[mode]+' '+unit;
-   rows[0].parentNode.insertBefore(row,boards.querySelector('.localCompare')||null);
-  });
-  const all=[...boards.querySelectorAll('.rankRow')];
-  all.sort((a,b)=>(parseFloat(b.querySelector('.rankValue')?.textContent)||0)-(parseFloat(a.querySelector('.rankValue')?.textContent)||0));
-  const anchor=boards.querySelector('.localCompare');
-  all.forEach((row,i)=>{boards.insertBefore(row,anchor);const no=row.querySelector('.rankNo');
-   if(no){no.textContent=i+1;no.dataset.n=i+1;no.classList.toggle('medal',i<3)}});
- }finally{obs.takeRecords();if(doc.body)obs.observe(doc.body,{childList:true,subtree:true})}};
- const refresh=async()=>{cloud=await fetchCloudRows();apply()};
- if(doc.body)obs.observe(doc.body,{childList:true,subtree:true});
- refresh();setInterval(refresh,30000);
-}
- document.body.classList.add('waitSpace');setTimeout(()=>{if(valid()&&f.hidden)window.spaceAPI.fail()},30000);f.addEventListener('load',()=>patchPlanetsFrame(f));f.src='./planets-v1.html?v=collections-3';document.body.append(f)
+ document.body.classList.add('waitSpace');setTimeout(()=>{if(valid()&&f.hidden)window.spaceAPI.fail()},30000);f.src='./planets-v1.html?v=collections-2';document.body.append(f)
 }
 back.onclick=()=>{classic=false;openPlanets()}
 const guest=window.__mainWelcomeGuest

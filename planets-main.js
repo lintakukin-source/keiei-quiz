@@ -111,12 +111,21 @@ function terrain(m){
 }
 const coords=[[1.68,-.21],[-1.45,-.44],[-1.15,.45],[1.11,.56],[-.14,1.16],[2.83,.42],[.56,-.82]]
 const lampTotal=i=>Math.ceil(counts[i]/5)
+/* 七峰路灯分色：戦略金黄/組織樱粉/市場枫红/高階冰蓝/発展橙/補足紫藤紫/文献竹绿 */
+const lampPalette=[
+ {css:'#ffcf3f',deep:0xcc7a00,bulb:0xffe873,light:'#fff3c4'},
+ {css:'#ff7eb6',deep:0xd6337a,bulb:0xffb3d1,light:'#ffe0ee'},
+ {css:'#ff4b33',deep:0xb81f0d,bulb:0xff9a86,light:'#ffd9d2'},
+ {css:'#4fc3ff',deep:0x0d6fb8,bulb:0xa8e2ff,light:'#dcf3ff'},
+ {css:'#ff8a1e',deep:0xc25a00,bulb:0xffc38a,light:'#ffe7d2'},
+ {css:'#b06bff',deep:0x6d28c9,bulb:0xd3aaff,light:'#efe2ff'},
+ {css:'#57e389',deep:0x149a4c,bulb:0xa9f2c2,light:'#dcffe9'}]
 const ascentAngle=(i,t)=>.55+Math.min(3.5,Math.max(2,lampTotal(i)/16))*tau*t
 const postAt=(j,total)=>.02+.95*j/total
 const beaconMaterial=new T.ShaderMaterial({
  transparent:true,depthWrite:false,blending:T.AdditiveBlending,uniforms:{diam:{value:88},time:{value:0}},
- vertexShader:'uniform float diam;uniform float time;varying float vP;void main(){vP=fract(sin(dot(position.xy+position.z,vec2(12.9898,78.233)))*43758.5453)*6.2831;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);gl_PointSize=diam*(.93+.09*sin(time*2.2+vP));}',
- fragmentShader:'uniform float time;varying float vP;void main(){vec2 q=gl_PointCoord-vec2(.5);float r=length(q)*2.;float ang=atan(q.y,q.x);float breath=.84+.16*sin(time*2.2+vP);float core=1.-smoothstep(.01,.20,r);float inner=pow(max(0.,1.-r),3.2);float outer=pow(max(0.,1.-r),1.35);float taper=smoothstep(1.,.06,r);float ray=(pow(abs(cos(ang*2.)),26.)+.55*pow(abs(sin(ang*2.)),38.))*taper*pow(max(0.,1.-r),1.15);vec3 col=mix(vec3(1.,.42,.02),vec3(1.,.78,.18),outer);col=mix(col,vec3(1.,.90,.42),clamp(inner+ray*.7,0.,1.));col=mix(col,vec3(1.,.995,.90),clamp(core+ray*.55,0.,1.));float a=clamp((outer*.62+inner*.95+core+ray*1.05)*breath,0.,1.);gl_FragColor=vec4(col*1.25,a);}'
+ vertexShader:'uniform float diam;uniform float time;attribute vec3 aCol;varying float vP;varying vec3 vC;void main(){vC=aCol;vP=fract(sin(dot(position.xy+position.z,vec2(12.9898,78.233)))*43758.5453)*6.2831;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);gl_PointSize=diam*(.93+.09*sin(time*2.2+vP));}',
+ fragmentShader:'uniform float time;varying float vP;varying vec3 vC;void main(){vec2 q=gl_PointCoord-vec2(.5);float r=length(q)*2.;float ang=atan(q.y,q.x);float breath=.84+.16*sin(time*2.2+vP);float core=1.-smoothstep(.01,.20,r);float inner=pow(max(0.,1.-r),3.2);float outer=pow(max(0.,1.-r),1.35);float taper=smoothstep(1.,.06,r);float ray=(pow(abs(cos(ang*2.)),26.)+.55*pow(abs(sin(ang*2.)),38.))*taper*pow(max(0.,1.-r),1.15);vec3 col=mix(vC*.42,vC,outer);col=mix(col,mix(vC,vec3(1.),.55),clamp(inner+ray*.7,0.,1.));col=mix(col,mix(vC,vec3(1.),.92),clamp(core+ray*.55,0.,1.));float a=clamp((outer*.62+inner*.95+core+ray*1.05)*breath,0.,1.);gl_FragColor=vec4(col*1.25,a);}'
 })
 function massif(i,batch){
  const {put,anchor,ball,box}=batch,[a,b]=coords[i],h=[.34,.32,.41,.385,.465,.355,.285][i],w=[.62,.59,.70,.46,.72,.66,.53][i]
@@ -157,12 +166,12 @@ function massif(i,batch){
  const x=pt.x+.021*sin(u),z=pt.z+.024*cos(u),y=pt.y+.022
  if(j<=lights){
  const w=new V(x,y+.032,z+.03).applyAxisAngle(new V(1,0,0),pi/2-b).applyAxisAngle(new V(0,1,0),a).add(vec(a,b))
- batch.beacons.push(w);ball(0x684128,x,y,z,.034)
+ w.lampCol=new T.Color(lampPalette[i].css);batch.beacons.push(w);ball(0x684128,x,y,z,.034)
  }
  if(j<=lights){
- ball(0xff9a12,x,y+.018,z+.01,.044)
- ball(0xffe873,x,y+.03,z+.024,.033)
- ball(0xfffbe0,x,y+.04,z+.036,.021)
+ ball(lampPalette[i].deep,x,y+.018,z+.01,.044)
+ ball(lampPalette[i].bulb,x,y+.03,z+.024,.033)
+ ball(lampPalette[i].light,x,y+.04,z+.036,.021)
  }
  }
  if(routes[i].flag){
@@ -358,7 +367,7 @@ function landscape(m){
  for(let j=-2;j<=2;j++)ball('#fff9e9',j*.077,0,.03*cos(j*2),.089,.116-.029*abs(j),.078)
  }
  const mesh=B.finish()
- if(m&&B.beacons.length){const dots=new T.Points(new T.BufferGeometry().setFromPoints(B.beacons),beaconMaterial);dots.name='trail-lights';mesh.add(dots)}
+ if(m&&B.beacons.length){const bg=new T.BufferGeometry().setFromPoints(B.beacons);bg.setAttribute('aCol',new T.Float32BufferAttribute(B.beacons.flatMap(w=>{const c=w.lampCol||new T.Color('#ffcf3f');return[c.r,c.g,c.b]}),3));const dots=new T.Points(bg,beaconMaterial);dots.name='trail-lights';mesh.add(dots)}
  return mesh
 }
 function station(){
@@ -502,7 +511,7 @@ function model(m,moon=false){
  c.onpointercancel=c.onlostpointercapture=()=>{drag=null}
  return {draw,focus(i){const [a,b]=coords[i];globe.rotation.set(b-.69,-a,0);hold=performance.now()+6000;inertia=0;dirty=true;lastT=-500},attach(node,inside=false){
  inner=inside;labels=[];drag=null;inertia=0
- if(inner&&m)labels=subjects.map((s,i)=>{const lab=document.createElement('button');lab.className='summit';lab.innerHTML=(routes[i].flag?'🚩 ':'')+s+'<span>'+rangeName(i)+'</span><i class="goldDots">💡 '+routes[i].lit+' / '+routes[i].lamps+'</i>';lab.onclick=()=>{const row=node.closest('.planetary').nextElementSibling.querySelector('[data-peak="'+i+'"]');row.click()};node.append(lab);return lab})
+ if(inner&&m)labels=subjects.map((s,i)=>{const lab=document.createElement('button');lab.className='summit';lab.innerHTML=(routes[i].flag?'🚩 ':'')+s+'<span>'+rangeName(i)+'</span><i class="goldDots" style="color:'+lampPalette[i].css+'">● 💡 '+routes[i].lit+' / '+routes[i].lamps+'</i>';lab.onclick=()=>{const row=node.closest('.planetary').nextElementSibling.querySelector('[data-peak="'+i+'"]');row.click()};node.append(lab);return lab})
  if(m)hh=hw=routes[4].flag?1.77:1.52;cam.top=hh;cam.bottom=-hh;const w=inside?hh:hw
  cam.left=-w;cam.right=w;cam.updateProjectionMatrix()
  renderer.setSize(Math.round(680*w/hh),680,false)
@@ -798,13 +807,13 @@ function mountainView(host,i){
  curve.getTangentAt=u=>curve.getTangent(u)
  const tube=new T.TubeGeometry(curve,samples,.038,8,false)
  put(tube,0x614634)
- const gold=new T.Mesh(new T.TubeGeometry(curve,samples,.042,8,false),new T.MeshBasicMaterial({color:0xffbf40}))
+ const gold=new T.Mesh(new T.TubeGeometry(curve,samples,.042,8,false),new T.MeshBasicMaterial({color:lampPalette[i].css}))
  scene.add(gold)
  for(let j=0;j<260;j++){
- const p=route(j/260);ball(0xffebbf,p.x,p.y+.023,p.z+.022,.014)
+ const p=route(j/260);ball(lampPalette[i].light,p.x,p.y+.023,p.z+.022,.014)
  }
  const bulbs=[],glows=[],lampN=lampTotal(i)
- const glowTex=(()=>{const cv=document.createElement('canvas');cv.width=cv.height=256;const g=cv.getContext('2d');g.globalCompositeOperation='lighter';const halo=(rad,stops)=>{const gr=g.createRadialGradient(128,128,1,128,128,rad);stops.forEach(([o,c])=>gr.addColorStop(o,c));g.fillStyle=gr;g.fillRect(0,0,256,256)};halo(128,[[0,'rgba(255,190,70,.55)'],[.38,'rgba(255,140,25,.30)'],[.72,'rgba(255,105,0,.10)'],[1,'rgba(255,90,0,0)']]);for(let k=0;k<8;k++){const main=k%2===0,len=main?126:88,wid=main?7:4.2;g.save();g.translate(128,128);g.rotate(k*Math.PI/4);const rg=g.createLinearGradient(0,0,len,0);rg.addColorStop(0,'rgba(255,255,235,.98)');rg.addColorStop(.28,'rgba(255,216,105,.75)');rg.addColorStop(.68,'rgba(255,155,35,.22)');rg.addColorStop(1,'rgba(255,120,0,0)');g.fillStyle=rg;g.beginPath();g.moveTo(0,-wid);g.lineTo(len,0);g.lineTo(0,wid);g.closePath();g.fill();g.restore()}halo(74,[[0,'rgba(255,255,242,1)'],[.20,'rgba(255,226,130,.98)'],[.52,'rgba(255,164,42,.52)'],[1,'rgba(255,120,0,0)']]);halo(26,[[0,'rgba(255,255,255,1)'],[.55,'rgba(255,244,190,.95)'],[1,'rgba(255,210,90,0)']]);return new T.CanvasTexture(cv)})()
+ const glowTex=(()=>{const cv=document.createElement('canvas');cv.width=cv.height=256;const g=cv.getContext('2d');g.globalCompositeOperation='lighter';const halo=(rad,stops)=>{const gr=g.createRadialGradient(128,128,1,128,128,rad);stops.forEach(([o,c])=>gr.addColorStop(o,c));g.fillStyle=gr;g.fillRect(0,0,256,256)};halo(128,[[0,'rgba(255,255,255,.55)'],[.38,'rgba(255,255,255,.30)'],[.72,'rgba(255,255,255,.10)'],[1,'rgba(255,255,255,0)']]);for(let k=0;k<8;k++){const main=k%2===0,len=main?126:88,wid=main?7:4.2;g.save();g.translate(128,128);g.rotate(k*Math.PI/4);const rg=g.createLinearGradient(0,0,len,0);rg.addColorStop(0,'rgba(255,255,255,.98)');rg.addColorStop(.28,'rgba(255,255,255,.75)');rg.addColorStop(.68,'rgba(255,255,255,.22)');rg.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=rg;g.beginPath();g.moveTo(0,-wid);g.lineTo(len,0);g.lineTo(0,wid);g.closePath();g.fill();g.restore()}halo(74,[[0,'rgba(255,255,255,1)'],[.20,'rgba(255,255,255,.98)'],[.52,'rgba(255,255,255,.52)'],[1,'rgba(255,255,255,0)']]);halo(26,[[0,'rgba(255,255,255,1)'],[.55,'rgba(255,255,255,.95)'],[1,'rgba(255,255,255,0)']]);return new T.CanvasTexture(cv)})()
  for(let j=1;j<=lampN;j++){
  const pr=postAt(j,lampN),p=route(pr),a=arc(pr),side=j%2?1:-1
  const x=p.x+cos(a)*.11*side,z=p.z-sin(a)*.11*side,y=p.y-.03
@@ -814,7 +823,7 @@ function mountainView(host,i){
  put(cylinder,0x523f32,x,y+.14,z,.064,.02,.064)
  const lamp=new T.Mesh(new T.CylinderGeometry(.058,.052,.095,12),new T.MeshBasicMaterial())
  lamp.position.set(x,y+.185,z);scene.add(lamp);bulbs.push(lamp)
- const glow=new T.Group(),wide=new T.Sprite(new T.SpriteMaterial({map:glowTex,transparent:true,depthWrite:false,blending:T.AdditiveBlending,opacity:.42})),mainGlow=new T.Sprite(new T.SpriteMaterial({map:glowTex,transparent:true,depthWrite:false,blending:T.AdditiveBlending,opacity:1}))
+ const glow=new T.Group(),wide=new T.Sprite(new T.SpriteMaterial({map:glowTex,color:lampPalette[i].css,transparent:true,depthWrite:false,blending:T.AdditiveBlending,opacity:.42})),mainGlow=new T.Sprite(new T.SpriteMaterial({map:glowTex,color:lampPalette[i].css,transparent:true,depthWrite:false,blending:T.AdditiveBlending,opacity:1}))
  wide.scale.set(1,1,1);mainGlow.scale.set(.65,.65,1);glow.add(wide,mainGlow);glow.position.set(x,y+.185,z);glow.userData={wide,mainGlow,phase:j*1.37};scene.add(glow);glows.push(glow)
  }
  const land=B.finish();land.castShadow=land.receiveShadow=true;scene.add(land)
@@ -923,7 +932,7 @@ function mountainView(host,i){
  const seg=Math.min(7,Math.floor(v*8))
  host.parentElement.querySelector('.siteName').textContent='第 '+(seg+1)+' 段 · '+localNames[seg]
  flag.visible=routes[i].flag&&v>.98
- bulbs.forEach((b,j)=>b.material.color.set(j<L?0xffdf4d:0x7795a3));glows.forEach((g,j)=>g.visible=j<L)
+ bulbs.forEach((b,j)=>b.material.color.set(j<L?lampPalette[i].bulb:0x7795a3));glows.forEach((g,j)=>g.visible=j<L)
  gold.geometry.setDrawRange(0,Math.round(v*samples)*48)
  invalidate()
  }
@@ -963,7 +972,7 @@ function landscapeArt(i){
  <linearGradient id="skyGrad" x2="0" y2="1"><stop stop-color="${top}"/><stop offset=".54" stop-color="${bottom}"/></linearGradient>
  <linearGradient id="stone" x2=".15" y2="1"><stop stop-color="#859caf"/><stop offset=".55" stop-color="#496780"/><stop offset="1" stop-color="#263f50"/></linearGradient>
  <linearGradient id="floor" x2="0" y2="1"><stop stop-color="#395f59" stop-opacity="0"/><stop offset="1" stop-color="#112e38"/></linearGradient>
- <radialGradient id="halo"><stop stop-color="#ffe6a2"/><stop offset="1" stop-color="#ffcb73" stop-opacity="0"/></radialGradient>
+ <radialGradient id="halo"><stop stop-color="${lampPalette[i].light}"/><stop offset=".45" stop-color="${lampPalette[i].css}"/><stop offset="1" stop-color="${lampPalette[i].css}" stop-opacity="0"/></radialGradient>
  <clipPath id="summit"><polygon points="${front}"/></clipPath>
  <path id="fir" d="M-3 0V-13H-25L-12 -34H-20L-8 -55H-15L0 -89L15 -55H8L20 -34H12L25 -13H3V0Z"/>
  <g id="post"><path d="M0 0V-26" stroke="#27343b" stroke-width="4"/><rect x="-6" y="-32" width="12" height="14" rx="2" stroke="#253847" stroke-width="2" fill="currentColor"/><path d="M-9 -32L0 -39L9 -32Z" fill="#352d31"/></g>
@@ -1039,7 +1048,7 @@ function climb(node,i){
  const lights=q('#lanterns')
  if(!paint)for(let j=1;j<=routes[i].lamps;j++){
  const a=at(postAt(j,routes[i].lamps)),side=j%2?-1:1
- lights.insertAdjacentHTML('beforeend','<g transform="translate('+(a.x+(j===8?-30:side*16))+' '+a.y+') scale(1.55)"><circle cy="-25" r="33" fill="url(#halo)"/><g class="lampRays" stroke="#ffd76a" stroke-width="2.4" stroke-linecap="round" opacity=".8"><path d="M0-58V8M-33-25H33M-23-48L23-2M23-48L-23-2"/></g><circle cy="-25" r="11" fill="url(#halo)"/><circle cy="-25" r="4" fill="#fffbe8"/><use href="#post"/></g>')
+ lights.insertAdjacentHTML('beforeend','<g color="'+lampPalette[i].css+'" transform="translate('+(a.x+(j===8?-30:side*16))+' '+a.y+') scale(1.55)"><circle cy="-25" r="33" fill="url(#halo)"/><g class="lampRays" stroke="'+lampPalette[i].css+'" stroke-width="2.4" stroke-linecap="round" opacity=".8"><path d="M0-58V8M-33-25H33M-23-48L23-2M23-48L-23-2"/></g><circle cy="-25" r="11" fill="url(#halo)"/><circle cy="-25" r="4" fill="'+lampPalette[i].light+'"/><use href="#post"/></g>')
  }
  let prev=-1
  function frame(t){
@@ -1063,11 +1072,11 @@ function climb(node,i){
  if(!paint)q('#covered').setAttribute('stroke-dasharray',(len*v)+' '+(len+1))
  q('.altBar i').style.width=100*v+'%'
  if(L!==prev){
- const wasLit=prev;prev=L;q('#lit').textContent='💡 路灯　'+L+' / '+routes[i].lamps+' · 每学5张点1灯'
+ const wasLit=prev;prev=L;q('#lit').style.color=lampPalette[i].css;q('#lit').textContent='● 💡 路灯　'+L+' / '+routes[i].lamps+' · 每学5张点1灯'
  if(t===1&&wasLit>=0){let seen=0;try{seen=+storage.getItem('lamp-lit-'+i)||0}catch(e){}
   try{storage.setItem('lamp-lit-'+i,L)}catch(e){}if(!visitor&&bridge.savePrefs)bridge.savePrefs({lampLit:{[i]:L}})
   if(L>seen){sfxLamp()
-   const toast=q('.lampToast');toast.hidden=false;toast.textContent='💡 路灯点亮！　'+L+' / '+routes[i].lamps;toast.classList.remove('pop');void toast.offsetWidth;toast.classList.add('pop')
+   const toast=q('.lampToast');toast.hidden=false;toast.style.background=lampPalette[i].css;toast.style.boxShadow='0 6px 24px '+lampPalette[i].css+',0 0 0 3px '+lampPalette[i].light;toast.textContent='💡 路灯点亮！　'+L+' / '+routes[i].lamps;toast.classList.remove('pop');void toast.offsetWidth;toast.classList.add('pop')
    q('#lit').classList.remove('pop');void q('#lit').offsetWidth;q('#lit').classList.add('pop')
    clearTimeout(toast._t);toast._t=setTimeout(()=>{toast.hidden=true},2600)}}
  if(paint)return
@@ -1102,7 +1111,7 @@ function garden(node,k){
  subjects.forEach((name,i)=>{
  const row=doc.createElement('button');row.className='zone';row.dataset.peak=i
  const r=routes[i]
- row.innerHTML='<span>'+(r.flag?'🚩 ':'')+name+'<span class="mountname"> · '+rangeName(i)+'</span></span><span class="lamps">💡 <b>'+r.lit+'</b> / '+r.lamps+'</span><small>'+r.complete+' / '+r.total+' 个知识点</small><small>'+r.meters.toLocaleString('en-US')+' / '+heights[i].toLocaleString('en-US')+' m　›</small>'
+ row.innerHTML='<span>'+(r.flag?'🚩 ':'')+name+'<span class="mountname"> · '+rangeName(i)+'</span></span><span class="lamps" style="color:'+lampPalette[i].css+'">● 💡 <b>'+r.lit+'</b> / '+r.lamps+'</span><small>'+r.complete+' / '+r.total+' 个知识点</small><small>'+r.meters.toLocaleString('en-US')+' / '+heights[i].toLocaleString('en-US')+' m　›</small>'
  row.onclick=()=>{sfxSummit();study.trail(i)}
  list.append(row)
  })
@@ -1381,7 +1390,7 @@ window.__applyCloudSync=function(cloudStudy,cloudPrefs){
  else if(stack.at(-1)==='book'){const bd=el('book').contentDocument;const av=bd&&bd.getElementById('view-alps');if(av&&!av.classList.contains('hidden')&&study.tab)study.tab('alps')}
 }
 function loadFrame(id,source){return new Promise(resolve=>{el(id).onload=resolve;el(id).srcdoc=source.replace("</head>",()=>el("fonts").outerHTML+"</head>")})}
-Promise.all([fetch('planets-book.html?v=2026-12-18.31').then(r=>r.text()).then(t=>loadFrame('book',t)),fetch('planets-quiz.html?v=2026-12-18.31').then(r=>r.text()).then(t=>loadFrame('quiz',t))]).then(()=>{
+Promise.all([fetch('planets-book.html?v=2026-12-18.32').then(r=>r.text()).then(t=>loadFrame('book',t)),fetch('planets-quiz.html?v=2026-12-18.32').then(r=>r.text()).then(t=>loadFrame('quiz',t))]).then(()=>{
  study=el('book').contentWindow.study;forest=el('quiz').contentWindow.forest
  matchQuestions();refresh();requestAnimationFrame(animate);document.documentElement.classList.add('booted');bridge.ready()
 }).catch(e=>{console.error(e);bridge.fail();popup('载入失败','请用 Chrome 或 Safari 打开下载的完整网页。')})

@@ -1097,15 +1097,16 @@ function garden(node,k){
  q('.caption').textContent=moon?'随机刷题 · 距下一棵还差答对 '+(5-((s.plant&&s.plant.randProg)||0))+' 题':'森の惑星 · 已种 '+s.target.trees.length+' 棵树'
  const entries=moon?forest.LEVELS.map((sp,i)=>[sp.name,s.rand.trees.filter(t=>t.lv===i).length,sp]):Object.entries(forest.SPECIES).map(([l,sp])=>[l+' · '+sp.name,s.target.trees.filter(t=>t.l1===l).length,sp])
  if(moon){
- const next=forest.LEVELS.find(sp=>sp.need>s.rand.correct)
+ const maxLv=Math.max(0,...s.rand.trees.map(t=>t.lv||0))
+ const next=forest.LEVELS.find((sp,i)=>i>maxLv&&sp.need>s.rand.correct)
  const base=next?forest.LEVELS[forest.LEVELS.indexOf(next)-1].need:0
- const pct=next?100*(s.rand.correct-base)/(next.need-base):100
+ const pct=next?Math.max(0,Math.min(100,100*(s.rand.correct-base)/(next.need-base))):100
  const progress=doc.createElement('div');progress.className='unlocks'
  progress.innerHTML='<div><b>已答对 '+s.rand.correct+' 题</b><span>'+(next?'再答对 '+(next.need-s.rand.correct)+' 题解锁「'+next.name+'」':'全部树种已解锁')+'</span></div><div class="track"><i style="width:'+pct+'%"></i></div>'
  list.before(progress)
  }
  list.innerHTML=entries.map(([label,n,sp])=>{
- const locked=moon&&sp.need>s.rand.correct
+ const locked=moon&&sp.need>s.rand.correct&&forest.LEVELS.indexOf(sp)>Math.max(0,...s.rand.trees.map(t=>t.lv||0))
  return '<div class="zone'+(locked?' locked':'')+'"><span class="species">'+forest.treeSVG(sp,31)+'<span>'+label+(locked?'<small>累计答对 '+sp.need+' 题解锁</small>':'')+'</span></span><small>'+(moon?'<span class="pill">'+(locked?'待解锁':'已解锁')+'</span>':'')+n+' 棵</small></div>'
  }).join('')
  }
@@ -1333,7 +1334,7 @@ function matchQuestions(){
  }
 }
 function loadFrame(id,source){return new Promise(resolve=>{el(id).onload=resolve;el(id).srcdoc=source.replace("</head>",()=>el("fonts").outerHTML+"</head>")})}
-Promise.all([fetch('planets-book.html?v=2026-12-18.25').then(r=>r.text()).then(t=>loadFrame('book',t)),fetch('planets-quiz.html?v=2026-12-18.25').then(r=>r.text()).then(t=>loadFrame('quiz',t))]).then(()=>{
+Promise.all([fetch('planets-book.html?v=2026-12-18.26').then(r=>r.text()).then(t=>loadFrame('book',t)),fetch('planets-quiz.html?v=2026-12-18.26').then(r=>r.text()).then(t=>loadFrame('quiz',t))]).then(()=>{
  study=el('book').contentWindow.study;forest=el('quiz').contentWindow.forest
  matchQuestions();refresh();requestAnimationFrame(animate);document.documentElement.classList.add('booted');bridge.ready()
 }).catch(e=>{console.error(e);bridge.fail();popup('载入失败','请用 Chrome 或 Safari 打开下载的完整网页。')})

@@ -10,16 +10,19 @@ const SPECIES={
 "文献・統計":{name:"竹子",c1:"#7cc45f",c2:"#57a03e",shape:"bamboo"}};
 /* random forest levels: unlock by cumulative correct answers */
 const LEVELS=[{need:0,name:"青松",c1:"#2e7d46",c2:"#1d5c31",shape:"pine",s:.92},
-{need:100,name:"红枫",c1:"#e07a45",c2:"#c2542a",shape:"maple",s:1.08},
-{need:200,name:"银杏王",c1:"#f0c84b",c2:"#d9a72e",shape:"fan",s:1.24},
+{need:50,name:"红枫",c1:"#e07a45",c2:"#c2542a",shape:"maple",s:1.08},
+{need:150,name:"银杏王",c1:"#f0c84b",c2:"#d9a72e",shape:"fan",s:1.24},
 {need:300,name:"千年古树",c1:"#8a76c9",c2:"#63519e",shape:"ancient",s:1.42},
-{need:400,name:"樱花神木",c1:"#f6c6d8",c2:"#e58cae",shape:"sakura",s:1.6},
-{need:500,name:"世界树",c1:"#3fae8a",c2:"#f0c84b",shape:"world",s:1.85}];
-function levelProgress(correct){const i=levelIdx(correct);
+{need:500,name:"樱花神木",c1:"#f6c6d8",c2:"#e58cae",shape:"sakura",s:1.6},
+{need:750,name:"世界树",c1:"#3fae8a",c2:"#f0c84b",shape:"world",s:1.85}];
+function levelProgress(correct,floorLv){const i=Math.max(levelIdx(correct),floorLv||0);
 if(i>=LEVELS.length-1)return {i,next:null,left:0,pct:100};
 const lo=LEVELS[i].need,hi=LEVELS[i+1].need;
-return {i,next:LEVELS[i+1],left:hi-correct,pct:Math.round((correct-lo)/(hi-lo)*100)}}
+return {i,next:LEVELS[i+1],left:hi-correct,pct:Math.max(0,Math.min(100,Math.round((correct-lo)/(hi-lo)*100)))}}
 function levelIdx(correct){let i=0;LEVELS.forEach((l,j)=>{if(correct>=l.need)i=j});return i}
+/* 已有树不降级：已解锁等级至少保留到已有最高出生树种 */
+function maxRandLv(trees){return (trees||[]).reduce((m,t)=>Math.max(m,t.lv||0),0)}
+function effLevelIdx(correct,trees){return Math.max(levelIdx(correct),maxRandLv(trees))}
 function treeSVG(sp,size){size=size||64;const h=size,w=size*.72;let crown="";
 if(sp.shape==="pine")crown=`<polygon points="${w/2},2 ${w*.85},${h*.42} ${w*.68},${h*.42} ${w*.95},${h*.72} ${w*.05},${h*.72} ${w*.32},${h*.42} ${w*.15},${h*.42}" fill="${sp.c1}"/>`;
 else if(sp.shape==="cedar")crown=`<polygon points="${w/2},${h*.02} ${w*.62},${h*.14} ${w*.38},${h*.14}" fill="#ffb703"/><polygon points="${w/2},${h*.1} ${w*.78},${h*.36} ${w*.22},${h*.36}" fill="${sp.c2}"/><polygon points="${w/2},${h*.24} ${w*.88},${h*.54} ${w*.12},${h*.54}" fill="${sp.c1}"/><polygon points="${w/2},${h*.4} ${w*.98},${h*.74} ${w*.02},${h*.74}" fill="${sp.c2}"/><path d="M${w*.3} ${h*.3} Q${w/2} ${h*.38} ${w*.7} ${h*.3} L${w*.62} ${h*.22} Q${w/2} ${h*.28} ${w*.38} ${h*.22}Z" fill="#fff"/><path d="M${w*.18} ${h*.66} Q${w/2} ${h*.74} ${w*.82} ${h*.66} L${w*.74} ${h*.58} Q${w/2} ${h*.65} ${w*.26} ${h*.58}Z" fill="#fff" opacity=".92"/><circle cx="${w*.36}" cy="${h*.46}" r="${w*.055}" fill="#e63946"/><circle cx="${w*.64}" cy="${h*.5}" r="${w*.055}" fill="#ffd166"/><circle cx="${w*.5}" cy="${h*.62}" r="${w*.06}" fill="#e63946"/><circle cx="${w*.28}" cy="${h*.68}" r="${w*.05}" fill="#ffd166"/><circle cx="${w*.72}" cy="${h*.68}" r="${w*.05}" fill="#e63946"/>`;
@@ -194,7 +197,7 @@ function plantProgOf(l1){return (S.plant&&S.plant.prog[l1])||0}
 function creditCorrect(q){if(reviewMode)return "";
 const id=qid(q);if(S.plant.credited[id])return "";S.plant.credited[id]=mode==="random"?"随机":q.l1;
 if(mode==="random"){S.plant.randProg++;
-if(S.plant.randProg>=5){S.plant.randProg-=5;const plv=levelIdx(S.rand.correct);
+if(S.plant.randProg>=5){S.plant.randProg-=5;const plv=effLevelIdx(S.rand.correct,S.rand.trees);
 S.rand.trees.push({born:Date.now(),lv:plv});
 return `<span class="plantIcon">${treeSVG(LEVELS[plv],54)}</span>🌱 答对满 5 题，卫星种下第 ${S.rand.trees.length} 棵树：${LEVELS[plv].name}！`}
 return ""}
@@ -249,7 +252,7 @@ $("targetCancel").onclick=closeTarget;
 $("targetModal").addEventListener("click",e=>{if(e.target===$("targetModal"))closeTarget()});
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeTarget()});
 $("rangeTree").addEventListener("change",updateTargetSel);
-function randomStatusHTML(){const p=levelProgress(S.rand.correct),lv=LEVELS[p.i];
+function randomStatusHTML(){const p=levelProgress(S.rand.correct,maxRandLv(S.rand.trees)),lv=LEVELS[p.i];
 return `<span>随机答对 <b>${S.rand.correct}</b> · 下一棵还差答对 <b>${5-S.plant.randProg}</b> 题</span>`+
 (p.next?`<span>距解锁「${p.next.name}」还差答对 <b>${p.left}</b> 题 <span class="pbar"><i style="width:${p.pct}%"></i></span>${p.pct}%</span>`:`<span>已解锁最高树种「${lv.name}」🎉</span>`)}
 function renderRandomCard(){
@@ -281,9 +284,9 @@ if(!reviewMode){if(ok)delete S.wrong[key];else S.wrong[key]={q:q.q,opts:q.opts,a
 let plant="";
 if(reviewMode){plant="📖 纯复习模式 · 本题不种树、不计分"}
 else if(mode==="random"){
-const prevLv=levelIdx(S.rand.correct);
+const prevLv=effLevelIdx(S.rand.correct,S.rand.trees);
 S.rand.answered++;if(ok){S.rand.correct++;plant=creditCorrect(q)}
-const newLv=levelIdx(S.rand.correct);
+const newLv=effLevelIdx(S.rand.correct,S.rand.trees);
 if(newLv>prevLv)plant=(plant?plant+"<br>":"")+`🎉 累计答对 ${S.rand.correct} 题，解锁新树种「${LEVELS[newLv].name}」！之后新种的树都是${LEVELS[newLv].name}，已有 ${S.rand.trees.length} 棵树保持原样。`;
 }else{
 if(ok){S.target.qCorrect[qid(q)]=1;plant=creditCorrect(q);

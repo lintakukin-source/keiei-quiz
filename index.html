@@ -533,6 +533,29 @@ border:2px solid rgba(255,255,255,.55);color:#fff;font-family:inherit;font-size:
   .visitTitle{font-size:15.5px}
   .visitExit,.visitHome{min-height:50px}
 }
+
+/* ---------- announcements ---------- */
+#annBar{display:flex;align-items:center;gap:10px;width:100%;text-align:left;cursor:pointer;
+background:#fff6dd;border:2px solid #e8c48a;border-radius:16px;padding:12px 16px;margin-bottom:16px;
+font-family:inherit;color:#7a5a1e;box-shadow:0 3px 0 #e8c48a;transition:.15s}
+#annBar:active{transform:translateY(2px);box-shadow:0 1px 0 #e8c48a}
+#annBar .annIco{font-size:20px;flex:0 0 auto;position:relative}
+#annBar .annDot{position:absolute;top:-3px;right:-5px;width:10px;height:10px;border-radius:50%;
+background:#e05252;border:2px solid #fff6dd;display:none}
+#annBar.unread .annDot{display:block}
+#annBar .annMain{flex:1;min-width:0}
+#annBar .annTitle{font-size:14.5px;font-weight:800;color:#6b4e12;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#annBar .annSub{font-size:12.5px;color:#9a7a3a;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#annBar .annNew{flex:0 0 auto;background:#e05252;color:#fff;font-size:11px;font-weight:800;
+border-radius:999px;padding:3px 9px;display:none}
+#annBar.unread .annNew{display:inline-block}
+#annBar .annArrow{flex:0 0 auto;color:#c9a45c;font-weight:800}
+.annItem{border-bottom:1.5px dashed #e8dcc0;padding:14px 0}
+.annItem:last-child{border-bottom:none}
+.annItem .annMeta{font-size:12px;color:#9a7a3a;margin-bottom:4px}
+.annItem .annMeta .annUnreadTag{background:#e05252;color:#fff;font-weight:800;border-radius:999px;padding:1px 8px;margin-left:6px;font-size:11px}
+.annItem h3{font-size:16px;color:#2f5d33;margin-bottom:6px}
+.annItem p{font-size:14.5px;line-height:1.85;color:#3d4a35}
 </style></head><body>
 <svg class="hills" viewBox="0 0 1440 150" preserveAspectRatio="none"><path d="M0 90 Q240 30 520 75 T1040 65 T1440 85 V150 H0Z" fill="#a9d18e" opacity=".65"/><path d="M0 120 Q300 70 640 105 T1440 110 V150 H0Z" fill="#7fb968" opacity=".75"/></svg>
 <header><div id="topCounts"><div>在线 <b class="onlineCount">–</b> 人</div><div>注册 <b class="regCount">–</b> 人</div></div><h1>🌲 経営の森</h1><div><span id="headStat"></span></div></header>
@@ -547,6 +570,7 @@ border:2px solid rgba(255,255,255,.55);color:#fff;font-family:inherit;font-size:
 <section id="v-home">
 <div class="panel" id="setup">
 <div class="notice" id="migrateNotice" style="display:none">🌱 旧进度已保留。答对满 100 题解锁新树种，只影响之后新种的树。</div>
+<button id="annBar" type="button" aria-label="查看公告"><span class="annIco">📣<span class="annDot"></span></span><span class="annMain"><span class="annTitle" id="annBarTitle"></span><span class="annSub" id="annBarSub" style="display:block"></span></span><span class="annNew">NEW</span><span class="annArrow">›</span></button>
 <div class="hero"><div class="heroTree">🌲</div><h2>刷题种树，长出你的星球</h2>
 <p>1500 道日语选择题<br>定向整组答对种树 · 随机每 10 题种一棵</p></div>
 <div class="modeGrid">
@@ -649,6 +673,11 @@ border:2px solid rgba(255,255,255,.55);color:#fff;font-family:inherit;font-size:
 <button class="big userPopEnter" id="userPopEnter" type="button">🌍 进入他/她的星球</button>
 <button class="ghost userPopCancel" id="userPopCancel" type="button">关闭</button>
 </div></div>
+<div class="modalWrap" id="annModal" style="display:none"><div class="modalCard">
+<h2>📣 公告</h2>
+<div id="annList"></div>
+<button class="ghost authClose" id="annClose" type="button">关闭</button>
+</div></div>
 <div class="musicbar" id="musicbar">
 <div class="musicPanel" id="bgmPanel" aria-label="专注音乐选择">
 <h3>🎧 专注音乐</h3><p>选一首开始播放，再点播放键暂停</p>
@@ -660,7 +689,7 @@ border:2px solid rgba(255,255,255,.55);color:#fff;font-family:inherit;font-size:
 <script>
 /* auto-update: compare embedded BUILD_VERSION with version.json on the server;
    if the server is newer, reload once with a version param (sessionStorage guards loops) */
-window.BUILD_VERSION="2026-12-16.16";
+window.BUILD_VERSION="2026-12-17.1";
 (function(){
   try{
     var tried=sessionStorage.getItem("keieiUpdateTried");
@@ -1909,5 +1938,39 @@ if(sb){
   initPresence();
   refreshRegCount();setInterval(refreshRegCount,60000);
 }
+
+/* ---------- announcements ----------
+   Add/remove entries here; newest first. id must stay unique & stable
+   (read state is stored per id in localStorage "keieiAnnRead"). */
+const ANNOUNCEMENTS=[
+ {id:"2026-12-17-yama-planet",date:"2026-12-17",
+  title:"【山の惑星】即将更新 ⛰️",
+  body:"我们正在做经营学知识学习系统：知识卡片 + 理解背诵，帮你先学懂、再刷题。很快【山の惑星】就会更新上线，敬请期待！刷题的森林照常开放，继续种树吧 🌲"}
+];
+function annReadIds(){try{return JSON.parse(localStorage.getItem("keieiAnnRead")||"[]")}catch(e){return[]}}
+function annUnread(){const r=annReadIds();return ANNOUNCEMENTS.filter(a=>r.indexOf(a.id)<0)}
+function renderAnnBar(){
+  const bar=document.getElementById("annBar");if(!bar||!ANNOUNCEMENTS.length)return;
+  const latest=ANNOUNCEMENTS[0],un=annUnread();
+  document.getElementById("annBarTitle").textContent=latest.title;
+  document.getElementById("annBarSub").textContent=un.length?("有 "+un.length+" 条新公告，点击查看"):latest.date+" · 点击查看全部公告";
+  bar.classList.toggle("unread",un.length>0);
+}
+function openAnn(){
+  const read=annReadIds();
+  document.getElementById("annList").innerHTML=ANNOUNCEMENTS.map(a=>
+    '<div class="annItem"><div class="annMeta">'+a.date+
+    (read.indexOf(a.id)<0?'<span class="annUnreadTag">未读</span>':'')+
+    '</div><h3>'+a.title+'</h3><p>'+a.body+'</p></div>').join("");
+  document.getElementById("annModal").style.display="flex";
+  try{localStorage.setItem("keieiAnnRead",JSON.stringify(ANNOUNCEMENTS.map(a=>a.id)))}catch(e){}
+  renderAnnBar();
+}
+document.getElementById("annBar").addEventListener("click",openAnn);
+document.getElementById("annClose").addEventListener("click",()=>{
+  document.getElementById("annModal").style.display="none";renderAnnBar();});
+document.getElementById("annModal").addEventListener("click",e=>{
+  if(e.target.id==="annModal"){e.target.style.display="none";renderAnnBar();}});
+renderAnnBar();
 
 </script></body></html>

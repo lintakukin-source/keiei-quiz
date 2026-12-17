@@ -175,7 +175,7 @@ function greenery(B,a,b,i,scale){
  anchor(a,b,r)
  const s=scale
  ball('#607737',0,0,0,.084*s,.01*s,.079*s)
- ball('#724627',0,.072*s,0,.022*s,.099*s,.022*s)
+ if(i!==6)ball(i===1?'#4a2c2a':'#724627',0,.072*s,0,(i===1?.03:.022)*s,.099*s,(i===1?.03:.022)*s)
  if(i===0){
  for(let k=0;k<3;k++){
  const r=(.091-.017*k)*s
@@ -191,10 +191,37 @@ function greenery(B,a,b,i,scale){
  }
  ball('#ffd166',0,.405*s,0,.02*s,.026*s,.02*s)
  put(new T.ConeGeometry(.02*s,.05*s,5),'#ffb703',0,.43*s,0,1,1,1)
- }else{
- const c=['#43894c','#ff91aa','#ed6429','#3b8c70','#ffc829','#9b7ed9','#7dbd4c'][i]
- for(let k=0;k<5;k++)ball(c,.053*s*cos(k*2.4),(.14+.017*k)*s,.053*s*sin(k*2.4),.069*s,.082*s,.068*s)
- if(i===5)for(let k=0;k<6;k++)ball(k%2?'#7a5fc0':'#b79ced',.075*s*cos(k*1.05),(.075+.012*k)*s,.075*s*sin(k*1.05),.032*s,.075*s,.032*s)
+ }else if(i===1){
+ // 樱花:宽扁粉色云团簇+白粉花点+飘落花瓣,深色粗干
+ for(let k=0;k<9;k++){const a=k*2.4,r=(k%3)*.045*s;ball(['#f7c3d4','#f2a7c0','#fbdce7'][k%3],r*cos(a),(.17+.02*(k%2))*s,r*sin(a),.062*s,.042*s,.062*s)}
+ ball('#f6b8cc',0,.21*s,0,.07*s,.05*s,.07*s)
+ for(let k=0;k<14;k++){const a=k*2.7;ball(k%3?'#fff0f5':'#e58cae',.095*s*cos(a),(.15+.05*((k*37)%10)/10)*s,.095*s*sin(a),.014*s,.01*s,.014*s)}
+ for(let k=0;k<6;k++)ball('#fbdce7',(.06+.05*((k*53)%10)/10)*s*cos(k*2.1),(.05+.04*k)*s,(.06+.05*((k*53)%10)/10)*s*sin(k*2.1),.011*s,.006*s,.011*s)
+ }else if(i===2){
+ // 枫树:红橙掌状叶冠(扁平尖叶放射)+橙红渐变
+ for(let k=0;k<7;k++){const a=k*.9;put(new T.ConeGeometry(.045*s,.13*s,5),['#c2542a','#e07a45','#d94f2a'][k%3],.055*s*cos(a),.19*s,.055*s*sin(a),1,1,.32,sin(a)*1.15,0,-cos(a)*1.15)}
+ for(let k=0;k<5;k++){const a=k*1.26+.5;put(new T.ConeGeometry(.038*s,.1*s,5),k%2?'#f09a4a':'#e8642c',.04*s*cos(a),.24*s,.04*s*sin(a),1,1,.32,sin(a)*.8,0,-cos(a)*.8)}
+ ball('#d94f2a',0,.2*s,0,.05*s,.045*s,.05*s)
+ for(let k=0;k<5;k++)ball('#e07a45',.09*s*cos(k*2.5),(.04+.03*k)*s,.09*s*sin(k*2.5),.013*s,.005*s,.013*s)
+ }else if(i===4){
+ // 银杏:金色扇叶层(扁平扇面放射)+直干
+ for(let k=0;k<8;k++){const a=k*.785;ball(k%2?'#f0c84b':'#f7d96b',.06*s*cos(a),(.18+.025*(k%2))*s,.06*s*sin(a),.055*s,.018*s,.055*s)}
+ for(let k=0;k<6;k++){const a=k*1.05+.4;ball(k%2?'#e8b93a':'#f7d96b',.04*s*cos(a),.25*s,.04*s*sin(a),.045*s,.015*s,.045*s)}
+ ball('#f0c84b',0,.29*s,0,.04*s,.02*s,.04*s)
+ for(let k=0;k<6;k++)ball('#f7d96b',.08*s*cos(k*2.2),.015*s,.08*s*sin(k*2.2),.02*s,.006*s,.02*s)
+ }else if(i===5){
+ // 紫藤:绿叶顶棚+垂挂紫色花穗串
+ ball('#5a8a4a',0,.24*s,0,.1*s,.035*s,.1*s)
+ for(let k=0;k<6;k++){const a=k*1.05;ball(k%2?'#6fa05a':'#4d7d3e',.07*s*cos(a),.255*s,.07*s*sin(a),.05*s,.03*s,.05*s)}
+ for(let k=0;k<10;k++){const a=k*.63,r=(k%2?.085:.05)*s,len=(.09+.05*((k*41)%10)/10)*s
+ ball(k%2?'#7a5fc0':'#9b7ed9',r*cos(a),.24*s-len/2,r*sin(a),.02*s,len/2,.02*s)
+ ball('#b79ced',r*cos(a),.24*s-len,r*sin(a),.013*s,.02*s,.013*s)}
+ }else if(i===6){
+ // 竹子:细高多竿+节环+长披针叶
+ for(let k=0;k<5;k++){const x=(k-2)*.032*s,z=((k*37)%3-1)*.03*s,h=(.3+.05*((k*53)%10)/10)*s
+ put(new T.CylinderGeometry(.009*s,.011*s,h,7),k%2?'#7cc45f':'#57a03e',x,h/2,z,1,1,1,((k*29)%5-2)*.03,0,((k*43)%5-2)*.03)
+ for(let j=1;j<4;j++)put(new T.CylinderGeometry(.012*s,.012*s,.008*s,7),'#d8e8b0',x,h*j/4,z,1,1,1)
+ for(let j=0;j<4;j++){const a=j*1.7+k;ball(j%2?'#7cc45f':'#4d8f36',x+.045*s*cos(a),(h-.03*j)*1,z+.045*s*sin(a),.05*s,.008*s,.014*s)}}
  }}
 function landscape(m){
  seed=m?217:111
@@ -352,8 +379,13 @@ function station(){
  if(vec(a,b).distanceTo(vec(0,.77))<.55)anchor(a+2,b,.345);else anchor(a,b,.345)
  const sp=forest.LEVELS[trees[j].lv],size=Math.min(1,Math.sqrt(52/trees.length))
  ball('#79472c',0,.021*size,0,.009*size,.028*size,.009*size)
- if(trees[j].lv===0){for(let i=0;i<3;i++)put(new T.ConeGeometry((.039-.007*i)*size,.065*size,9),i===0?sp.c2:sp.c1,0,(.054+.022*i)*size,0)}
- else for(let i=0;i<4;i++)ball(i===0?sp.c2:sp.c1,.017*sin(i*2.39)*size,(.046+.011*i)*size,.017*cos(i*2.39)*size,.029*size,.033*size,.029*size)
+ const lv=trees[j].lv
+ if(lv===0){for(let i=0;i<3;i++)put(new T.ConeGeometry((.039-.007*i)*size,.065*size,9),i===0?sp.c2:sp.c1,0,(.054+.022*i)*size,0)}
+ else if(lv===1){for(let i=0;i<6;i++){const a=i*1.05;put(new T.ConeGeometry(.02*size,.055*size,5),i%2?sp.c1:sp.c2,.024*size*cos(a),.07*size,.024*size*sin(a),1,1,.35,sin(a)*1.1,0,-cos(a)*1.1)}ball(sp.c2,0,.065*size,0,.022*size,.02*size,.022*size)}
+ else if(lv===2){for(let i=0;i<6;i++){const a=i*1.05;ball(i%2?sp.c1:'#f7d96b',.026*size*cos(a),(.07+.01*(i%2))*size,.026*size*sin(a),.026*size,.009*size,.026*size)}ball(sp.c1,0,.095*size,0,.02*size,.01*size,.02*size)}
+ else if(lv===3){ball('#5a4632',0,.03*size,0,.016*size,.04*size,.016*size);for(let i=0;i<5;i++)ball(i%2?sp.c1:sp.c2,.02*sin(i*2.4)*size,(.085+.012*i)*size,.02*cos(i*2.4)*size,.034*size,.03*size,.034*size)}
+ else if(lv===4){for(let i=0;i<7;i++){const a=i*2.4,r=(i%3)*.018*size;ball(['#f7c3d4','#f2a7c0','#fbdce7'][i%3],r*cos(a),.08*size,r*sin(a),.03*size,.02*size,.03*size)}for(let i=0;i<5;i++)ball('#fff0f5',.04*size*cos(i*2.7),(.06+.02*((i*37)%10)/10)*size,.04*size*sin(i*2.7),.007*size,.005*size,.007*size)}
+ else{for(let i=0;i<6;i++)ball(i%2?sp.c1:'#2a8a76',.024*sin(i*2.4)*size,(.08+.014*i)*size,.024*cos(i*2.4)*size,.036*size,.032*size,.036*size);put(new T.TorusGeometry(.045*size,.006*size,6,24),'#f0c84b',0,.09*size,0,1,1,1,pi/2.6,.4,0);ball('#ffd166',0,.16*size,0,.01*size,.013*size,.01*size)}
  }
  seed=oldSeed
  anchor(0,.77,.335,.14)
@@ -1301,7 +1333,7 @@ function matchQuestions(){
  }
 }
 function loadFrame(id,source){return new Promise(resolve=>{el(id).onload=resolve;el(id).srcdoc=source.replace("</head>",()=>el("fonts").outerHTML+"</head>")})}
-Promise.all([fetch('planets-book.html?v=2026-12-18.22').then(r=>r.text()).then(t=>loadFrame('book',t)),fetch('planets-quiz.html?v=2026-12-18.22').then(r=>r.text()).then(t=>loadFrame('quiz',t))]).then(()=>{
+Promise.all([fetch('planets-book.html?v=2026-12-18.23').then(r=>r.text()).then(t=>loadFrame('book',t)),fetch('planets-quiz.html?v=2026-12-18.23').then(r=>r.text()).then(t=>loadFrame('quiz',t))]).then(()=>{
  study=el('book').contentWindow.study;forest=el('quiz').contentWindow.forest
  matchQuestions();refresh();requestAnimationFrame(animate);document.documentElement.classList.add('booted');bridge.ready()
 }).catch(e=>{console.error(e);bridge.fail();popup('载入失败','请用 Chrome 或 Safari 打开下载的完整网页。')})

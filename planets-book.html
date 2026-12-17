@@ -1,0 +1,659 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>フレームワーク学習法 · 戦略組織市場高阶发展補足文献統計验收版（1154张）</title><style>
+*{box-sizing:border-box;-webkit-text-size-adjust:100%}body{margin:0;font-family:-apple-system,"Hiragino Sans","Noto Sans CJK SC","Noto Sans JP",sans-serif;background:#f7f9f6;color:#23402c}
+header{background:#245c3a;color:#fff;padding:18px 16px 14px}
+header h1{margin:0;font-size:21px;display:flex;align-items:center;gap:9px}header p{margin:5px 0 0;font-size:12.5px;opacity:.92;line-height:1.55}
+.wrap{max-width:760px;margin:0 auto;padding:14px 14px 90px}
+.guide{display:flex;gap:6px;margin:12px 0;flex-wrap:wrap}.guide span{flex:1;min-width:64px;text-align:center;background:#fff;border:1px solid #d8e6da;border-radius:12px;padding:8px 2px;font-size:11.5px;font-weight:700;color:#2e6b42}
+.guide b{display:flex;justify-content:center;margin-bottom:3px}
+.tabs{display:flex;gap:8px;margin:10px 0}.tabs button{flex:1;padding:12px;border-radius:14px;border:1px solid #c9ddcc;background:#fff;font-size:15px;font-weight:800;color:#2e6b42;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px}
+.tabs button.on{background:#2e7d4f;color:#fff;border-color:#2e7d4f}
+.card{background:#fff;border:1px solid #e2ece3;border-radius:12px;padding:16px;margin:12px 0}
+.trunk{text-align:center;font-size:19px;font-weight:900;color:#1e5c38;padding:8px;display:flex;align-items:center;justify-content:center;gap:9px}
+.subj{border:1px solid #dfe9df;border-radius:12px;margin:10px 0;overflow:hidden;background:#fff}
+.subj>button{width:100%;text-align:left;background:#f2f9f1;border:0;padding:13px 14px;font-size:16px;font-weight:900;color:#23402c;cursor:pointer;display:flex;justify-content:space-between;align-items:center}
+.subj>button .lft{display:flex;align-items:center;gap:9px}
+.l2{padding:8px 12px 12px;display:none}.subj.open .l2{display:block}
+.l2 h4{margin:12px 2px 6px;font-size:13.5px;color:#5b7a63;display:flex;align-items:center;gap:6px}
+.kp{display:flex;align-items:center;gap:8px;width:100%;text-align:left;margin:6px 0;padding:11px 12px;border-radius:12px;border:1px solid #e2ece3;background:#fbfefb;font-size:14px;font-weight:700;color:#23402c;cursor:pointer;line-height:1.5}
+.kp .grow{flex:1}.kp small{color:#8aa892;font-weight:600;white-space:nowrap}.kp.done{border-color:#7fc98f;background:#eefaf0}
+.kp .tp{font-size:11px;color:#8aa892;font-weight:600;margin-left:8px;white-space:nowrap}
+.ph{color:#9db8a4;font-size:12.5px;padding:4px 2px;display:flex;gap:7px;align-items:center}
+.sec{margin:16px 0}.sec h3{margin:0 0 7px;font-size:13px;color:#2e7d4f;letter-spacing:.04em;display:flex;align-items:center;gap:7px}
+.sec h3::after{content:"";flex:1;height:1.5px;background:#dfe9df;border-radius:2px}
+.sec p,.sec li{font-size:14.5px;line-height:1.75;margin:4px 0}.sec ul{margin:4px 0;padding-left:20px}
+.mnCover{cursor:pointer;padding:10px 2px;font-size:15px;line-height:1.7;color:#7a5510}
+.mnCover .hint{display:inline-flex;align-items:center;gap:6px;font-size:13.5px;font-weight:800;color:#a8741a;text-decoration:underline;text-underline-offset:4px;text-decoration-style:dashed}
+.mnCover .txt{display:none;font-weight:800}
+.mnCover.shown .hint{display:none}.mnCover.shown .txt{display:block}
+.hideable{position:relative;cursor:pointer;border-radius:10px;transition:.2s;min-height:44px}
+body.recall .hideable:not(.shown){color:transparent;background:repeating-linear-gradient(45deg,#dcefe0,#dcefe0 8px,#cfe6d2 8px,#cfe6d2 16px);user-select:none}
+body.recall .hideable:not(.shown) *{color:transparent!important;border-color:transparent!important;background:transparent!important;box-shadow:none!important}
+body.recall .hideable:not(.shown)::after{content:"点一下，想起来再解开";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#2e6b42;font-weight:800;font-size:13px}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:12px 18px;border-radius:14px;border:0;background:#2e7d4f;color:#fff;font-size:15px;font-weight:800;cursor:pointer;margin:5px 4px 5px 0}
+.btn.sub{background:#fff;color:#2e6b42;border:1px solid #c9ddcc}.btn.warn{background:#e8f3ea;color:#2e6b42}
+.rate{display:flex;gap:8px;margin-top:14px}.rate button{flex:1;padding:14px;border-radius:14px;font-size:15px;font-weight:900;cursor:pointer;border:0;display:flex;align-items:center;justify-content:center;gap:7px}
+.rate .ok{background:#2e7d4f;color:#fff}.rate .ng{background:#f3e2c7;color:#8a5a12}
+.badge{display:inline-block;font-size:12px;font-weight:700;color:#5b7a63;margin-right:4px}.badge+.badge::before{content:"· ";color:#b7cdbb;font-weight:400}
+.badge.type{color:#2e6b42;display:inline-flex;align-items:center;gap:5px;vertical-align:middle}
+.idea{border-left:5px solid #7fc98f;background:#f6fbf4;border-radius:10px;padding:12px 14px;margin:10px 0}
+.idea h4{margin:0 0 5px;font-size:15px}.idea p{margin:0;font-size:13.5px;line-height:1.7}
+.hidden{display:none!important}.prog{height:10px;background:#e3f0e4;border-radius:99px;overflow:hidden}.prog i{display:block;height:100%;background:#43a35f;width:0;transition:.3s}
+small.note{color:#7d9a84;line-height:1.6}
+.legend{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.legend span{font-size:12px;font-weight:700;color:#2e6b42;display:inline-flex;align-items:center;gap:5px;margin-right:10px}
+/* ===== 正常文字标识：加粗字母/汉字融入行文，无框/无徽章 ===== */
+.ic{width:16px;height:16px;flex:none;display:inline-block;vertical-align:-3px;opacity:.75}
+.ic.sm{width:14px;height:14px}.ic.lg{width:20px;height:20px}
+.ib{flex:none;color:#2e6b42;font-weight:800;font-size:14px;line-height:1.5}
+.ib.sm{font-size:12px}
+.ib.lg{font-size:15.5px}
+/* 类型专属组件 */
+.matrix{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.matrix .cell{background:#fff!important;border:1px solid #e2ece3;border-radius:10px;padding:11px 12px;font-size:13.5px;line-height:1.6}
+.matrix .cell .hd{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:900;color:#1e5c38;margin-bottom:4px}
+.matrix .axis{grid-column:1/-1;text-align:center;font-size:11.5px;color:#7d9a84;font-weight:700}
+.cmp{width:100%;border-collapse:collapse;font-size:13.5px}
+.cmp th,.cmp td{border:1px solid #e2ece3;padding:8px 9px;line-height:1.55;vertical-align:top}
+.cmp th{background:#f2f9f1;color:#1e5c38}.cmp th .hd{display:flex;align-items:center;gap:7px}
+.cmp td:first-child{font-weight:800;background:#fbfefb;white-space:nowrap;color:#5b7a63}
+.flow{display:flex;flex-direction:column}
+.flow .step{display:flex;gap:11px;background:#fff;border:1px solid #d8e6da;border-radius:14px;padding:11px 13px;font-size:14px;line-height:1.65;align-items:flex-start}
+.flow .step b{color:#1e5c38}
+.flow .arr{display:flex;justify-content:center;padding:2px 0}
+.tl{border-left:3px solid #bfe0c6;margin-left:26px;padding-left:20px}
+.tl .ev{position:relative;margin:14px 0;font-size:14px;line-height:1.7}
+.tl .yr{position:absolute;left:-72px;top:1px;width:44px;text-align:right;color:#2e6b42;font-weight:800;font-size:12.5px}
+.chk{list-style:none;padding:0;margin:4px 0}
+.chk li{display:flex;gap:11px;align-items:flex-start;background:#fff;border:1px solid #e2ece3;border-radius:10px;padding:11px 13px;margin:8px 0;font-size:14px;line-height:1.65}
+.chk .tx{flex:1}.chk b{color:#1e5c38}
+.grid4{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.grid4 .cell{background:#fff;border:1px solid #e2ece3;border-radius:10px;padding:11px 12px;font-size:13.5px;line-height:1.6}
+.grid4 .cell .hd{display:flex;align-items:center;gap:8px;font-size:14.5px;font-weight:900;color:#1e5c38;margin-bottom:4px;line-height:1.4}
+.ladder{list-style:none;padding:0;margin:4px 0}
+.ladder li{display:flex;gap:11px;align-items:flex-start;margin:8px 0;font-size:14px;line-height:1.65}
+.ladder .tx{flex:1}
+@media(max-width:480px){.cmp{font-size:12.5px}.tl{margin-left:22px}.tl .yr{position:absolute;left:-72px;top:1px;width:44px;text-align:right;color:#2e6b42;font-weight:800;font-size:12.5px}}
+
+/* ===== v10 对齐优化：纯文字简约，统一间距与列对齐 ===== */
+header{padding:20px 16px 16px}
+header h1,header p{max-width:760px;margin-left:auto;margin-right:auto}
+header p{margin-top:6px}
+.wrap{padding:16px 14px 90px}
+.card{padding:20px 18px;margin:14px 0}
+.guide{margin:4px 0 12px}.tabs{margin:0 0 4px}
+.trunk{padding:4px 0 10px;text-align:left;justify-content:flex-start}
+.legend{margin:6px 0 12px}
+.subj{margin:12px 0}.l2{padding:4px 12px 14px}
+.l2 h4{margin:16px 2px 8px}
+.kp{margin:8px 0;padding:12px 14px;align-items:center}
+.kp .tp{display:block;margin:3px 0 0;font-size:11.5px}
+.meta{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;margin:14px 0 0}
+.badge{margin:0}.badge+.badge::before{content:""}
+.card h2{margin:8px 0 4px!important}
+.card .note-line{margin:0 0 4px}
+.sec{margin:20px 0 0}
+.sec h3{margin:0 0 10px;align-items:center}
+.sec p{margin:0}
+.sec ul{margin:0;padding-left:1.25em}
+.sec li{margin:6px 0;padding-left:2px}
+.chk li,.ladder li{margin:8px 0}
+.ladder li{padding:2px 0}
+.grid4,.matrix{align-items:stretch}
+.grid4 .cell,.matrix .cell{display:flex;flex-direction:column;height:100%}
+.grid4 .cell:last-child:nth-child(odd){grid-column:1/-1}
+.cmp{table-layout:auto}
+.cmp th{text-align:left}
+.cmp td:first-child{white-space:normal;width:24%}
+.flow .step{align-items:flex-start}
+.mnCover{padding:6px 0}
+.rate{margin-top:20px}
+.btn{margin:14px 8px 0 0}
+/* 年表：年份固定列横排不挤压，内容列竖线对齐 */
+.tl{border:0;margin:2px 0 0;padding:0}
+.tl .ev{display:grid;grid-template-columns:92px 1fr;column-gap:16px;margin:0;align-items:stretch}
+.tl .yr{position:static;width:auto;text-align:right;white-space:nowrap;font-size:13px;line-height:1.7;padding:10px 0}
+.tl .tx{border-left:2px solid #bfe0c6;padding:10px 0 10px 18px;line-height:1.75;position:relative}
+.tl .tx::before{content:"";position:absolute;left:-5px;top:19px;width:8px;height:8px;border-radius:50%;background:#7fc98f}
+.tl .ev:first-child .tx{padding-top:2px}.tl .ev:first-child .yr{padding-top:2px}
+.tl .ev:first-child .tx::before{top:11px}
+.tl .ev:last-child .tx{padding-bottom:2px}.tl .ev:last-child .yr{padding-bottom:2px}
+@media(max-width:480px){
+ .card{padding:18px 16px}
+ .tl .ev{grid-template-columns:80px 1fr;column-gap:12px}
+ .tl .yr{font-size:12.5px;white-space:normal;word-break:keep-all}
+ .tl .tx{padding-left:14px}
+ .grid4,.matrix{grid-template-columns:1fr 1fr}
+ .cmp{font-size:12.5px}
+}
+
+
+/* ===== v12 盒子网格回调：恢复上一版盒子设计，宽度按内容适配换行 ===== */
+.sec p,.sec li{font-size:15px;line-height:1.85;letter-spacing:.01em;line-break:strict;overflow-wrap:break-word}
+.sec b{color:#173d26;font-weight:800}
+.grid4,.matrix{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:stretch}
+.grid4 .cell,.matrix .cell{min-width:0;height:auto;background:#fff;border:1px solid #dfe9df;border-radius:12px;padding:13px 15px;font-size:14.5px;line-height:1.78;overflow-wrap:break-word;word-break:normal;line-break:strict}
+.grid4 .cell.wide{grid-column:1/-1}
+.grid4 .cell .hd,.matrix .cell .hd{display:block;font-size:15px;font-weight:900;color:#1e5c38;line-height:1.5;margin:0 0 5px;overflow-wrap:anywhere}
+.grid4 .cell p,.matrix .cell p{margin:0;font-size:14.5px;line-height:1.78}
+.matrix .axis{grid-column:1/-1;text-align:center;font-size:12px;color:#7d9a84;font-weight:700;line-height:1.6;padding:0 4px}
+.chk li{background:#fff;border:1px solid #e2ece3;border-radius:12px;padding:12px 15px;margin:9px 0;font-size:15px;line-height:1.8}
+.ladder li{padding:9px 2px;margin:0;font-size:15px;line-height:1.8}
+.flow .step{background:#fff;border:1px solid #d8e6da;border-radius:14px;padding:12px 15px;font-size:15px;line-height:1.8;gap:11px}
+.flow .step .tx{min-width:0;overflow-wrap:break-word}
+.flow .step b.t{color:#1e5c38}
+.flow .arr{padding:3px 0;font-size:13px;line-height:1.2;text-align:center}
+.cmp{width:100%;table-layout:auto}
+.cmp th,.cmp td{border:1px solid #e2ece3;padding:10px 12px;line-height:1.7;font-size:14px;vertical-align:top;overflow-wrap:break-word;word-break:normal;line-break:strict}
+.cmp th{background:#f2f9f1;color:#1e5c38;text-align:left}
+.cmp td:first-child{background:#fbfefb;white-space:normal;width:24%;font-weight:800;color:#5b7a63}
+.tl .tx{border-left:2px solid #bfe0c6}
+.tl .tx::before{display:block}
+.grid4 .cell:last-child:nth-child(odd){grid-column:auto}
+.grid4 .cell.wide:last-child:nth-child(odd){grid-column:1/-1}
+@media(max-width:640px){
+ .grid4,.matrix{gap:8px}
+ .grid4 .cell,.matrix .cell{padding:12px 13px;font-size:14px;line-height:1.75}
+ .grid4 .cell p,.matrix .cell p{font-size:14px;line-height:1.75}
+ .grid4 .cell.medium,.grid4 .cell.pre-wide{grid-column:1/-1}
+ .cmp th,.cmp td{padding:9px 10px;font-size:13px}
+}
+
+/* ===== 手机端适配：对比表按行堆叠盒子 + 年表长标签整行（桌面端不变） ===== */
+.cmpStack{display:none}
+@media(max-width:640px){
+ .cmp{display:none}
+ .cmpStack{display:block}
+ .cmpRow{background:#fff;border:1px solid #dfe9df;border-radius:12px;padding:12px 14px;margin:9px 0;font-size:14.5px;line-height:1.78;overflow-wrap:break-word;word-break:normal;line-break:strict}
+ .cmpRow:first-child{margin-top:0}
+ .cmpRow:last-child{margin-bottom:0}
+ .cmpRowHd{font-size:15px;font-weight:900;color:#1e5c38;line-height:1.55;margin:0 0 4px;overflow-wrap:anywhere}
+ .cmpItem{padding:7px 0}
+ .cmpItem+.cmpItem{border-top:1px solid #e6efe7}
+ .cmpItem>b{color:#173d26;font-weight:800}
+ .tl .ev.long{grid-template-columns:minmax(0,1fr);column-gap:0}
+ .tl .ev.long .yr{text-align:left;white-space:normal;word-break:normal;overflow-wrap:break-word;border-left:2px solid #bfe0c6;padding:10px 0 2px 18px;line-height:1.65}
+ .tl .ev.long .tx{padding-top:2px}
+ .tl .ev.long .tx::before{top:11px}
+ .tl .ev.long:first-child .yr{padding-top:2px}
+}
+@media(max-width:480px){
+ .tl .ev.long .yr{padding-left:14px}
+}
+
+/* 日语段落首行空一格：仅段落型区块正文，条目/盒子/标题/口诀不缩进 */
+.sec>.hideable>p{text-indent:1em}
+
+/* ===== 图示组件 + 字号层级：一级/二级放大，正文细节调小 ===== */
+.fig{margin:2px 0}.fig svg{width:100%;height:auto;display:block}.fig figcaption{font-size:12.5px;color:#5b7a63;line-height:1.65;margin-top:6px}
+body.recall .hideable:not(.shown) svg{opacity:0}
+header h1{font-size:23px}
+.trunk{font-size:21px}
+.subj>button{font-size:18px}
+.l2 h4{font-size:15.5px}
+.kp{font-size:15px}.kp .tp{font-size:11px}
+.card h2{font-size:24px!important;line-height:1.35!important;font-weight:900;color:#173d26}
+.sec h3{font-size:16.5px;font-weight:900}
+.sec p,.sec li{font-size:13.5px;line-height:1.75}
+.grid4 .cell,.matrix .cell{font-size:13px;line-height:1.7}
+.grid4 .cell .hd,.matrix .cell .hd{font-size:14.5px}
+.grid4 .cell p,.matrix .cell p{font-size:13px;line-height:1.7}
+.chk li,.flow .step,.ladder li{font-size:13.5px;line-height:1.75}
+.flow .step b.t,.chk b.t{font-size:14.5px}
+.cmp th,.cmp td{font-size:13px;line-height:1.65}
+.cmpRow{font-size:13.5px}.cmpRowHd{font-size:15px}
+.tl .tx{font-size:13.5px}.tl .yr{font-size:12.5px}
+.mnCover{font-size:14px}.badge{font-size:11.5px}
+@media(max-width:640px){
+ .card h2{font-size:22px!important}
+ .sec h3{font-size:15.5px}
+ .subj>button{font-size:17px}.l2 h4{font-size:15px}.kp{font-size:14.5px}
+ .grid4 .cell,.matrix .cell,.grid4 .cell p,.matrix .cell p{font-size:13px}
+ .cmp th,.cmp td{font-size:12.5px}
+}
+
+/* ===== v13 减少框框：每卡最多一处文本框，其余纯文字条目 ===== */
+.sec{margin:17px 0 0}
+.onebox{border:1px solid #dfe9df;border-radius:12px;background:#fff;padding:4px 14px}
+.onebox.flush{padding:0;overflow:hidden}
+.onebox .grid4{gap:1px;background:#e6efe7;margin:0 -14px}
+.onebox .grid4 .cell{border:0;border-radius:0;padding:11px 14px}
+.onebox .matrix{gap:1px;background:#e6efe7}
+.onebox .matrix .cell{border:0;border-radius:0;padding:11px 13px}
+.onebox .matrix .axis{background:#fff;padding:7px 4px 2px}
+.onebox .chk li,.onebox .flow .step{border:0;border-radius:0;background:transparent;margin:0;padding:9px 2px}
+.onebox .chk li+li{border-top:1px solid #e6efe7}
+.onebox .flow .arr{padding:0}
+.ents .ent{padding:7px 0;font-size:13.5px;line-height:1.75}
+.ents .ent+.ent{border-top:1px solid #e6efe7}
+.ents .ent b.t{color:#1e5c38;font-size:14.5px}
+.chk.plain li,.flow.plain .step{border:0;border-radius:0;background:transparent;margin:0;padding:7px 2px}
+.chk.plain li+li{border-top:1px solid #e6efe7}
+.flow.plain .arr{padding:0}
+@media(max-width:640px){
+ .cmpStack{border:1px solid #dfe9df;border-radius:12px;background:#fff;padding:4px 14px}
+ .cmpRow{border:0;border-radius:0;margin:0;padding:10px 2px}
+ .cmpRow+.cmpRow{border-top:1px solid #e6efe7}
+}
+
+/* ===== v14 框框灵活化：1-2框按结构需要，框紧凑化，以企業ドメイン卡为标杆 =====
+   结构节奏：定義段落 → 核心结构框（并列两组可两框）→ 例子列表 → 使い方，简洁明了 */
+.sec{margin:15px 0 0}
+.sec h3{margin:0 0 6px}
+.onebox{padding:2px 11px;border-radius:10px}
+.onebox .grid4{margin:0 -11px}
+.onebox .grid4 .cell{padding:8px 11px;font-size:13px;line-height:1.62}
+.onebox .matrix .cell{padding:8px 10px;font-size:13px;line-height:1.62}
+.onebox .matrix .axis{padding:5px 4px 1px}
+.grid4 .cell .hd,.matrix .cell .hd{margin:0 0 2px;font-size:14px;line-height:1.45}
+.onebox .chk li,.onebox .flow .step{padding:6px 1px;font-size:13.5px;line-height:1.68}
+.chk.plain li,.flow.plain .step{padding:5px 1px}
+.ents .ent{padding:5px 0;line-height:1.68}
+.cmp th,.cmp td{padding:7px 9px;line-height:1.6}
+.card{padding:18px 16px}
+@media(max-width:640px){
+ .cmpStack{padding:2px 11px;border-radius:10px}
+ .cmpRow{padding:8px 1px}
+ .cmpItem{padding:5px 0}
+ .card{padding:16px 14px}
+}
+
+/* ===== 母级空壳卡：从属卡片群目录 ===== */
+.parentBox{border:1px solid #cfdfd2;border-radius:14px;background:#f7fbf7;margin:8px 0;overflow:hidden}
+.parentHead{width:100%;display:flex;align-items:center;gap:10px;text-align:left;background:none;border:0;padding:13px 14px;cursor:pointer;color:#173d26}
+.parentHead .grow{flex:1;min-width:0}
+.parentTitle{display:block;font-size:16px;font-weight:900;line-height:1.4}
+.parentMeta{flex:none;font-size:12px;color:#5b7a63;font-weight:700;white-space:nowrap}
+.parentChildren{display:none;padding:0 10px 10px}
+.parentBox.open .parentChildren{display:block}
+.parentChildren .kp{margin-left:12px;width:calc(100% - 12px);background:#fff}
+.parentBox.open .parentMeta .chev{display:inline-block;transform:rotate(180deg)}
+@media(max-width:640px){.parentTitle{font-size:15.5px}.parentChildren .kp{margin-left:6px;width:calc(100% - 6px)}}
+.partHead{margin:18px 2px 2px;font-size:16px;font-weight:900;color:#173d26;border-top:1px solid #dfe9df;padding-top:14px}
+.partHead:first-of-type{border-top:0;padding-top:2px}
+
+/* ===== 目录逐层展开：板块→体系→母级→子卡群，默认全部收起 ===== */
+.subj>button .chev,.l2Head .chev,.partHeadBtn .chev{display:inline-block;transition:transform .2s;color:#5b7a63}
+.subj.open>button .chev,.l2Sec.open>.l2Head .chev,.partSec.open>.partHeadBtn .chev{transform:rotate(180deg)}
+.l2Sec{margin:6px 0}
+.l2Head{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left;background:#f7fbf7;border:1px solid #e2ece3;border-radius:10px;padding:11px 13px;font-size:15.5px;font-weight:900;color:#23402c;cursor:pointer}
+.l2Head .cnt{flex:none;font-size:12px;font-weight:700;color:#5b7a63;white-space:nowrap}
+.l2Body{display:none;padding:4px 2px 8px}
+.l2Sec.open>.l2Body{display:block}
+.partSec{margin:6px 0}
+.partHeadBtn{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left;background:#f7fbf7;border:1px solid #e2ece3;border-radius:10px;padding:11px 13px;font-size:15.5px;font-weight:900;color:#23402c;cursor:pointer}
+.partHeadBtn .cnt{flex:none;font-size:12px;font-weight:700;color:#5b7a63;white-space:nowrap}
+.partBody{display:none;padding-left:10px}
+.partSec.open>.partBody{display:block}
+@media(max-width:640px){.l2Head,.partHeadBtn{font-size:15px}}
+.cardTop{display:flex;justify-content:space-between;align-items:center;gap:10px}.cardTop .btn{margin:5px 0}.cardTop .nextBtn{margin-left:auto;white-space:nowrap}
+
+/* 対比は常にコンパクトな表（モバイルでも積み上げボックスにしない） */
+.cmp{display:table!important;width:100%;table-layout:fixed;border-collapse:collapse;font-size:12.5px;line-height:1.5}
+.cmpStack{display:none!important}
+.cmp th,.cmp td{border:1px solid #e2ece3;padding:6px 7px;line-height:1.5;vertical-align:top;overflow-wrap:anywhere;word-break:break-word}
+.cmp th{background:#f2f9f1;color:#1e5c38;text-align:left;font-size:12.5px}
+.cmp td:first-child{background:#fbfefb;font-weight:800;color:#5b7a63;white-space:normal}
+@media(max-width:640px){.cmp{font-size:12px}.cmp th,.cmp td{padding:5px 6px;line-height:1.45}.cmp th{font-size:12px}}
+
+/* ===== v15 网格空格修复：奇数/孤格整行适配，不露容器底色 =====
+   .onebox 网格靠 gap:1px + 容器底色 #e6efe7 画分隔线；一旦留有空格，
+   底色会铺满整格成浅绿色块。排布由 gridCells() 保证桌面/手机两端
+   都不留空格（见下）；矩阵奇数格最后一格整行；表格空单元格不带底色。 */
+.matrix .cell.wide{grid-column:1/-1}
+.cmp th:empty,.cmp td:empty{background:#fff}
+.flow .step{justify-content:center;text-align:center;padding:5px 8px}.flow .step .tx{text-align:center}.flow .arr{display:flex;justify-content:center;text-align:center;padding:1px 0;line-height:1}.flow .arr svg{width:16px;height:16px}
+
+.lead{font-size:14px;line-height:1.7;color:#2e6b42;font-weight:700;margin:8px 0 2px}
+.quizBox{border:1px solid #cfe0d2;border-radius:10px;padding:11px 12px;background:#f7fbf7}
+.quizQ{font-size:14.5px;font-weight:700;line-height:1.7;margin:0 0 8px}
+.quizOpt{display:block;width:100%;text-align:left;border:1px solid #d8e6da;border-radius:8px;background:#fff;padding:8px 10px;margin:6px 0;font-size:13.5px;line-height:1.6;cursor:pointer;color:#23402c}
+.quizOpt:disabled{cursor:default;opacity:.92}
+.quizOpt.right{border-color:#2e6b42;background:#e7f3ea;font-weight:700}
+.quizOpt.wrong{border-color:#b3543f;background:#f9ece8}
+.quizExp{font-size:13px;line-height:1.75;margin:8px 0 0}
+.quizNext{margin-top:10px}
+
+/* ===== 背诵双模式：无声遮盖 / 有声语音条 ===== */
+.modeTabs{display:flex;gap:8px;margin:12px 0}.modeTabs button{flex:1;padding:11px;border-radius:12px;border:1px solid #c9ddcc;background:#fff;font-size:15px;font-weight:800;color:#2e6b42;cursor:pointer}
+.modeTabs button.on{background:#2e7d4f;color:#fff;border-color:#2e7d4f}
+.vbar{display:flex;align-items:center;gap:10px;background:#e3efe5;border:1px solid #b9d8c0;color:#23402c;border-radius:8px;padding:11px 14px;margin:9px 0;cursor:pointer;position:relative;text-align:left;font-size:15px}
+.vbar.playing{background:#cfe3d2;border-color:#2e7d4f;box-shadow:0 0 0 1px #2e7d4f inset}
+.vbar .vic{font-size:16px;color:#2e7d4f;flex:none}.vbar .dur{margin-left:auto;font-size:13px;color:#5b7a63;flex:none}
+.vq{font-size:12.5px;color:#5b7a63;margin:2px 0 10px 4px;line-height:1.6}
+.jumpRow{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.jumpRow .btn{margin:0}
+.coll{margin:16px 0}.coll h4{margin:0 0 6px;font-size:15px;color:#1e5c38}
+.collRow{display:flex;align-items:center;gap:8px;padding:8px 2px;border-bottom:1px solid #eef5ef;font-size:14px}
+.collRow .grow{flex:1;font-weight:700;line-height:1.5}.collRow .cnt{color:#5b7a63;font-size:12.5px;white-space:nowrap}
+.collRow button{border:1px solid #c9ddcc;background:#fff;color:#2e6b42;border-radius:9px;padding:6px 10px;font-weight:800;cursor:pointer;flex:none}
+
+/* ===== 目录层级视觉：母级大框→子级逐层更小（缩进+字号+内边距+底色递浅），同级同框 ===== */
+/* L1 板块：最大最深 */
+.subj{border-color:#c9ddcc;border-radius:14px}
+.subj>button{padding:15px 16px;font-size:18px;background:#e6f2e7}
+.subj .l2{padding:6px 10px 12px}
+/* L2 部分（補足理論内 戦略/組織/市場）：次大 */
+.partSec{margin:8px 0 8px 4px}
+.partHeadBtn{padding:12px 14px;font-size:16px;background:#eef6ef;border-color:#d8e6da;border-radius:12px}
+.partBody{padding:2px 0 4px 12px}
+/* L3 体系：再小一号，缩进 */
+.l2Sec{margin:6px 0 6px 8px}
+.partBody .l2Sec{margin-left:4px}
+.l2Head{padding:10px 13px;font-size:15px;background:#f4faf4;border-color:#e2ece3;border-radius:11px}
+.l2Body{padding:2px 0 6px 14px}
+/* L4 母级空壳卡 / 直属子卡：更小，底色更浅 */
+.parentBox{margin:6px 0 6px 6px;border-color:#e6efe7;border-radius:10px;background:#fbfefb}
+.parentHead{padding:9px 12px}
+.parentTitle{font-size:14.5px;font-weight:800}
+.parentMeta{font-size:11.5px}
+.l2Body>.kp{margin:6px 0 6px 6px;width:calc(100% - 6px);padding:9px 12px;font-size:14px;border-radius:10px;background:#fbfefb}
+/* L5 母级下子卡：最小最浅，明显缩进 */
+.parentChildren{padding:0 8px 8px 14px}
+.parentChildren .kp{margin:5px 0 5px 14px;width:calc(100% - 14px);padding:7px 11px;font-size:13.5px;font-weight:600;border-radius:9px;background:#fff;border-color:#eef5ef}
+.parentChildren .kp small{font-size:11px}
+@media(max-width:640px){
+ .subj>button{padding:14px 14px;font-size:17px}
+ .partHeadBtn{padding:11px 12px;font-size:15.5px}
+ .partBody{padding-left:8px}
+ .l2Sec{margin-left:5px}.l2Head{padding:9px 11px;font-size:14.5px}
+ .l2Body{padding-left:10px}
+ .parentBox{margin-left:4px}.parentHead{padding:8px 11px}.parentTitle{font-size:14px}
+ .l2Body>.kp{margin-left:4px;width:calc(100% - 4px);padding:8px 11px;font-size:13.5px}
+ .parentChildren{padding:0 6px 7px 10px}
+ .parentChildren .kp{margin-left:10px;width:calc(100% - 10px);padding:7px 10px;font-size:13px}
+}
+
+/* ===== 多层目录（組織）：子级逐层更小 ===== */
+.dirSec{margin:6px 0}
+.dirHead{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left;border:1px solid #e2ece3;cursor:pointer;color:#23402c;font-weight:900}
+.dirHead .cnt{flex:none;font-size:12px;font-weight:700;color:#5b7a63;white-space:nowrap}
+.dirHead .chev{display:inline-block;transition:transform .2s;color:#5b7a63}
+.dirSec.open>.dirHead .chev{transform:rotate(180deg)}
+.dirBody{display:none;padding:2px 0 4px 10px}
+.dirSec.open>.dirBody{display:block}
+.dirSec[data-depth="1"]{margin-left:8px}
+.dirSec[data-depth="1"]>.dirHead{padding:10px 13px;font-size:15px;background:#f4faf4;border-radius:11px}
+.dirSec[data-depth="2"]>.dirHead{padding:9px 12px;font-size:14.5px;background:#f8fcf8;border-radius:10px}
+.dirSec[data-depth="3"]>.dirHead{padding:8px 11px;font-size:14px;background:#fbfefb;border-radius:9px}
+.dirSec[data-depth="4"]>.dirHead{padding:7px 11px;font-size:13.5px;background:#fff;border-color:#eef5ef;border-radius:9px}
+.dirBody>.kp{margin:5px 0 5px 6px;width:calc(100% - 6px);padding:7px 11px;font-size:13.5px;font-weight:600;border-radius:9px;background:#fff;border-color:#eef5ef}
+.dirBody>.kp small{font-size:11px}
+@media(max-width:640px){
+.dirSec[data-depth="1"]{margin-left:5px}
+.dirSec[data-depth="1"]>.dirHead{padding:9px 11px;font-size:14.5px}
+.dirSec[data-depth="2"]>.dirHead{padding:8px 11px;font-size:14px}
+.dirSec[data-depth="3"]>.dirHead{padding:7px 10px;font-size:13.5px}
+.dirSec[data-depth="4"]>.dirHead{padding:7px 10px;font-size:13px}
+.dirBody{padding-left:8px}
+.dirBody>.kp{margin-left:4px;width:calc(100% - 4px);padding:7px 10px;font-size:13px}
+}
+
+/* ===== 单卡子级平级同框：与同级母级/目录组同框式同字号（2026-12-17 用户纠正，勿再犯） =====
+   目录中与组并列的单张卡（如組織コミットメント/特性論/インセンティブ）不是子卡，
+   必须与同级组行同宽、同内边距、同字号、同底色；只有组内子卡才小一号。 */
+.dirBody>.kp.peer{margin:6px 0;width:100%;font-weight:900;color:#23402c;border-color:#e2ece3;line-height:1.4}
+.dirBody>.kp.peer small{font-size:12px;font-weight:700;color:#5b7a63}
+.dirBody>.kp.peer-d2{padding:9px 12px;font-size:14.5px;background:#f8fcf8;border-radius:10px}
+.dirBody>.kp.peer-d3{padding:8px 11px;font-size:14px;background:#fbfefb;border-radius:9px}
+.dirBody>.kp.peer-d4{padding:7px 11px;font-size:13.5px;background:#fff;border-color:#eef5ef;border-radius:9px}
+.dirBody>.kp.peer.done,.l2Body>.kp.peer.done{border-color:#7fc98f;background:#eefaf0}
+.l2Body>.kp.peer{font-size:14.5px;font-weight:800;border-color:#e6efe7;line-height:1.4}
+.l2Body>.kp.peer small{font-size:11.5px;font-weight:700;color:#5b7a63}
+@media(max-width:640px){
+ .dirBody>.kp.peer-d2{padding:8px 11px;font-size:14px}
+ .dirBody>.kp.peer-d3{padding:7px 10px;font-size:13.5px}
+ .dirBody>.kp.peer-d4{padding:7px 10px;font-size:13px}
+ .l2Body>.kp.peer{padding:8px 11px;font-size:14px}
+}
+</style><style>body{background:linear-gradient(180deg,#e9f5de,#f0f7e8 60%,#d8ecc4);min-height:100vh;margin:0}
+body>header,.guide,.tabs,.trunk,#view-tree>.card>p,.legend,#view-queue>.card>*:not(#recallRows),#view-idea,#cardBox>div:last-child{display:none!important}
+.mHead{margin:14px auto 0;max-width:860px;width:calc(100% - 24px);background:linear-gradient(135deg,#2f5d33,#3d7d40 60%,#57a85a);border-radius:24px;padding:20px 22px 16px;box-shadow:0 10px 26px rgba(47,93,51,.22);color:white}
+.mHead strong{font-size:26px;letter-spacing:3px}.mHead small{display:table;margin-top:7px;padding:4px 12px;background:#ffffff29;border:1px solid #ffffff66;border-radius:22px;color:#fff;font-weight:bold;font-size:13px}
+.summitNav{margin:16px auto 0;display:flex;justify-content:center;gap:9px;width:calc(100% - 20px)}
+.summitNav button{border:2px solid #a8cc96;background:#ffffffed;color:#2f5d33;padding:9px 19px;border-radius:999px;cursor:pointer;font-size:15px;font-weight:700;box-shadow:0 3px 0 #a8cc96}
+.summitNav button.on{background:#57a85a;border-color:#57a85a;color:#fff;box-shadow:0 3px 0 #3d7d40}
+.wrap{max-width:880px;padding:16px 10px 60px;margin:auto}.wrap .card{border-radius:22px;padding:18px;border:1px solid #dde9d3;box-shadow:0 8px 26px #315e3012}
+@media(max-width:640px){.summitNav{gap:6px;margin-top:11px}.summitNav button{font-size:12px;padding:7px 0;flex:1;border-radius:16px}.summitNav span{display:block;font-size:18px;line-height:1.35}.mHead{padding:16px;border-radius:20px}.mHead strong{font-size:23px}.wrap .card{padding:13px}}
+#view-tree>.card{padding-top:6px}#view-tree .subj:first-child{margin-top:5px}
+.planetary{background:radial-gradient(circle at 34% 30%,#213b52,#0c1d32 65%,#071425);border-radius:20px;overflow:hidden;color:#fff6d9;margin:0 auto 12px;position:relative;isolation:isolate}
+.planetary:before{content:'';position:absolute;inset:0;opacity:.62;background-image:radial-gradient(#fff 0.65px,transparent 1px),radial-gradient(#e5ba62 .85px,transparent 1px);background-size:59px 67px,113px 109px;background-position:0 0,22px 15px;z-index:-1}
+.planetary .orbitview{position:relative;width:100%;margin:auto;max-width:470px;aspect-ratio:1}
+.orbitview canvas{width:100%;height:100%;display:block;touch-action:none;cursor:grab}.orbitview canvas:active{cursor:grabbing}
+.planetary .summit{transform:translate(-50%,-50%);position:absolute;color:#ffedbc;background:#102337df;font-size:12px;padding:3px 7px;border:1px solid #dbb96b88;border-radius:12px;white-space:nowrap;cursor:pointer;font-weight:600}
+.planetary .caption{text-align:center;font-size:14px;padding:0 5px 14px;color:#ffedbc}
+.planetSelect{display:flex;justify-content:center;gap:10px;margin:0 0 15px}.planetSelect button{background:#edf5e7;border:1px solid #bbd4ab;color:#426c37;padding:8px 16px;cursor:pointer;border-radius:14px;font:inherit;font-weight:bold}.planetSelect .chosen{background:#356640;color:white}
+.planetList{margin:0 4px}.planetList .zone{display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:52px;padding:9px 3px;width:100%;border:0;border-bottom:1px solid #dce8d6;color:#294d34;background:none;text-align:left;font:inherit;font-weight:650}
+.planetList button.zone{cursor:pointer}.zone small{font-size:12px;color:#577454;white-space:nowrap}.lamps{font-size:15px;color:#c9d5c3;letter-spacing:1px}.lamps b{color:#e7a424;text-shadow:0 0 5px #ffc43180}.records{padding:6px 12px;background:#f5f9f2;border-radius:14px;max-height:280px;overflow:auto}.records button{font:inherit;font-size:14px;text-align:left;display:block;background:none;border:0;cursor:pointer;padding:10px 0;color:#2d6344;width:100%}
+@media(max-width:400px){.lamps{letter-spacing:0;font-size:12px}.planetList .zone{font-size:14px}}
+</style><style>.ascent,.nextStep,.trailIndex{max-width:560px;margin:auto}
+.ascent{border-radius:18px;background:#132f3c;overflow:hidden;color:#fff8eb}
+.ascent .trailArt{display:block;width:100%;height:auto;max-height:none;fill:initial;stroke:none}
+.climbHead,.altitude,.altInfo{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;gap:5px}
+.climbHead{font-size:13px;background:#173747}.climbHead strong{font-size:17px}.climbHead span{color:#ffdc99}
+.exitTrail{background:none;color:white;border:0;cursor:pointer;font-size:14px;padding:6px 0}
+.altitude{padding-block:0 6px;font-size:13px}.altitude strong{font-size:26px;color:#ffcd6b;font-variant-numeric:tabular-nums}.altitude small,.altInfo{color:#e5ede6;font-size:12px}
+.altBar{margin:2px 16px;background:#ffffff30;border-radius:8px;overflow:hidden;height:5px}.altBar i{display:block;height:100%;background:#ffcb64}
+.altInfo{padding-top:6px}.nextStep{display:grid;grid-template-columns:1fr auto;align-items:center;background:#f1f6eb;padding:13px;margin-top:12px;gap:5px 12px;border-radius:14px;font-size:14px}
+.nextStep button{grid-column:2;grid-row:1/3;background:#37794c;border:0;border-radius:12px;color:white;padding:11px;font:inherit;cursor:pointer}
+.trailIndex{padding:10px 0;font-size:14px}.trailIndex summary{padding:10px 3px;cursor:pointer;font-weight:650}.trailIndex details{border-top:1px solid #dfebdc}
+.trailIndex button{display:block;border:none;background:#f5f8f2;padding:10px;color:#264539;cursor:pointer;text-align:left;width:100%;font:inherit}
+.learnDone{width:100%;padding:12px;border:0;border-radius:12px;background:#286745;color:white;font-size:15px;cursor:pointer;margin:14px 0 6px;font-weight:bold}
+.learnDone:disabled{background:#ecf4e6;color:#456639}
+#summitPanel .zone{display:grid;grid-template-columns:1fr auto;gap:3px;padding-block:12px}
+#summitPanel .zone small{font-size:12px;font-weight:500}
+.dual{color:#526b5f;font-size:13px;font-weight:600;grid-column:1/-1}
+@media(max-width:400px){.climbHead,.altitude,.altInfo{padding-inline:10px}.altitude strong{font-size:22px}.nextStep{font-size:13px}.climbHead strong{font-size:15px}}
+</style><style>
+.slope{position:relative;aspect-ratio:8/7;isolation:isolate;overflow:hidden}
+.slope canvas{width:100%;height:100%;display:block;cursor:grab;touch-action:none}
+.slope canvas:active{cursor:grabbing}.slope button{position:absolute;top:9px;border:1px solid #ffffff60;background:#173747a1;color:white;border-radius:24px;padding:6px 11px;font-size:12px;cursor:pointer}
+.faceMountain{left:10px}.closer{right:10px}
+.ascent .altitude{padding-top:10px}
+#summitPanel .zone .mountname{font-size:.88em;font-weight:500;color:#56705b}
+#summitPanel .summit span{display:block;color:#ffdda2;font-size:10px;line-height:1.24}
+#summitPanel .summit{font-size:12px;line-height:1.4;padding:4px 8px}
+@media(max-width:390px){#summitPanel .zone .mountname{font-size:11px}#summitPanel .zone .lamps{font-size:11px}}
+</style><style>
+.reward{text-align:center;padding:9px 0 16px;color:#2f5d33}.reward>div{font-size:30px}.reward strong{font-size:19px;line-height:1.65}.reward p{font-size:13px;color:#607458;margin:5px auto;line-height:1.85}
+.hikerTools{background:#203f4d;display:flex;align-items:center;justify-content:space-between;font-size:13px;padding:6px 12px;color:#fbe4ab}
+.hikerTools div{background:#102e3c;padding:3px;border-radius:16px}.hikerTools button{border:0;border-radius:13px;background:transparent;color:#f6f0df;padding:5px 12px;font-weight:600;cursor:pointer;font-size:13px}.hikerTools button[aria-pressed=true]{background:#ffdc91;color:#2d3e46}
+.goldDots{display:block;color:#ffcf4b;font-style:normal;font-size:6px;letter-spacing:1px;line-height:10px}.goldDots em{color:#84939d;font-style:normal}
+</style><style>.summitNav{max-width:860px;display:grid;grid-template-columns:repeat(5,1fr)}
+.summitNav button{padding:10px 0;white-space:nowrap}
+#view-tree .card{padding:clamp(14px,3vw,28px)}
+#view-tree :is(.dirHead,.kp,.parentTitle,.l2Head){font-size:clamp(15px,2vw,17px);line-height:1.6;font-weight:700}
+#view-tree :is(.dirHead,.kp){padding-block:11px}
+#view-tree .reward p{font-size:15px}
+#cardBox{padding:clamp(20px,6vw,56px);padding-block:clamp(20px,4vw,36px);--reading:clamp(16px,2.2vw,18px);color:#213e31;overflow-wrap:anywhere}
+#cardBox .cardTop{margin:0 0 26px;gap:6px}
+#cardBox .cardTop button{font-size:clamp(13px,2vw,15px);padding:10px 12px;border-radius:14px;margin:0}
+#cardBox .badge{font-size:14px;line-height:1.6}
+#cardBox h2{font-size:clamp(22px,3.5vw,28px)!important;line-height:1.5!important}
+#cardBox .sec{margin-top:30px}
+#cardBox h3{font-size:clamp(19px,2.6vw,22px);margin-bottom:13px;gap:14px}
+#cardBox :is(.hideable,p,li,.cell,.ent,.tx,.lead,.quizOpt,.quizQ,.txt,.step,.ev){font-size:var(--reading);line-height:1.92;font-weight:500;font-synthesis:weight;-webkit-text-stroke:.18px}
+#cardBox :is(.cell,.ent,.step){padding:14px 18px}
+#cardBox .hd,#cardBox .t{font-size:var(--reading);line-height:1.65;font-weight:800;margin-bottom:5px}
+#cardBox .hideable{overflow-x:auto}
+#cardBox :is(td,th){font-size:clamp(15px,2vw,17px);line-height:1.75;padding:12px;min-width:7em}
+#cardBox td{font-weight:500}
+#cardBox .learnDone,#cardBox .tools button,#cardBox>.btn.sub{display:flex;justify-content:center;align-items:center;gap:7px;border-radius:16px;min-height:50px;font-size:16px;font-weight:700;cursor:pointer;margin:0}
+#cardBox .learnDone{margin-top:28px;background:linear-gradient(120deg,#286b48,#418954);box-shadow:0 4px #225637;font-size:17px}
+#cardBox .learnDone:disabled{color:#35614a;background:#e6f3e7;box-shadow:none;cursor:default}
+#cardBox .tools{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:12px;margin:18px 0 0}
+#cardBox .tools button{background:#f1f8ef;border:1px solid #c3dcbf;color:#286043;padding:5px 0;box-shadow:0 3px #d8e8d4}
+#cardBox .tools .starBtn{color:#865913;background:#fff9e9;border-color:#ead49e;box-shadow:0 3px #f0dfb0}
+#cardBox .starBtn span{font:22px Arial}
+#cardBox .starBtn[aria-pressed=true]{background:#ffe5a1;color:#704606}
+#cardBox>.btn.sub{margin:18px auto 0;border:none;background:none;min-height:38px}
+#cardBox .tools button:hover,#cardBox .learnDone:hover{filter:brightness(.96)}
+#savedList{padding:clamp(18px,4vw,34px)}
+#savedList h2{font-size:22px;margin:0 0 14px}
+#savedList small{font-size:14px;color:#628565;white-space:normal}
+.savedRow{display:flex;align-items:center;gap:8px;border-top:1px solid #dce8d6}
+.savedRow .zone{font-size:17px;line-height:1.7;padding:16px 0;border:0;overflow-wrap:anywhere}
+.removeStar{color:#d39521;background:transparent;border:0;cursor:pointer;font-size:25px;min-width:44px;min-height:44px}
+.noSaved{text-align:center;padding:34px 0 50px;color:#59795d;line-height:1.8}
+.noSaved strong{font:44px Arial;color:#d39521}.noSaved p{font-size:18px;font-weight:bold;margin:10px 0 4px}
+@media(max-width:700px){.summitNav span{display:block;font-size:19px}.summitNav{gap:4px}.summitNav button{font-size:clamp(11px,3.2vw,14px);padding:7px 0;border-radius:15px}
+#cardBox .tools{gap:7px}#cardBox .tools button{font-size:clamp(13px,3.6vw,16px);gap:3px;min-height:46px;border-radius:13px}
+#cardBox .grid4{grid-template-columns:1fr}#cardBox .cell{padding:12px}
+#cardBox .cardTop{flex-wrap:wrap}#cardBox .cardTop button{padding:9px}
+}
+</style><link rel="stylesheet" href="planets-book-font400.css?v=2026-12-17.5"><link rel="stylesheet" href="planets-book-font700.css?v=2026-12-17.5"><style>
+.summitNav{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:640px){.summitNav button{font-size:clamp(12px,3.6vw,15px)}}
+.folders{display:flex;gap:4px;padding:4px;border-radius:18px;background:#eff5ea;margin-bottom:12px}
+.folders button{border:none;flex:1;min-height:46px;border-radius:14px;font:inherit;font-size:clamp(14px,3.7vw,17px);font-weight:700;background:none;color:#527451;cursor:pointer}
+.folders button[aria-pressed=true]{background:#fff;color:#255638;box-shadow:0 2px 6px #21473220}
+.folders span{display:inline-block;padding:1px 7px;background:#dcebd8;border-radius:20px;font-size:13px}
+#fuzzyRows{padding:clamp(18px,4vw,34px)}
+#fuzzyRows .zone{line-height:1.7;font-size:16px;padding:15px 0}
+#fuzzyRows .zone>small{white-space:normal;flex-shrink:0;max-width:95px;text-align:right}
+#cardBox .sec :is(.hideable,.quizBox,.mnCover) :is(b,strong):not(.t,.coreTerm,.hd,th *, .hd *){font-weight:400;color:inherit;-webkit-text-stroke:0}
+#cardBox .sec :is(.hd,.t,th,.coreTerm){font-weight:700}
+</style></head><body>
+<header><h1><span id="hdrIcon"></span>フレームワーク学習法</h1><p>框架学习法 · 戦略＋組織＋市場＋高階理論＋発展理論＋補足理論＋文献・統計合并验收版（1154张）<br>一卡一个知识点、讲透为止；每卡先看定義，口诀默认遮盖点开才看，返回回到上一步。</p></header>
+<div class="mHead"><strong>🏔️ 山の惑星</strong><small id="bookProgress"></small></div><nav class="summitNav"><button data-key="alps" class=""><span>🌍</span> 我的星球</button><button data-key="tree" class="on"><span>📖</span> 开始学习</button><button data-key="queue" class=""><span>🎙️</span> 开始背诵</button><button data-key="saved"><span>⭐</span> 收藏夹</button></nav><div class="wrap"><section id="view-saved" class="hidden"><div class="card planetList" id="savedList"></div></section><section id="view-fuzzy" class="hidden"><div class="card planetList" id="fuzzyRows"></div></section><section id="view-alps" class="hidden"><div class="card" id="summitPanel"></div></section>
+<div class="guide" id="guide"></div>
+<div class="tabs"><button id="tabTree" class="on" onclick="show('tree')"></button><button id="tabQueue" onclick="show('queue')"></button><button id="tabIdea" onclick="show('idea')"></button></div>
+
+<section id="view-tree">
+<div class="card"><div class="trunk" id="trunk"></div>
+<p><small class="note">知识点先分类，再按类型套框架；粒度按课件章节测定——一个知识点一张卡，不融合：</small></p>
+<div class="legend" id="legend"></div>
+<div class="reward"><div>🥾</div><strong>学完知识点，点亮登山路</strong><p>学完一个知识点下的全部卡片，就向上爬一段。<br>每完成全峰的 1/8，点亮一盏路灯。</p></div><div id="tree"><p style="text-align:center;color:#5b7a63;font-size:14px;padding:18px 0">読み込み中…</p></div>
+</div>
+</section>
+
+<section id="view-card" class="hidden"><div class="card" id="cardBox"></div></section>
+
+<section id="view-queue" class="hidden"><div class="card">
+<h3 style="margin:4px 0" id="queueTitle"></h3>
+<p><small class="note">母级空壳卡不进队列，队列只排子卡。背诵双模式：无声遮盖 / 有声语音提问（日语女声点播）。底部自查「仍模糊 / 已背完」，分别记入模糊集合 / 已背完集合并统计次数，模糊的回炉排队尾。文献・統計不走背诵，队列里以核心选择题验收，答对算掌握、答错回炉。进度保存在本机。口诀默认遮盖，想不起来再点开看。</small></p>
+<div class="prog"><i id="progBar"></i></div><p id="progTxt" style="font-size:13px;font-weight:700"></p>
+<div class="planetList" id="recallRows"></div><div id="queueList"></div><div id="collBox"></div>
+<button class="btn" id="btnStartQueue" onclick="startQueue()"></button>
+<button class="btn sub" onclick="resetProg()">重置进度</button>
+</div></section>
+
+<section id="view-idea" class="hidden"><div class="card">
+<h3 style="margin:4px 0" id="ideaTitle"></h3>
+<div class="idea"><h4>本版范围</h4><p>戦略 116 张＋組織 115 张＋市場 220 张＋高階理論 154 张＋発展理論 325 张＋補足理論 125 张＋文献・統計 99 张，合计 1154 张全量卡。板块顺序为戦略→組織→市場→高階→発展→補足理論→文献・統計。発展理論内部按MOT技術経営／人事管理／流通システム／経営史四部分分类归属；補足理論为独立板块，内部按戦略／組織／市場三部分分类归属；框架树按経営学→板块→体系／分类→母级卡／独立卡分组，母级空壳收录从属子卡群且不进背诵队列，背诵队列跨板块按子卡计。内容回归课件原文。</p></div><div class="idea"><h4>验收要点</h4><p>一卡一知识点是否拆细讲透、定義是否一句话说清、小标题是否简洁、中文谐音口诀是否上口、遮盖背诵与返回上一步是否顺手。文献・統計按课件逻辑编排（研究の入口→①T検定→②相関→③回帰→④クラスター→⑤因子→文献読解），不走背诵，每卡1道核心选择题验收理解，答对算掌握、答错回炉。</p></div><div class="idea"><h4>后续</h4><p>验收过关后，按同一标准继续文献・統計；整合进森の惑星（浇水复习、错题回枝）等知识体系搭完再谈。</p></div>
+</section>
+</div>
+<script src="planets-book-data.js?v=2026-12-17.5"></script><script src="planets-book-cards1.js?v=2026-12-17.5"></script><script src="planets-book-cards2.js?v=2026-12-17.5"></script><script src="planets-book-cards3.js?v=2026-12-17.5"></script><script src="planets-book.js?v=2026-12-17.5"></script><script>
+state.learned??=[]
+window.study={parents:DATA.parents,trail(i){pushNav({view:'trail',tab:'alps',peak:i,scrollY:0})},map(){replaceNav({view:'alps',tab:'alps',scrollY:0})},tab:k=>tabOpen(k),state,cards:DATA.cards,tree:DATA.tree,show,openCard,stopVoice,renderTree,
+subject(name){show('tree');const box=$('subj-'+name); if(!box.classList.contains('open'))box.firstElementChild.click();
+requestAnimationFrame(()=>box.scrollIntoView())}};
+const originalCard=renderCard;
+renderCard=function(recall){originalCard(recall);
+const intro=Array.from($('cardBox').querySelectorAll('.sec')).find(x=>/定義|概念|とは$|要旨/.test(x.querySelector('h3')?.textContent||''))
+if(intro){
+ const hits=Array.from(intro.querySelectorAll('.hideable>p b:not(.t),.hideable>p strong')).filter(x=>x.textContent.length<=22)
+ const term=hits.find(x=>cur.title.includes(x.textContent)&&x.textContent.length>1)||hits[0]
+ if(term)term.classList.add('coreTerm')
+}
+const star=$('cardBox').querySelector('.starBtn')
+if(star)paintStar(star,cur.id)
+parent.lastCard(cur.id)
+if(!recall){
+ const c=cur,b=document.createElement('button')
+ b.className='learnDone'
+ b.disabled=state.learned.includes(c.id)
+ b.textContent=b.disabled?'✓ 已学完':'学完这一张　›'
+ b.onclick=()=>{
+ if(state.learned.includes(c.id))return
+ const i=Object.keys(DATA.tree).indexOf(c.subject)
+ const old=parent.trailCount(i)
+ state.learned.push(c.id);save();renderTree()
+ const info=parent.nextTrailCard(i,c.id)
+ if(info.done>old||!info.next){if(navStack.at(-1)?.view==='trail')collapseToPrevious('trail');else replaceNav({view:'trail',tab:'alps',peak:i,scrollY:0})}
+ else openCard(info.next,false,{replace:true})
+ }
+ $('cardBox').querySelector('.mnCover').parentNode.after(b)
+}
+
+if(!recall&&parent.byCardAvailable(cur.id)){let b=document.createElement('button');b.className='btn sub';b.textContent='去森の惑星练习 ›';b.onclick=()=>parent.exercise(cur.id);$('cardBox').lastElementChild.before(b)}}
+const origSave=save;save=function(){origSave();window.study.state=state;parent.refresh()}
+</script><script>const oldNav=renderNav
+renderNav=function(n,restore){
+ stopVoice();oldNav(n,restore)
+ const v=n.view
+ for(const k of ['fuzzy','alps','saved'])$('view-'+k).classList.toggle('hidden',v!==k)
+ document.querySelectorAll('.summitNav button').forEach(b=>b.classList.toggle('on',b.dataset.key===((v==='fuzzy'||v==='card'&&['fuzzy','saved'].includes(n.tab))?'saved':v==='card'?(n.recall?'queue':n.tab):v)))
+ if(v==='saved')renderSaved();if(v==='fuzzy')renderFuzzy()
+ if(v==='trail'){$('view-alps').classList.remove('hidden');parent.climb($('summitPanel'),n.peak)}
+ if(v==='alps')parent.garden($('summitPanel'),'y')
+ if(v==='queue')recallMenu()
+}
+const oldLabel=navLabel
+navLabel=s=>({saved:'收藏夹',fuzzy:'模糊集合',alps:'我的星球',trail:'登山路线',tree:'开始学习',queue:'开始背诵'})[s?.view]||oldLabel(s)
+
+function paintStar(btn,id){
+ const saved=state.favorites.includes(id)
+ btn.setAttribute('aria-pressed',saved)
+ btn.innerHTML='<span aria-hidden="true">'+(saved?'★':'☆')+'</span> '+(saved?'已收藏':'收藏')
+ btn.title=saved?'取消收藏':'收藏知识卡'
+}
+function toggleSaved(id,btn){
+ if(state.favorites.includes(id))state.favorites=state.favorites.filter(x=>x!==id)
+ else state.favorites.unshift(id)
+ save();paintStar(btn,id)
+}
+function folderTabs(box,active){
+ box.innerHTML='<div class="folders" role="group" aria-label="收藏分类"></div>'
+ const counts=[state.favorites.length,DATA.cards.filter(c=>state.rec[c.id]?.fuzzy>0).length]
+ ;['saved','fuzzy'].forEach((key,i)=>{
+ const btn=document.createElement('button')
+ btn.setAttribute('aria-pressed',key===active)
+ btn.innerHTML=(i?'模糊集合':'收藏夹')+' <span>'+counts[i]+'</span>'
+ btn.onclick=()=>{if(key!==active)replaceNav({view:key,tab:key,scrollY:0})}
+ box.firstChild.append(btn)
+ })
+}
+function renderSaved(){
+ const list=$('savedList')
+ folderTabs(list,'saved')
+ if(!state.favorites.length)list.insertAdjacentHTML('beforeend','<div class="noSaved"><strong>☆</strong><p>还没有收藏的知识卡</p>在学习卡底部点「收藏」，就能在这里找到它。</div>')
+ for(const id of state.favorites){
+ const c=DATA.cards.find(x=>x.id===id)
+ const row=document.createElement('div');row.className='savedRow'
+ row.innerHTML='<button class="zone"><span><small></small><br><b lang="ja"></b></span></button><button class="removeStar" aria-label="取消收藏" title="取消收藏">★</button>'
+ row.querySelector('small').textContent=c.subject+' · '+c.l2
+ row.querySelector('b').innerHTML=c.title
+ row.firstChild.onclick=()=>openCard(id,false)
+ row.lastChild.onclick=()=>{toggleSaved(id,row.lastChild);renderSaved()}
+ list.append(row)
+ }
+}
+function renderFuzzy(){
+ const list=$('fuzzyRows')
+ const rows=DATA.cards.filter(c=>state.rec[c.id]?.fuzzy>0).sort((a,b)=>state.rec[b.id].fuzzy-state.rec[a.id].fuzzy)
+ folderTabs(list,'fuzzy')
+ if(!rows.length)list.insertAdjacentHTML('beforeend','<div class="noSaved"><strong>☁</strong><p>暂无模糊知识点</p>背诵时点「仍模糊」，就能在这里复习。</div>')
+ rows.forEach(c=>{
+ const b=document.createElement('button');b.className='zone'
+ b.innerHTML='<span>'+c.title+'<br><small>'+c.subject+'</small></span><small>'+(state.mastered.includes(c.id)?'✓ 已掌握　':'')+'模糊 '+state.rec[c.id].fuzzy+' 次 ›</small>'
+ b.onclick=()=>openCard(c.id,true);list.append(b)
+ })
+}
+function recallMenu(){
+ const list=$('recallRows');list.innerHTML='<div class="reward"><div>🚩</div><strong>学完又背完，峰顶插红旗</strong><p>同一板块的卡片全部学完、背完后，山顶升旗。<br>文献・統計用答对全部验收题代替背诵。</p></div>'
+ const pending=state.queue.filter(id=>!state.mastered.includes(id))
+ if(pending.length){const b=document.createElement('button');b.className='btn';b.textContent='继续背诵 · '+pending.length+' 张';b.onclick=startQueue;list.append(b)}
+ Object.keys(DATA.tree).forEach(name=>{
+ const cards=DATA.cards.filter(c=>c.subject===name)
+ const todo=cards.filter(c=>!state.mastered.includes(c.id))
+ const b=document.createElement('button');b.className='zone';b.innerHTML='<span>'+name+'</span><small>'+(cards.length-todo.length)+' / '+cards.length+'　›</small>'
+ b.onclick=()=>{const ids=(todo.length?todo:cards).map(c=>c.id);state.queue=[...new Set([...ids,...state.queue])];save();openCard(ids[0],true)}
+ list.append(b)
+ })
+}
+function tabOpen(k){topStat();if(currentNav.view===k)renderNav(currentNav,false);else show(k)}
+document.querySelectorAll('.summitNav button').forEach(b=>b.onclick=()=>tabOpen(b.dataset.key))
+function topStat(){$('bookProgress').textContent='学完 '+state.learned.length+' 张 · 背完 '+state.mastered.length+' 张 · 模糊 '+Object.values(state.rec).filter(r=>r.fuzzy).length+' 张'}
+const prevSave=save;save=function(){prevSave();topStat()}
+topStat()
+</script></body></html>

@@ -380,12 +380,43 @@ function station(){
  const sp=forest.LEVELS[trees[j].lv],size=Math.min(1,Math.sqrt(52/trees.length))*(0.82+trees[j].lv*0.17) // 等级越高树越大
  ball('#79472c',0,.021*size,0,.009*size,.028*size,.009*size)
  const lv=trees[j].lv
- if(lv===0){for(let i=0;i<3;i++)put(new T.ConeGeometry((.039-.007*i)*size,.065*size,9),i===0?sp.c2:sp.c1,0,(.054+.022*i)*size,0)}
- else if(lv===1){for(let i=0;i<6;i++){const a=i*1.05;put(new T.ConeGeometry(.02*size,.055*size,5),i%2?sp.c1:sp.c2,.024*size*cos(a),.07*size,.024*size*sin(a),1,1,.35,sin(a)*1.1,0,-cos(a)*1.1)}ball(sp.c2,0,.065*size,0,.022*size,.02*size,.022*size)}
- else if(lv===2){for(let i=0;i<6;i++){const a=i*1.05;ball(i%2?sp.c1:'#f7d96b',.026*size*cos(a),(.07+.01*(i%2))*size,.026*size*sin(a),.026*size,.009*size,.026*size)}ball(sp.c1,0,.095*size,0,.02*size,.01*size,.02*size)}
- else if(lv===3){ball('#5a4632',0,.03*size,0,.02*size,.045*size,.02*size);for(let i=0;i<4;i++)ball('#5a4632',.024*size*cos(i*1.57),.008*size,.024*size*sin(i*1.57),.02*size,.01*size,.012*size);for(let i=0;i<4;i++)ball('#7a9a5a',.038*size*cos(i*1.7),.07*size,.038*size*sin(i*1.7),.008*size,.026*size,.008*size);for(let i=0;i<5;i++)ball(i%2?sp.c1:sp.c2,.02*sin(i*2.4)*size,(.085+.012*i)*size,.02*cos(i*2.4)*size,.034*size,.03*size,.034*size)}
- else if(lv===4){for(let i=0;i<7;i++){const a=i*2.4,r=(i%3)*.018*size;ball(['#f7c3d4','#f2a7c0','#fbdce7'][i%3],r*cos(a),.08*size,r*sin(a),.03*size,.02*size,.03*size)}for(let i=0;i<5;i++)ball('#fff0f5',.04*size*cos(i*2.7),(.06+.02*((i*37)%10)/10)*size,.04*size*sin(i*2.7),.007*size,.005*size,.007*size)}
- else{for(let i=0;i<6;i++)ball(i%2?sp.c1:'#2a8a76',.024*sin(i*2.4)*size,(.08+.014*i)*size,.024*cos(i*2.4)*size,.036*size,.032*size,.036*size);put(new T.TorusGeometry(.05*size,.006*size,6,24),'#f0c84b',0,.09*size,0,1,1,1,pi/2.6,.4,0);put(new T.TorusGeometry(.062*size,.004*size,6,24),'#ffd166',0,.09*size,0,1,1,1,pi/1.8,-.5,0);ball('#ffd166',0,.16*size,0,.01*size,.013*size,.01*size)}
+ if(lv===0){ // 雾铃芽:弯茎+垂铃花+暖光铃芯
+  for(let i=0;i<3;i++){const a=i*2.1,x=.026*size*cos(a),z=.026*size*sin(a),y=(.075+(i===1?.03:0))*size
+  put(new T.CylinderGeometry(.0035*size,.0045*size,.07*size,6),sp.c2,x*.45,y-.035*size,z*.45,1,1,1,sin(a)*.5,0,-cos(a)*.5)
+  put(new T.ConeGeometry(.02*size,.034*size,9),i===1?'#a8ece2':sp.c1,x,y,z,1,1,1,pi,0,0)
+  ball('#ffe9a8',x,y-.022*size,z,.007*size,.009*size,.007*size)}}
+ else if(lv===1){ // 棱晶珊瑚:多棱晶簇
+  put(new T.ConeGeometry(.026*size,.13*size,5),sp.c1,0,.085*size,0)
+  put(new T.ConeGeometry(.018*size,.09*size,5),sp.c2,-.03*size,.062*size,.01*size,1,1,1,0,0,.38)
+  put(new T.ConeGeometry(.016*size,.08*size,5),'#7ee0e8',.032*size,.058*size,-.008*size,1,1,1,.3,0,-.42)
+  put(new T.ConeGeometry(.012*size,.055*size,5),'#d9c8ff',.012*size,.045*size,.03*size,1,1,1,-.45,0,-.2)
+  ball('#ffffff',0,.115*size,.014*size,.006*size,.008*size,.006*size)}
+ else if(lv===2){ // 浮云伞菇:奶油菇柄+云朵伞盖+雨丝
+  put(new T.CylinderGeometry(.016*size,.024*size,.07*size,9),'#f3e2c2',0,.05*size,0)
+  for(let i=0;i<7;i++){const a=i*2.4,r=(i%3)*.02*size;ball(i%2?'#ffffff':sp.c1,r*cos(a),(.105+.012*(i%2))*size,r*sin(a),.034*size,.022*size,.034*size)}
+  ball('#ffd9e8',-.02*size,.128*size,.012*size,.009*size,.006*size,.009*size);ball('#ffe9a8',.024*size,.122*size,-.01*size,.008*size,.005*size,.008*size)
+  for(let i=0;i<5;i++){const a=i*1.26;put(new T.CylinderGeometry(.0022*size,.0022*size,.03*size,5),sp.c2,.042*size*cos(a),.062*size,.042*size*sin(a))}}
+ else if(lv===3){ // 熔心火绒:层叠火舌+余烬
+  put(new T.ConeGeometry(.042*size,.13*size,8),sp.c2,0,.095*size,0,1,1,.72)
+  put(new T.ConeGeometry(.03*size,.105*size,8),sp.c1,-.026*size,.08*size,.006*size,1,1,.7,0,0,.28)
+  put(new T.ConeGeometry(.028*size,.1*size,8),sp.c1,.028*size,.082*size,-.005*size,1,1,.7,0,0,-.3)
+  put(new T.ConeGeometry(.02*size,.085*size,8),'#ffb03a',0,.088*size,.012*size,1,1,.66)
+  put(new T.ConeGeometry(.011*size,.055*size,7),'#ffe873',0,.078*size,.02*size,1,1,.6)
+  for(let i=0;i<5;i++)ball(i%2?'#ffb03a':'#ffe873',.05*size*cos(i*2.5),(.13+.02*((i*37)%10)/10)*size,.05*size*sin(i*2.5),.005*size,.007*size,.005*size)}
+ else if(lv===4){ // 螺旋星藤:螺旋藤塔+星果
+  put(new T.CylinderGeometry(.007*size,.01*size,.15*size,7),'#2a7d5a',0,.085*size,0)
+  for(let i=0;i<14;i++){const a=i*.85,r=.034*size;ball(i%3?'#3ecf8e':'#57d99a',r*cos(a),(.03+i*.0095)*size,r*sin(a),.011*size,.009*size,.011*size)}
+  for(let i=0;i<4;i++){const a=i*1.9+.6;ball('#ffd166',.042*size*cos(a),(.055+i*.032)*size,.042*size*sin(a),.01*size,.013*size,.01*size)}
+  ball('#fff3c4',0,.172*size,0,.012*size,.016*size,.012*size)}
+ else{ // 星穹冠木:星云树冠+双轨道环+小行星
+  put(new T.CylinderGeometry(.012*size,.02*size,.09*size,8),'#4a3f7a',0,.055*size,0)
+  for(let i=0;i<8;i++)ball(['#6a5acd','#7a6ae0','#4a3f9e','#8f7ff0'][i%4],.026*sin(i*2.4)*size,(.115+.016*i)*size,.026*cos(i*2.4)*size,.04*size,.034*size,.04*size)
+  for(let i=0;i<10;i++){const a=i*2.7;ball(i%3?'#ffffff':'#ffe9a8',.052*size*cos(a),(.11+.07*((i*41)%10)/10)*size,.052*size*sin(a),.0045*size,.006*size,.0045*size)}
+  put(new T.TorusGeometry(.068*size,.005*size,6,28),sp.c2,0,.135*size,0,1,1,1,pi/2.6,.4,0)
+  put(new T.TorusGeometry(.082*size,.0035*size,6,28),'#ffd166',0,.135*size,0,1,1,1,pi/1.8,-.5,0)
+  ball('#ff9ec4',.078*size,.165*size,.02*size,.011*size,.011*size,.011*size)
+  ball('#7ee0e8',-.07*size,.1*size,-.03*size,.009*size,.009*size,.009*size)
+  ball('#ffd166',0,.215*size,0,.011*size,.016*size,.011*size)}
  }
  seed=oldSeed
  anchor(0,.77,.335,.14)
@@ -1334,7 +1365,7 @@ function matchQuestions(){
  }
 }
 function loadFrame(id,source){return new Promise(resolve=>{el(id).onload=resolve;el(id).srcdoc=source.replace("</head>",()=>el("fonts").outerHTML+"</head>")})}
-Promise.all([fetch('planets-book.html?v=2026-12-18.26').then(r=>r.text()).then(t=>loadFrame('book',t)),fetch('planets-quiz.html?v=2026-12-18.26').then(r=>r.text()).then(t=>loadFrame('quiz',t))]).then(()=>{
+Promise.all([fetch('planets-book.html?v=2026-12-18.27').then(r=>r.text()).then(t=>loadFrame('book',t)),fetch('planets-quiz.html?v=2026-12-18.27').then(r=>r.text()).then(t=>loadFrame('quiz',t))]).then(()=>{
  study=el('book').contentWindow.study;forest=el('quiz').contentWindow.forest
  matchQuestions();refresh();requestAnimationFrame(animate);document.documentElement.classList.add('booted');bridge.ready()
 }).catch(e=>{console.error(e);bridge.fail();popup('载入失败','请用 Chrome 或 Safari 打开下载的完整网页。')})

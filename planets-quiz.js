@@ -314,7 +314,8 @@ function startForest3D(){parent.garden($('forestPanel'),planetChoice)}
 $('forestPanel').addEventListener('click',e=>{const k=e.target.closest('[data-k]')?.dataset.k;if(k)planetChoice=k})
 $('mRandom').addEventListener('click',()=>planetChoice='r')
 $('startTarget').addEventListener('click',()=>planetChoice='f')
-$('annBarTitle').textContent='山の惑星 已开放';$('annBar').onclick=()=>parent.notice()
+/* 公告只在宇宙首页出现，内部页面不显示 */
+{const hc=$('heroCount');if(hc)hc.textContent=QUESTIONS.length}
 const oldClose=closeTarget;
 window.forest.run=function(kind,qs){oldClose();
 const welcome=kind==='lobby'||kind==='moon';

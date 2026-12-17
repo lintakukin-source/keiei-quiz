@@ -589,9 +589,8 @@ body .musicbar{position:absolute;top:26px;right:max(21px,calc(50% - 410px));bott
 <section id="v-home">
 <div class="panel" id="setup">
 <div class="notice" id="migrateNotice" style="display:none">🌱 旧进度已保留。答对满 100 题解锁新树种，只影响之后新种的树。</div>
-<button id="annBar" type="button" aria-label="查看公告"><span class="annIco">📣<span class="annDot"></span></span><span class="annMain"><span class="annTitle" id="annBarTitle"></span><span class="annSub" id="annBarSub" style="display:block"></span></span><span class="annNew">NEW</span><span class="annArrow">›</span></button>
 <div class="hero"><div class="heroTree">🌲</div><h2>刷题种树，长出你的星球</h2>
-<p>1500 道日语选择题<br>每答对 5 题种一棵树 · 做过的题不再计入</p></div>
+<p><span id="heroCount">1775</span> 道日语选择题<br>每答对 5 题种一棵树 · 做过的题不再计入</p></div>
 <div class="modeGrid">
 <button class="modeCard" id="mTarget"><span class="mIcon">🎯</span><span class="mName">定向刷题</span><span class="mDesc">按学科章节选范围，每答对 5 题种 1 棵板块树</span><span class="mGo">点击选择板块 ›</span></button>
 <button class="modeCard" id="mRandom"><span class="mIcon">🎲</span><span class="mName">随机刷题</span><span class="mDesc">全题库随机 · 每答对 5 题种 1 棵卫星树</span><span class="mStatus" id="randomCardStatus"></span><span class="mGo">点击立即开始 ›</span></button>
@@ -659,11 +658,6 @@ body .musicbar{position:absolute;top:26px;right:max(21px,calc(50% - 410px));bott
 <button class="big userPopEnter" id="userPopEnter" type="button">🌍 进入他/她的星球</button>
 <button class="ghost userPopCancel" id="userPopCancel" type="button">关闭</button>
 </div></div>
-<div class="modalWrap" id="annModal" style="display:none"><div class="modalCard">
-<h2>📣 公告</h2>
-<div id="annList"></div>
-<button class="ghost authClose" id="annClose" type="button">关闭</button>
-</div></div>
 <div class="musicbar" id="musicbar">
 <div class="musicPanel" id="bgmPanel" aria-label="专注音乐选择">
 <h3>🎧 专注音乐</h3><p>选一首开始播放，再点播放键暂停</p>
@@ -672,4 +666,4 @@ body .musicbar{position:absolute;top:26px;right:max(21px,calc(50% - 410px));bott
 </div>
 <div class="musicRow"><button id="bgmBtn" title="播放 / 暂停" aria-label="播放或暂停背景音乐">▶</button><span id="bgmNow">森林治愈</span><button id="bgmListBtn" title="选择音乐" aria-label="选择专注音乐">🎵</button></div>
 </div>
-<script src="planets-quiz.js?v=2026-12-18.15"></script></body></html>
+<script src="planets-quiz.js?v=2026-12-18.16"></script></body></html>

@@ -110,10 +110,11 @@ function terrain(m){
  return new T.Mesh(g,material)
 }
 const coords=[[1.68,-.21],[-1.45,-.44],[-1.15,.45],[1.11,.56],[-.14,1.16],[2.83,.42],[.56,-.82]]
-const ascentAngle=(i,t)=>-[.68,.75,.62,.63,.78,.8,.49][i]*cos((i===6?6:5)*pi*t)*(1-.18*t)
-const postAt=j=>j===8?.93:j/8
+const lampTotal=i=>Math.ceil(counts[i]/5)
+const ascentAngle=(i,t)=>.55+Math.min(3.5,Math.max(2,lampTotal(i)/16))*tau*t
+const postAt=(j,total)=>.02+.95*j/total
 const beaconMaterial=new T.ShaderMaterial({
- transparent:true,depthWrite:false,uniforms:{diam:{value:42}},
+ transparent:true,depthWrite:false,uniforms:{diam:{value:30}},
  vertexShader:'uniform float diam; void main(){gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);gl_PointSize=diam;}',
  fragmentShader:'void main(){float r=length(gl_PointCoord-vec2(.5))*2.;float a=1.-smoothstep(.04,.98,r);gl_FragColor=vec4(mix(vec3(1.,.52,.03),vec3(1.,.99,.65),1.-smoothstep(.1,.45,r)),a*a*.96);}'
 })
@@ -149,9 +150,9 @@ function massif(i,batch){
  const size=w*.42
  for(let j=0;j<2;j++)put(new T.ConeGeometry(j?size*.42:size,j?h*.36:h*.78,9),j?'#fff9ee':'#77889a',s*w*.45,(j?.545:.334)*h-.032,-.025,1,1,1,0,.45,s*.11)
  }
- const lights=routes[i].lit
- for(let j=1;j<=8;j++){
- const progress=postAt(j),u=ascentAngle(i,progress),t=.036+.964*progress
+ const lights=routes[i].lit,total=routes[i].lamps||lampTotal(i)
+ for(let j=1;j<=total;j++){
+ const progress=postAt(j,total),u=ascentAngle(i,progress),t=.036+.964*progress
  const pt=terrainPoint(t,u)
  const x=pt.x+.021*sin(u),z=pt.z+.024*cos(u),y=pt.y+.022
  if(j<=lights){
@@ -444,7 +445,7 @@ function model(m,moon=false){
  c.onpointercancel=c.onlostpointercapture=()=>{drag=null}
  return {draw,focus(i){const [a,b]=coords[i];globe.rotation.set(b-.69,-a,0);hold=performance.now()+6000;inertia=0;dirty=true;lastT=-500},attach(node,inside=false){
  inner=inside;labels=[];drag=null;inertia=0
- if(inner&&m)labels=subjects.map((s,i)=>{const lab=document.createElement('button');lab.className='summit';lab.innerHTML=(routes[i].flag?'🚩 ':'')+s+'<span>'+rangeName(i)+'</span><i class="goldDots">'+('●'.repeat(routes[i].lit))+'<em>'+('●'.repeat(8-routes[i].lit))+'</em></i>';lab.onclick=()=>{const row=node.closest('.planetary').nextElementSibling.querySelector('[data-peak="'+i+'"]');row.click()};node.append(lab);return lab})
+ if(inner&&m)labels=subjects.map((s,i)=>{const lab=document.createElement('button');lab.className='summit';lab.innerHTML=(routes[i].flag?'🚩 ':'')+s+'<span>'+rangeName(i)+'</span><i class="goldDots">💡 '+routes[i].lit+' / '+routes[i].lamps+'</i>';lab.onclick=()=>{const row=node.closest('.planetary').nextElementSibling.querySelector('[data-peak="'+i+'"]');row.click()};node.append(lab);return lab})
  if(m)hh=hw=routes[4].flag?1.77:1.52;cam.top=hh;cam.bottom=-hh;const w=inside?hh:hw
  cam.left=-w;cam.right=w;cam.updateProjectionMatrix()
  renderer.setSize(Math.round(680*w/hh),680,false)
@@ -502,7 +503,7 @@ function world(kind,visit){
 function hasPrevious(){return stack.length>1}
 const routes=[],lastAltitude=new Map()
 function refreshRoutes(){
- const done=new Set(study.state.learned||[])
+ const done=new Set([...(study.state.learned||[]),...(study.state.mastered||[])])
  subjects.forEach((name,i)=>{
  const map=new Map()
  for(const c of study.cards.filter(c=>c.subject===name)){
@@ -512,8 +513,9 @@ function refreshRoutes(){
  }
  const groups=[...map.values()]
  const complete=groups.filter(g=>g.earned===g.cards.length).length
- const fraction=complete/groups.length
- routes[i]={flag:complete===groups.length&&stats[i]===counts[i],groups,complete,fraction,meters:Math.round(fraction*heights[i]),lit:Math.floor(8*fraction),total:groups.length,done}
+ const cardsDone=study.cards.filter(c=>c.subject===name&&done.has(c.id)).length
+ const fraction=counts[i]?cardsDone/counts[i]:0,lamps=lampTotal(i)
+ routes[i]={flag:complete===groups.length&&stats[i]===counts[i],groups,complete,fraction,meters:Math.round(fraction*heights[i]),lit:Math.min(lamps,Math.floor(cardsDone/5)),lamps,cardsDone,total:groups.length,done}
  })
 }
 let trekRenderer,disposeTrek=()=>{}
@@ -617,16 +619,17 @@ function mountainView(host,i){
  const u=.036+.964*t,a=arc(t),p=surface(u,a)
  p.x+=.019*sin(a);p.z+=.025*cos(a);p.y+=.048;return p
  }
- for(let j=0;j<218;j++){
- const a=(random()-.5)*tau,u=random()**1.65*.5
- if(abs(a)<1.21)continue
+ for(let j=0;j<360;j++){
+ const a=(random()-.5)*tau,u=random()**1.65*.62
+ const rt=Math.min(1,Math.max(0,(u-.036)/.964)),rd=Math.atan2(sin(a-arc(rt)),cos(a-arc(rt)))
+ if(abs(rd)<.34)continue
  const p=surface(u,a),s=.13+random()*.28
  if(u<edge*.88&&i!==5&&random()<.69)fir(p.x,p.y-.04,p.z,s,0x214b42)
  else put(pebble,j%2?rock:grass,p.x,p.y,p.z,s*.4,s*.26,s*.4)
  }
- for(let j=0;j<39;j++){
- const x=(j%2?1:-1)*(1.13+random()*.85),z=.18+random()*.95
- if(x<0&&z>.95)continue
+ for(let j=0;j<64;j++){
+ const ba=j/64*tau+random()*.1,br=1.98+random()*.6,x=sin(ba)*br,z=cos(ba)*br*.92
+ if(abs(Math.atan2(sin(ba-.55),cos(ba-.55)))<.24&&br<2.35)continue
  if(i===5){
  if(j%3)continue
  put(cylinder,0x553d33,x,.17,z,.019,.34,.019)
@@ -634,7 +637,7 @@ function mountainView(host,i){
  }else fir(x,0,z,.21+random()*.5,0x24594b)
  }
  // Camp sits on its own terrace beyond the downhill edge of the trail.
- const tx=.49,tz=1.88,ty=.085
+ const tx=.98,tz=1.58,ty=.085
  ball(0x867252,tx,ty-.047,tz,.395,.079,.272)
  
  function flysheet(c,z,w,h,d){
@@ -665,7 +668,7 @@ function mountainView(host,i){
  const sites=[]
  for(let j=0;j<8;j++){
  const u=[.089,.179,.294,.39,.496,.592,.713,.81][j]
- const s=j%2?-1:1,angle=s*(j<6?1.025:1.16)
+ const s=j%2?-1:1,angle=arc(Math.min(1,Math.max(0,(u-.036)/.964)))+s*.42
  const p=surface(u,angle),x=p.x,y=p.y,z=p.z,scale=1.05-.041*j
  const C=(col,a,b,c,w,h,d,rz=0)=>box(col,x+a*scale,y+b*scale,z+c*scale,w*scale,h*scale,d*scale,0,0,rz)
  const O=(col,a,b,c,w,h,d)=>ball(col,x+a*scale,y+b*scale,z+c*scale,w*scale,h*scale,d*scale)
@@ -726,7 +729,13 @@ function mountainView(host,i){
  if(kind==='church'||kind==='tower'){C(cream,.122,.225,0,.101,.444,.127);put(cone,ink,x+.122*scale,y+.5*scale,z,.097*scale,.181*scale,.098*scale)}
  }
  }
- const samples=360,routePts=Array.from({length:samples+1},(_,j)=>route(j/samples))
+ for(const ct of [.34,.62,.86]){
+ const cp=route(ct),ca=arc(ct),ox=cos(ca)*.3,oz=-sin(ca)*.3
+ ball(0x867252,cp.x+ox,cp.y-.07,cp.z+oz,.24,.05,.18)
+ put(cone,0xff8926,cp.x+ox,cp.y+.05,cp.z+oz,.17,.2,.15)
+ box(0x422921,cp.x+ox,cp.y-.01,cp.z+oz+.1,.07,.1,.03)
+ }
+ const samples=520,routePts=Array.from({length:samples+1},(_,j)=>route(j/samples))
  const curve=new T.CatmullRomCurve3(routePts)
  curve.getPointAt=u=>curve.getPoint(u)
  curve.getTangentAt=u=>curve.getTangent(u)
@@ -734,19 +743,19 @@ function mountainView(host,i){
  put(tube,0x614634)
  const gold=new T.Mesh(new T.TubeGeometry(curve,samples,.042,8,false),new T.MeshBasicMaterial({color:0xffbf40}))
  scene.add(gold)
- for(let j=0;j<126;j++){
- const p=route(j/126);ball(0xffebbf,p.x,p.y+.023,p.z+.022,.015)
+ for(let j=0;j<260;j++){
+ const p=route(j/260);ball(0xffebbf,p.x,p.y+.023,p.z+.022,.014)
  }
- const bulbs=[]
- for(let j=1;j<=8;j++){
- const p=route(postAt(j)),x=p.x+(j===8?-.049:Math.sign(arc(j/8)||1)*.057)
- const z=p.z+.019,y=p.y-.024
- ball(0x72634e,x,y,z,.071,.041,.078)
- box(0x453628,x,y+.068,z,.021,.19,.024)
- put(cone,0x2a3b43,x,y+.243,z,.079,.062,.079)
- put(cylinder,0x523f32,x,y+.14,z,.059,.02,.059)
- const lamp=new T.Mesh(new T.CylinderGeometry(.05,.046,.082,10),new T.MeshBasicMaterial())
- lamp.position.set(x,y+.185,z);scene.add(lamp);bulbs.push(lamp)
+ const bulbs=[],lampN=lampTotal(i)
+ for(let j=1;j<=lampN;j++){
+ const pr=postAt(j,lampN),p=route(pr),a=arc(pr),side=j%2?1:-1
+ const x=p.x+cos(a)*.11*side,z=p.z-sin(a)*.11*side,y=p.y-.03
+ ball(0x72634e,x,y,z,.05,.03,.055)
+ box(0x453628,x,y+.05,z,.016,.14,.018)
+ put(cone,0x2a3b43,x,y+.175,z,.058,.045,.058)
+ put(cylinder,0x523f32,x,y+.1,z,.043,.015,.043)
+ const lamp=new T.Mesh(new T.CylinderGeometry(.037,.034,.06,10),new T.MeshBasicMaterial())
+ lamp.position.set(x,y+.132,z);scene.add(lamp);bulbs.push(lamp)
  }
  const land=B.finish();land.castShadow=land.receiveShadow=true;scene.add(land)
  const hiker=new T.Group(),heroSphere=new T.SphereGeometry(1,22,16)
@@ -838,8 +847,9 @@ function mountainView(host,i){
  if(stopped)return
  const a=route(v),ahead=route(Math.min(1,v+.006)),back=route(Math.max(0,v-.006))
  const stride=t===1?0:sin(t*4*pi)
- hiker.scale.setScalar(1.06);hiker.position.copy(a);hiker.position.y+=.05+.009*abs(stride);hiker.position.z+=.062
- hiker.rotation.y=ahead.x>=back.x?.66:-.66
+ hiker.scale.setScalar(1.06);hiker.position.copy(a);hiker.position.y+=.05+.009*abs(stride)
+ hiker.position.x+=sin(arc(v))*.05;hiker.position.z+=cos(arc(v))*.05
+ hiker.rotation.y=Math.atan2(ahead.x-back.x,ahead.z-back.z)
  for(const actor of actors){
  actor.body.rotation.x=.07;actor.body.rotation.z=.019*stride
  for(const part of actor.parts){
@@ -847,8 +857,9 @@ function mountainView(host,i){
  part.hip.rotation.x=-.12-.48*swing;part.knee.rotation.x=.17+.42*Math.max(0,swing)
  part.arm.rotation.x=.19+.42*swing;part.pole.rotation.x=1.18-part.arm.rotation.x+.13*swing
  }}
- host.parentElement.querySelector('.siteName').textContent='第 '+(Math.min(7,L)+1)+' 段 · '+localNames[Math.min(7,L)]
- flag.visible=routes[i].flag&&L===8
+ const seg=Math.min(7,Math.floor(v*8))
+ host.parentElement.querySelector('.siteName').textContent='第 '+(seg+1)+' 段 · '+localNames[seg]
+ flag.visible=routes[i].flag&&v>.98
  bulbs.forEach((b,j)=>b.material.color.set(j<L?0xffe349:0x7795a3))
  gold.geometry.setDrawRange(0,Math.round(v*samples)*48)
  invalidate()
@@ -926,7 +937,7 @@ function climb(node,i){
  const {groups,complete,total,fraction,meters,lit,done}=routes[i],max=heights[i],name=subjects[i],title=peaks.find(p=>p[1]===i)[0]
  const doc=node.ownerDocument,q=s=>node.querySelector(s),fmt=x=>x.toLocaleString('en-US')
  const prior=lastAltitude.get(i)??Math.max(0,complete-1)
- const from=Math.min(prior,complete)/total
+ const from=Math.max(0,fraction-Math.max(0,complete-prior)/Math.max(1,total))
  const next=groups.find(g=>g.earned<g.cards.length)
  node.innerHTML=`<div class="ascent">
  <div class="climbHead"><button class="exitTrail">‹ 七峰</button><strong>${name}</strong><span>${title}</span></div>
@@ -963,13 +974,13 @@ function climb(node,i){
  catch(e){console.warn(e);q('.slope').outerHTML=landscapeArt(i)}
  const line=q('#trackLine'),len=paint?1000:line.getTotalLength(),at=t=>line.getPointAtLength(len*Math.max(0,Math.min(t,1)))
  const lights=q('#lanterns')
- if(!paint)for(let j=1;j<=8;j++){
- const a=at(j/8),side=j%2?-1:1
+ if(!paint)for(let j=1;j<=routes[i].lamps;j++){
+ const a=at(postAt(j,routes[i].lamps)),side=j%2?-1:1
  lights.insertAdjacentHTML('beforeend','<g transform="translate('+(a.x+(j===8?-30:side*16))+' '+a.y+')"><circle cy="-25" r="25" fill="url(#halo)"/><use href="#post"/></g>')
  }
  let prev=-1
  function frame(t){
- const v=from+(fraction-from)*t,now=Math.round(max*v),count=Math.floor(v*total+1e-7),L=Math.floor(v*8+1e-7)
+ const v=from+(fraction-from)*t,now=Math.round(max*v),count=Math.floor(v*total+1e-7),L=fraction?Math.min(routes[i].lit,Math.round(routes[i].lit*v/fraction)):0
  if(paint)paint(v,t,L);else{
  const pt=at(v),sign=v>.98?1:at(v+.004).x>=at(v-.004).x?1:-1
  const angle=t*Math.PI*2*Math.max(2,Math.round((fraction-from)*len/15)),stride=t===1?0:sin(angle)
@@ -989,14 +1000,15 @@ function climb(node,i){
  if(!paint)q('#covered').setAttribute('stroke-dasharray',(len*v)+' '+(len+1))
  q('.altBar i').style.width=100*v+'%'
  if(L!==prev){
- const wasLit=prev;prev=L;q('#lit').textContent='💡 路灯　'+L+' / 8'
- if(wasLit>=0&&L>wasLit){let seen=0;try{seen=+storage.getItem('lamp-lit-'+i)||0}catch(e){}
-  if(L>seen){try{storage.setItem('lamp-lit-'+i,L)}catch(e){}sfxLamp()
-   const toast=q('.lampToast');toast.hidden=false;toast.textContent='💡 路灯点亮！　'+L+' / 8';toast.classList.remove('pop');void toast.offsetWidth;toast.classList.add('pop')
+ const wasLit=prev;prev=L;q('#lit').textContent='💡 路灯　'+L+' / '+routes[i].lamps+' · 每学5张点1灯'
+ if(t===1&&wasLit>=0){let seen=0;try{seen=+storage.getItem('lamp-lit-'+i)||0}catch(e){}
+  try{storage.setItem('lamp-lit-'+i,L)}catch(e){}
+  if(L>seen){sfxLamp()
+   const toast=q('.lampToast');toast.hidden=false;toast.textContent='💡 路灯点亮！　'+L+' / '+routes[i].lamps;toast.classList.remove('pop');void toast.offsetWidth;toast.classList.add('pop')
    q('#lit').classList.remove('pop');void q('#lit').offsetWidth;q('#lit').classList.add('pop')
    clearTimeout(toast._t);toast._t=setTimeout(()=>{toast.hidden=true},2600)}}
  if(paint)return
- q('#peakFlag').style.display=L===8&&routes[i].flag?'':'none'
+ q('#peakFlag').style.display=L>=routes[i].lamps&&routes[i].flag?'':'none'
  Array.from(lights.children).forEach((g,j)=>{g.style.color=j<L?'#fff297':'#627b87';g.firstElementChild.style.opacity=j<L?1:0})
  }
  }
@@ -1027,7 +1039,7 @@ function garden(node,k){
  subjects.forEach((name,i)=>{
  const row=doc.createElement('button');row.className='zone';row.dataset.peak=i
  const r=routes[i]
- row.innerHTML='<span>'+(r.flag?'🚩 ':'')+name+'<span class="mountname"> · '+rangeName(i)+'</span></span><span class="lamps"><b>'+'★'.repeat(r.lit)+'</b>'+'☆'.repeat(8-r.lit)+'</span><small>'+r.complete+' / '+r.total+' 个知识点</small><small>'+r.meters.toLocaleString('en-US')+' / '+heights[i].toLocaleString('en-US')+' m　›</small>'
+ row.innerHTML='<span>'+(r.flag?'🚩 ':'')+name+'<span class="mountname"> · '+rangeName(i)+'</span></span><span class="lamps">💡 <b>'+r.lit+'</b> / '+r.lamps+'</span><small>'+r.complete+' / '+r.total+' 个知识点</small><small>'+r.meters.toLocaleString('en-US')+' / '+heights[i].toLocaleString('en-US')+' m　›</small>'
  row.onclick=()=>{sfxSummit();study.trail(i)}
  list.append(row)
  })
@@ -1271,7 +1283,7 @@ function matchQuestions(){
  }
 }
 function loadFrame(id,source){return new Promise(resolve=>{el(id).onload=resolve;el(id).srcdoc=source.replace("</head>",()=>el("fonts").outerHTML+"</head>")})}
-Promise.all([fetch('planets-book.html?v=2026-12-18.17').then(r=>r.text()).then(t=>loadFrame('book',t)),fetch('planets-quiz.html?v=2026-12-18.17').then(r=>r.text()).then(t=>loadFrame('quiz',t))]).then(()=>{
+Promise.all([fetch('planets-book.html?v=2026-12-18.18').then(r=>r.text()).then(t=>loadFrame('book',t)),fetch('planets-quiz.html?v=2026-12-18.18').then(r=>r.text()).then(t=>loadFrame('quiz',t))]).then(()=>{
  study=el('book').contentWindow.study;forest=el('quiz').contentWindow.forest
  matchQuestions();refresh();requestAnimationFrame(animate);document.documentElement.classList.add('booted');bridge.ready()
 }).catch(e=>{console.error(e);bridge.fail();popup('载入失败','请用 Chrome 或 Safari 打开下载的完整网页。')})

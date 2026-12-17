@@ -1206,7 +1206,9 @@ async function restore(file){
 function peakRow(i){return `<button class="line" onclick="learn(${i})"><span><strong>${routes[i].flag?'⚑ ':''}${subjects[i]}</strong><small>${peaks.find(p=>p[1]===i)[0]} · 学习高度 ${heights[i].toLocaleString('en-US')} m</small></span><span>${stats[i]} / ${counts[i]} 张　›<i><em style="width:${100*stats[i]/counts[i]}%"></em></i></span></button>`}
 function popup(title,body){el('dialogBody').innerHTML='<h2>'+title+'</h2>'+body;el('modal').showModal()}
 function notice(){popup('山の惑星 已开放','七座山峰收录 1,154 张知识卡。拖动星球查看山峰，点击山星后选择「开始学习」，或从背诵队列开始复习。文献・統計通过选择题检查理解。')}
-function music(){popup('专注音乐',`<div class="row"><button onclick="forest.play('healing')">森林治愈</button><button onclick="forest.play('piano')">专注钢琴</button><button onclick="forest.play('lofi')">Lo-fi 氛围</button><button onclick="forest.play()">播放 / 暂停</button></div>音量<input aria-label="音量" type="range" value="${el('quiz').contentDocument.getElementById('bgmVol').value}" oninput="forest.volume(this.value)">`)}
+function unlockMusic(){try{window.__bgmAC=window.__bgmAC||new (window.AudioContext||window.webkitAudioContext)();if(window.__bgmAC.state==='suspended'){const r=window.__bgmAC.resume();if(r&&r.catch)r.catch(()=>{})}if(forest&&forest.unlockAudio)forest.unlockAudio(window.__bgmAC)}catch(e){}}
+function playMusic(id){unlockMusic();const v=el('quiz').contentDocument.getElementById('bgmVol');if(v&&(+v.value)<=0){v.value=45;forest.volume(45);const p=el('bgmVolPop');if(p)p.value=45}forest.play(id)}
+function music(){unlockMusic();popup('专注音乐',`<div class="row"><button onclick="playMusic('healing')">森林治愈</button><button onclick="playMusic('piano')">专注钢琴</button><button onclick="playMusic('lofi')">Lo-fi 氛围</button><button onclick="playMusic()">播放 / 暂停</button></div>音量<input id="bgmVolPop" aria-label="音量" type="range" value="${el('quiz').contentDocument.getElementById('bgmVol').value}" oninput="forest.volume(this.value)">`)}
 function displayFrame(){
  const k=stack.at(-1);study.stopVoice()
  el('reader').hidden=!k;el('book').hidden=k!=='book';el('quiz').hidden=k!=='quiz'
@@ -1239,7 +1241,7 @@ function matchQuestions(){
  }
 }
 function loadFrame(id,source){return new Promise(resolve=>{el(id).onload=resolve;el(id).srcdoc=source.replace("</head>",()=>el("fonts").outerHTML+"</head>")})}
-Promise.all([fetch('planets-book.html?v=2026-12-18.1').then(r=>r.text()).then(t=>loadFrame('book',t)),fetch('planets-quiz.html?v=2026-12-18.1').then(r=>r.text()).then(t=>loadFrame('quiz',t))]).then(()=>{
+Promise.all([fetch('planets-book.html?v=2026-12-18.3').then(r=>r.text()).then(t=>loadFrame('book',t)),fetch('planets-quiz.html?v=2026-12-18.3').then(r=>r.text()).then(t=>loadFrame('quiz',t))]).then(()=>{
  study=el('book').contentWindow.study;forest=el('quiz').contentWindow.forest
  matchQuestions();refresh();requestAnimationFrame(animate);bridge.ready()
 }).catch(e=>{console.error(e);bridge.fail();popup('载入失败','请用 Chrome 或 Safari 打开下载的完整网页。')})

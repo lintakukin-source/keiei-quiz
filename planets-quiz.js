@@ -28,7 +28,8 @@ else crown=`<circle cx="${w/2}" cy="${h*.34}" r="${w*.42}" fill="${sp.c1}"/><cir
 return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${crown}<rect x="${w*.45}" y="${h*.72}" width="${w*.1}" height="${h*.26}" rx="2" fill="#8a6844"/></svg>`}
 /* ---------- audio ---------- */
 let AC=null,bgmOn=false,bgmTimer=null,bgmGain=null,bgmStep=0;
-function audio(){if(!AC){AC=new (window.AudioContext||window.webkitAudioContext)();bgmGain=AC.createGain();bgmGain.gain.value=.45*.16;bgmGain.connect(AC.destination)}if(AC.state==="suspended")AC.resume();return AC}
+function audio(){if(!AC){AC=new (window.AudioContext||window.webkitAudioContext)();bgmGain=AC.createGain();bgmGain.gain.value=.45*.16;bgmGain.connect(AC.destination)}if(AC.state==="suspended"){const r=AC.resume();if(r&&r.catch)r.catch(()=>{})}return AC}
+function unlockAudio(shared){try{if(shared&&AC!==shared){const wasOn=bgmOn;stopBgmSound();bgmGen++;AC=shared;bgmGain=AC.createGain();bgmGain.connect(AC.destination);applyBgmVol();if(AC.state==="suspended"){const r=AC.resume();if(r&&r.catch)r.catch(()=>{})}if(wasOn)startBgmSound();return}const ac=audio();if(ac.state==="suspended"){const r=ac.resume();if(r&&r.catch)r.catch(()=>{})}}catch(e){}}
 function tone(f,t0,dur,type,vol,dest){const ac=audio(),o=ac.createOscillator(),g=ac.createGain();o.type=type||"sine";o.frequency.value=f;
 g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(vol,t0+.02);g.gain.exponentialRampToValueAtTime(.0001,t0+dur);
 o.connect(g);g.connect(dest||ac.destination);o.start(t0);o.stop(t0+dur+.05)}
@@ -67,7 +68,7 @@ function stopBgmSound(){clearTimeout(bgmTimer);bgmTimer=null}
 const PIANO_CHORDS=[[220,261.6,329.6],[174.6,220,261.6],[196,246.9,293.7],[164.8,196,246.9]];
 const PIANO_MEL=[4,5,7,5,4,2,4,-1,5,4,2,1,2,4,-1,-1];
 const LOFI_CHORDS=[[174.6,220,261.6,329.6],[146.8,174.6,220,261.6],[130.8,164.8,196,246.9],[164.8,196,246.9,293.7]];
-function bgmTick(gen){if(!bgmOn||gen!==bgmGen)return;const ac=audio(),t=ac.currentTime+.05,s=bgmStep;
+function bgmTick(gen){if(!bgmOn||gen!==bgmGen)return;const ac=audio();if(ac.state!=="running"){const r=ac.resume();if(r&&r.catch)r.catch(()=>{});bgmTimer=setTimeout(()=>bgmTick(gen),250);return}const t=ac.currentTime+.05,s=bgmStep;
  if(bgmTrack==="piano"){
   if(s%8===0)PIANO_CHORDS[(s/8)%4].forEach((f,i)=>pianoTone(f,t+i*.14,4.6,.13,bgmGain));
   const m=PIANO_MEL[s%PIANO_MEL.length];
@@ -247,7 +248,9 @@ function renderWrong(){const w=Object.values(S.wrong);
 $("wrongList").innerHTML=w.length?w.map(x=>`<div class="wrong-item"><span class="tag">${x.l1}</span><span class="tag">${x.l2}</span><br><b>${x.q}</b><br>正解：${"ABCD"[x.ans]}．${x.opts[x.ans]}<br><small>${x.exp}</small></div>`).join(""):"<p>暂无错题，继续保持 🎉</p>"}
 function stopForest3D(){}
 window.forest={S,QUESTIONS,SPECIES,LEVELS,treeSVG,renderWrong,
-play(id){if(id)selectBgmTrack(id,true);else $('bgmBtn').click();return bgmOn},
+play(id){unlockAudio();if(id)selectBgmTrack(id,true);else $('bgmBtn').click();return bgmOn},
+unlockAudio(ac){unlockAudio(ac)},
+audioState(){return {state:AC?AC.state:'none',on:bgmOn,track:bgmTrack,gain:bgmGain?bgmGain.gain.value:0,vol:bgmVolVal()}},
 volume(n){$('bgmVol').value=n;$('bgmVol').dispatchEvent(new Event('input'))},
 get question(){return queue[idx]}};
 const oldSave=save;save=function(){oldSave();parent.refresh()};

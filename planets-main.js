@@ -1187,8 +1187,8 @@ function go(name,origin){
 let person={avatar:'🦊',name:'我的学习',bio:''},selectedPlanet=0,sortModes=[0,0]
 try{person=JSON.parse(storage.getItem('planet-profile'))||person}catch{}
 const cloudCard=bridge.profile()
-if(cloudCard.name){person.name=cloudCard.name;person.bio=cloudCard.bio;if(cloudCard.avatar)person.avatar=cloudCard.avatar}
-if(visitor)person.name='游客';else if(bridge.edit)bridge.edit(person)
+if(cloudCard.name&&!['学员','我的学习','游客'].includes(cloudCard.name)){person.name=cloudCard.name;person.bio=cloudCard.bio;if(cloudCard.avatar)person.avatar=cloudCard.avatar}
+if(visitor)person.name='游客'
 const accountSVG=d=>'<svg viewBox="0 0 24 24" aria-hidden="true">'+d+'</svg>'
 function drawAvatar(box,avatar){
  box.replaceChildren()
@@ -1404,7 +1404,7 @@ window.__applyCloudSync=function(cloudStudy,cloudPrefs){
  }
  if(cloudPrefs){
   if(cloudPrefs.last){last=cloudPrefs.last;try{storage.setItem('planet-last',last)}catch(e){}}
-  if(cloudPrefs.person&&cloudPrefs.person.name){person={...person,...cloudPrefs.person};try{storage.setItem('planet-profile',JSON.stringify(person))}catch(e){}}
+  if(cloudPrefs.person&&cloudPrefs.person.name&&!['学员','我的学习','游客'].includes(cloudPrefs.person.name)){person={...person,...cloudPrefs.person};try{storage.setItem('planet-profile',JSON.stringify(person))}catch(e){}}
   /* lampLit 不预合并：云端同步来的新灯也要在本机提示一次，由 checkLampCelebration 统一记账 */
   if(forest&&forest.setBgm)forest.setBgm(cloudPrefs.bgmTrack,cloudPrefs.bgmVol)
  }
@@ -1414,7 +1414,7 @@ window.__applyCloudSync=function(cloudStudy,cloudPrefs){
  else if(stack.at(-1)==='book'){const bd=el('book').contentDocument;const av=bd&&bd.getElementById('view-alps');if(av&&!av.classList.contains('hidden')&&study.tab)study.tab('alps')}
 }
 function loadFrame(id,source){return new Promise(resolve=>{el(id).onload=resolve;el(id).srcdoc=source.replace("</head>",()=>el("fonts").outerHTML+"</head>")})}
-Promise.all([fetch('planets-book.html?v=2026-12-18.35').then(r=>r.text()).then(t=>loadFrame('book',t)),fetch('planets-quiz.html?v=2026-12-18.35').then(r=>r.text()).then(t=>loadFrame('quiz',t))]).then(()=>{
+Promise.all([fetch('planets-book.html?v=2026-12-18.36').then(r=>r.text()).then(t=>loadFrame('book',t)),fetch('planets-quiz.html?v=2026-12-18.36').then(r=>r.text()).then(t=>loadFrame('quiz',t))]).then(()=>{
  study=el('book').contentWindow.study;forest=el('quiz').contentWindow.forest
  matchQuestions();refresh();requestAnimationFrame(animate);document.documentElement.classList.add('booted');bridge.ready()
 }).catch(e=>{console.error(e);bridge.fail();popup('载入失败','请用 Chrome 或 Safari 打开下载的完整网页。')})

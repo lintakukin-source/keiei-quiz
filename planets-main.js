@@ -34,6 +34,7 @@ function sfxFly(kind){const ac=sfxCtx();if(!ac)return;const t=ac.currentTime,dur
  if(!reduced){sfxTone(880,880,1.72,.5,'sine',.045);sfxTone(1318.5,1318.5,1.86,.65,'sine',.04)}}
 function sfxTick(){const now=performance.now();if(now-lastTickAt<90)return;lastTickAt=now;sfxTone(660,520,0,.07,'sine',.04)}
 function sfxSummit(){[523.3,659.3,784].forEach((f,i)=>sfxTone(f,f,i*.09,.55,'triangle',.055))}
+function sfxLamp(){[880,1174.7,1568].forEach((f,i)=>sfxTone(f,f,i*.11,.7,'sine',.06));sfxTone(2093,2093,.34,.9,'sine',.035)}
 function resumeSfx(){try{if(window.__bgmAC&&window.__bgmAC.state!=='running'){const r=window.__bgmAC.resume();if(r&&r.catch)r.catch(()=>{})}if(forest&&forest.resumeAudio)forest.resumeAudio()}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)resumeSfx()});
 window.addEventListener('pageshow',resumeSfx);window.addEventListener('focus',resumeSfx);
@@ -933,7 +934,7 @@ function climb(node,i){
  <div class="slope"><button class="faceMountain">回正</button><button class="closer">放大</button></div>
  <div class="altitude"><div><strong id="alt">0</strong> m <small>/ ${fmt(max)} m</small></div><span id="segment"></span></div>
  <div class="altBar"><i></i></div>
- <div class="altInfo"><span id="lit"></span><span id="remaining"></span></div></div>
+ <div class="altInfo"><span id="lit"></span><span id="remaining"></span></div><div class="lampToast" hidden></div></div>
  <div class="dual" style="margin:12px auto 0;max-width:560px">学完 ${study.cards.filter(c=>c.subject===name&&done.has(c.id)).length} / ${counts[i]} 张　·　${i===6?'验收':'背完'} ${stats[i]} / ${counts[i]} 张</div>
  <div class="nextStep"></div>
  <details class="trailIndex"><summary>登山记录　${complete} / ${total} 段</summary></details>`
@@ -988,7 +989,12 @@ function climb(node,i){
  if(!paint)q('#covered').setAttribute('stroke-dasharray',(len*v)+' '+(len+1))
  q('.altBar i').style.width=100*v+'%'
  if(L!==prev){
- prev=L;q('#lit').textContent='路灯　'+L+' / 8'
+ const wasLit=prev;prev=L;q('#lit').textContent='💡 路灯　'+L+' / 8'
+ if(wasLit>=0&&L>wasLit){let seen=0;try{seen=+storage.getItem('lamp-lit-'+i)||0}catch(e){}
+  if(L>seen){try{storage.setItem('lamp-lit-'+i,L)}catch(e){}sfxLamp()
+   const toast=q('.lampToast');toast.hidden=false;toast.textContent='💡 路灯点亮！　'+L+' / 8';toast.classList.remove('pop');void toast.offsetWidth;toast.classList.add('pop')
+   q('#lit').classList.remove('pop');void q('#lit').offsetWidth;q('#lit').classList.add('pop')
+   clearTimeout(toast._t);toast._t=setTimeout(()=>{toast.hidden=true},2600)}}
  if(paint)return
  q('#peakFlag').style.display=L===8&&routes[i].flag?'':'none'
  Array.from(lights.children).forEach((g,j)=>{g.style.color=j<L?'#fff297':'#627b87';g.firstElementChild.style.opacity=j<L?1:0})
@@ -1265,7 +1271,7 @@ function matchQuestions(){
  }
 }
 function loadFrame(id,source){return new Promise(resolve=>{el(id).onload=resolve;el(id).srcdoc=source.replace("</head>",()=>el("fonts").outerHTML+"</head>")})}
-Promise.all([fetch('planets-book.html?v=2026-12-18.16').then(r=>r.text()).then(t=>loadFrame('book',t)),fetch('planets-quiz.html?v=2026-12-18.16').then(r=>r.text()).then(t=>loadFrame('quiz',t))]).then(()=>{
+Promise.all([fetch('planets-book.html?v=2026-12-18.17').then(r=>r.text()).then(t=>loadFrame('book',t)),fetch('planets-quiz.html?v=2026-12-18.17').then(r=>r.text()).then(t=>loadFrame('quiz',t))]).then(()=>{
  study=el('book').contentWindow.study;forest=el('quiz').contentWindow.forest
  matchQuestions();refresh();requestAnimationFrame(animate);document.documentElement.classList.add('booted');bridge.ready()
 }).catch(e=>{console.error(e);bridge.fail();popup('载入失败','请用 Chrome 或 Safari 打开下载的完整网页。')})

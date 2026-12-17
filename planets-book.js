@@ -1,4 +1,14 @@
 
+/* ===== 适配音效：背诵/理解チェック/点击，克制音量 ===== */
+let __sfxAC=null,__sfxGain=null,__lastTick=0;
+function __sfxCtx(){try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;__sfxAC=__sfxAC||new AC();if(!__sfxGain){__sfxGain=__sfxAC.createGain();__sfxGain.gain.value=.9;__sfxGain.connect(__sfxAC.destination)}if(__sfxAC.state==='suspended'){const r=__sfxAC.resume();if(r&&r.catch)r.catch(()=>{})}return __sfxAC}catch(e){return null}}
+function __sfxTone(f,delay,dur,type,vol){const ac=__sfxCtx();if(!ac)return;const t=ac.currentTime+delay,o=ac.createOscillator(),g=ac.createGain();o.type=type||'sine';o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.015);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g);g.connect(__sfxGain);o.start(t);o.stop(t+dur+.05)}
+function sfxDone(){[784,1046.5,1318.5].forEach((f,i)=>__sfxTone(f,i*.08,.55,'sine',.055))}
+function sfxFuzzy(){__sfxTone(392,0,.3,'triangle',.05);__sfxTone(329.6,.13,.4,'triangle',.05)}
+function sfxRightB(){[880,1174.7].forEach((f,i)=>__sfxTone(f,i*.09,.45,'sine',.06))}
+function sfxWrongB(){__sfxTone(311,0,.32,'triangle',.055);__sfxTone(233,.15,.42,'triangle',.055)}
+document.addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.closest('button');if(!b||b.disabled)return;if(b.classList.contains('quizOpt')||b.classList.contains('ok')||b.classList.contains('ng'))return;const now=performance.now();if(now-__lastTick<90)return;__lastTick=now;__sfxTone(620,0,.06,'sine',.032)},true);
+
 const $=id=>document.getElementById(id);
 const LS={get(k){try{return parent.storage.getItem(k)}catch(e){return null}},set(k,v){try{parent.storage.setItem(k,v)}catch(e){}}};let state;try{state=JSON.parse(LS.get('planet-study-v1')||'{"mastered":[],"queue":[]}')}catch(e){state={mastered:[],queue:[]}}/*orig*/let _unused=JSON.parse(LS.get('planet-study-v1')||'{"mastered":[],"queue":[]}');
 state.rec=state.rec||{};state.mode=state.mode||'silent';
@@ -205,14 +215,14 @@ function openCard(id,recall,opts){opts=opts||{};
  else if(currentNav.view==='card'&&currentNav.cardId===id&&!!currentNav.recall===!!recall)return;
  else pushNav(next)}
 function addQueue(id){if(!state.queue.includes(id)&&!state.mastered.includes(id))state.queue.push(id);save();alert('已加入背诵队列')}
-function rate(ok){stopVoice();const r=state.rec[cur.id]=state.rec[cur.id]||{done:0,fuzzy:0};if(ok)r.done++;else r.fuzzy++;state.queue=state.queue.filter(x=>x!==cur.id);
+function rate(ok){stopVoice();ok?sfxDone():sfxFuzzy();const r=state.rec[cur.id]=state.rec[cur.id]||{done:0,fuzzy:0};if(ok)r.done++;else r.fuzzy++;state.queue=state.queue.filter(x=>x!==cur.id);
  if(ok){if(!state.mastered.includes(cur.id))state.mastered.push(cur.id)}
  else{state.mastered=state.mastered.filter(x=>x!==cur.id);state.queue.push(cur.id)}
  save();renderTree();
  if(navStack.at(-1)?.view==='trail'){collapseToPrevious('trail');return}
  if(state.queue.length)openCard(state.queue[0],true,{replace:true});else{if(!collapseToPrevious('queue'))replaceNav({view:'queue',tab:'queue',scrollY:0});alert('队列清空！全部背完了')}}
 let quizDone=false;
-function answerQuiz(i){if(quizDone||!cur.quiz)return;quizDone=true;const ok=i===cur.quiz.answer;
+function answerQuiz(i){if(quizDone||!cur.quiz)return;quizDone=true;const ok=i===cur.quiz.answer;ok?sfxRightB():sfxWrongB();
  cur.quiz.options.forEach((o,j)=>{const b=$('quizOpt'+j);if(b){b.disabled=true;if(j===cur.quiz.answer)b.classList.add('right');else if(j===i)b.classList.add('wrong')}});
  const rec=state.rec[cur.id]??={done:0,fuzzy:0};rec[ok?"done":"fuzzy"]++;const inQueue=currentNav.tab==='queue'||state.queue.includes(cur.id);
  if(ok){if(!state.mastered.includes(cur.id))state.mastered.push(cur.id);state.queue=state.queue.filter(x=>x!==cur.id)}

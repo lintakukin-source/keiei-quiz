@@ -270,3 +270,7 @@ $('setup').style.display=welcome||kind==='wrong'?'':'none';renderRandomCard();if
 
 const originalAnswer=answer;answer=function(i){originalAnswer(i);let id=parent.lookup(queue[idx]);if(id){const b=document.createElement('button');b.className='big';b.textContent='回山の惑星学习 ›';b.onclick=()=>parent.review(id);$('faceBack').append(b)}};
 const oldWrong=renderWrong;renderWrong=function(){oldWrong();const items=Object.values(S.wrong);document.querySelectorAll('.wrong-item').forEach((el,i)=>{const b=document.createElement('button');b.className='big';b.textContent='重练';b.onclick=()=>window.forest.run('retry',[items[i]]);el.append(b);const id=parent.lookup(items[i]);if(id){const link=b.cloneNode();link.textContent='学习知识卡';link.onclick=()=>parent.review(id);el.append(link)}})};
+
+/* 按钮轻点击音（选项已有翻卡+答对/答错音，不叠加） */
+let __lastTickQ=0;
+document.addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.closest('button');if(!b||b.disabled)return;if(b.classList.contains('opt')||b.id==='bgmBtn'||b.classList.contains('bgmOpt'))return;const now=performance.now();if(now-__lastTickQ<90)return;__lastTickQ=now;try{const t=audio().currentTime;tone(620,t,.06,'sine',.035)}catch(err){}},true);

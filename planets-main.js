@@ -1025,7 +1025,7 @@ function garden(node,k){
  list.append(row)
  })
  }else{
- q('.caption').textContent=moon?'随机刷题 · 距下一棵还差 '+(10-s.rand.answered%10)+' 题':'森の惑星 · 已种 '+s.target.trees.length+' 棵树'
+ q('.caption').textContent=moon?'随机刷题 · 距下一棵还差答对 '+(5-((s.plant&&s.plant.randProg)||0))+' 题':'森の惑星 · 已种 '+s.target.trees.length+' 棵树'
  const entries=moon?forest.LEVELS.map((sp,i)=>[sp.name,s.rand.trees.filter(t=>t.lv===i).length,sp]):Object.entries(forest.SPECIES).map(([l,sp])=>[l+' · '+sp.name,s.target.trees.filter(t=>t.l1===l).length,sp])
  if(moon){
  const next=forest.LEVELS.find(sp=>sp.need>s.rand.correct)
@@ -1263,7 +1263,7 @@ function matchQuestions(){
  }
 }
 function loadFrame(id,source){return new Promise(resolve=>{el(id).onload=resolve;el(id).srcdoc=source.replace("</head>",()=>el("fonts").outerHTML+"</head>")})}
-Promise.all([fetch('planets-book.html?v=2026-12-18.11').then(r=>r.text()).then(t=>loadFrame('book',t)),fetch('planets-quiz.html?v=2026-12-18.11').then(r=>r.text()).then(t=>loadFrame('quiz',t))]).then(()=>{
+Promise.all([fetch('planets-book.html?v=2026-12-18.12').then(r=>r.text()).then(t=>loadFrame('book',t)),fetch('planets-quiz.html?v=2026-12-18.12').then(r=>r.text()).then(t=>loadFrame('quiz',t))]).then(()=>{
  study=el('book').contentWindow.study;forest=el('quiz').contentWindow.forest
  matchQuestions();refresh();requestAnimationFrame(animate);document.documentElement.classList.add('booted');bridge.ready()
 }).catch(e=>{console.error(e);bridge.fail();popup('载入失败','请用 Chrome 或 Safari 打开下载的完整网页。')})

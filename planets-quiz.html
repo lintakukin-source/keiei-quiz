@@ -66,6 +66,7 @@ border:1px solid #e3d5b5;box-shadow:inset 0 0 0 6px rgba(255,255,255,.55),inset 
 .verdict{font-size:23px;font-weight:800}.verdict.ok{color:#3d7d40}.verdict.ng{color:#c65a3e}
 .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px;align-items:center}
 .plant{font-size:15px;color:#3d7d40;font-weight:800;animation:pop .65s ease;line-height:1.7}
+.plantIcon{display:inline-block;vertical-align:-14px;margin-right:6px;animation:pop .8s cubic-bezier(.2,1.6,.4,1)}
 @keyframes pop{0%{transform:scale(.4);opacity:0}60%{transform:scale(1.15)}100%{transform:scale(1);opacity:1}}
 .legend{font-size:13px;color:#5a6e4e;margin-top:10px;line-height:2}
 .wrong-item{border-bottom:1.5px dashed #d8e6c8;padding:13px 0;font-size:15px;line-height:1.75}
@@ -589,10 +590,10 @@ body .musicbar{position:absolute;top:26px;right:max(21px,calc(50% - 410px));bott
 <div class="notice" id="migrateNotice" style="display:none">🌱 旧进度已保留。答对满 100 题解锁新树种，只影响之后新种的树。</div>
 <button id="annBar" type="button" aria-label="查看公告"><span class="annIco">📣<span class="annDot"></span></span><span class="annMain"><span class="annTitle" id="annBarTitle"></span><span class="annSub" id="annBarSub" style="display:block"></span></span><span class="annNew">NEW</span><span class="annArrow">›</span></button>
 <div class="hero"><div class="heroTree">🌲</div><h2>刷题种树，长出你的星球</h2>
-<p>1500 道日语选择题<br>定向整组答对种树 · 随机每 10 题种一棵</p></div>
+<p>1500 道日语选择题<br>每答对 5 题种一棵树 · 做过的题不再计入</p></div>
 <div class="modeGrid">
-<button class="modeCard" id="mTarget"><span class="mIcon">🎯</span><span class="mName">定向刷题</span><span class="mDesc">按学科章节选范围，整组答对种树</span><span class="mGo">点击选择板块 ›</span></button>
-<button class="modeCard" id="mRandom"><span class="mIcon">🎲</span><span class="mName">随机刷题</span><span class="mDesc">全题库随机 · 每答 10 题种一棵</span><span class="mStatus" id="randomCardStatus"></span><span class="mGo">点击立即开始 ›</span></button>
+<button class="modeCard" id="mTarget"><span class="mIcon">🎯</span><span class="mName">定向刷题</span><span class="mDesc">按学科章节选范围，每答对 5 题种 1 棵板块树</span><span class="mGo">点击选择板块 ›</span></button>
+<button class="modeCard" id="mRandom"><span class="mIcon">🎲</span><span class="mName">随机刷题</span><span class="mDesc">全题库随机 · 每答对 5 题种 1 棵卫星树</span><span class="mStatus" id="randomCardStatus"></span><span class="mGo">点击立即开始 ›</span></button>
 </div>
 <button class="forestEntry" id="goForest"><span class="fIcon">🌍</span><span><span class="fName">我的星球</span><span class="fDesc">看看两颗星球上的森林</span></span><span class="fArrow">›</span></button>
 <div id="guestBanner">👀 游客体验中，数据不保存。登录后云端保存，可用错题回顾与排行榜（在「我的」注册）。</div>
@@ -642,7 +643,7 @@ body .musicbar{position:absolute;top:26px;right:max(21px,calc(50% - 410px));bott
 <div class="authSwitchRow"><button class="authSwitch" id="authRegSwitch" type="button" style="visibility:hidden">没有账号？注册</button><button class="authSwitch" id="authModeSwitch" type="button">密码登录</button></div>
 </div></div>
 <div class="modalWrap" id="targetModal" style="display:none"><div class="modalCard targetCard">
-<div class="targetHead"><div><h2>🎯 定向刷题</h2><div class="targetRule">勾选学科与章节。刷完一个体系整组题并全部答对，就在定向星球对应大陆种树（错题会在本轮末尾重刷）。</div></div><button class="targetClose" id="targetClose" type="button" aria-label="关闭">✕</button></div>
+<div class="targetHead"><div><h2>🎯 定向刷题</h2><div class="targetRule">勾选学科与章节。每答对 5 题，就在森星对应板块大陆种 1 棵树，不用刷完整组（错题会在本轮末尾重刷，做过的题再做不计入种树）。</div></div><button class="targetClose" id="targetClose" type="button" aria-label="关闭">✕</button></div>
 <div class="tree" id="rangeTree"></div>
 <div class="targetMsg" id="targetMsg">请先勾选至少一个章节，再开始刷题。</div>
 <div class="targetFoot"><button class="big" id="startTarget">开始定向刷题 🌱</button><button class="ghost" id="targetCancel" type="button">取消</button></div>
@@ -670,4 +671,4 @@ body .musicbar{position:absolute;top:26px;right:max(21px,calc(50% - 410px));bott
 </div>
 <div class="musicRow"><button id="bgmBtn" title="播放 / 暂停" aria-label="播放或暂停背景音乐">▶</button><span id="bgmNow">森林治愈</span><button id="bgmListBtn" title="选择音乐" aria-label="选择专注音乐">🎵</button></div>
 </div>
-<script src="planets-quiz.js?v=2026-12-18.4"></script></body></html>
+<script src="planets-quiz.js?v=2026-12-18.12"></script></body></html>

@@ -110,11 +110,11 @@ function selectBgmTrack(id,play){if(!BGM_TRACKS.some(x=>x.id===id))return;
  document.addEventListener("click",e=>{if(!bar.contains(e.target))bar.classList.remove("open")});
  renderBgmUI()})();
 /* ---------- state v4: keep all progress; each random tree records its planting level ---------- */
-function freshState(){return {v:4,total:0,right:0,wrong:{},seen:{},
+function freshState(){return {v:4,total:0,right:0,wrong:{},seen:{},plant:{prog:{},randProg:0,credited:{}},
 rand:{answered:0,correct:0,trees:[]},target:{qCorrect:{},sysDone:{},trees:[]}}}
 function migrateState(raw){let st=raw,mig=false;
 if(!st||st.v!==4){const old=st||{},or=old.rand||{},ot=old.target||{};
-st={v:4,total:old.total||0,right:old.right||0,wrong:old.wrong||{},seen:old.seen||{},
+st={v:4,total:old.total||0,right:old.right||0,wrong:old.wrong||{},seen:old.seen||{},plant:old.plant||null,
 rand:{answered:or.answered||0,correct:or.correct||0,
 trees:(or.trees||[]).map(t=>({born:t.born||0,lv:(typeof t.lv==="number")?Math.max(0,Math.min(LEVELS.length-1,t.lv)):0}))},
 target:{qCorrect:ot.qCorrect||{},sysDone:ot.sysDone||{},trees:ot.trees||[]}};
@@ -123,13 +123,37 @@ if(!st.seen||typeof st.seen!=="object")st.seen={};
 Object.keys((st.target&&st.target.qCorrect)||{}).forEach(k=>st.seen[k]=1);
 Object.values(st.wrong||{}).forEach(x=>{if(x&&x.q){let h=0;for(let i=0;i<x.q.length;i++)h=(h*31+x.q.charCodeAt(i))>>>0;st.seen["q"+h]=1}});
 st.rand.trees.forEach(t=>{if(typeof t.lv!=="number")t.lv=0});
+/* incremental planting: every 5 first-time-correct answers plant 1 tree.
+   prog = per-板块 progress toward next 森星 tree, randProg = satellite progress,
+   credited = questions that already counted once (repeats never count again) */
+if(!st.plant||typeof st.plant!=="object")st.plant={prog:{},randProg:0,credited:{}};
+if(!st.plant.prog||typeof st.plant.prog!=="object")st.plant.prog={};
+if(!st.plant.credited||typeof st.plant.credited!=="object")st.plant.credited={};
+st.plant.randProg=Math.max(0,Math.min(4,Math.floor(st.plant.randProg||0)));
+Object.keys(st.plant.prog).forEach(k=>{st.plant.prog[k]=Math.max(0,Math.min(4,Math.floor(st.plant.prog[k]||0)))});
+const qL1={};QUESTIONS.forEach(q=>{let h=0;for(let i=0;i<q.q.length;i++)h=(h*31+q.q.charCodeAt(i))>>>0;qL1["q"+h]=q.l1});
+Object.keys((st.target&&st.target.qCorrect)||{}).forEach(k=>{if(qL1[k])st.plant.credited[k]=qL1[k]});
+/* retroactive planting (once): existing records earn floor(correct/5) trees.
+   Only the shortfall is added — trees already planted under the old
+   whole-system / 10-answered rules are kept, never clawed back or doubled.
+   Remainder correct answers carry over as progress toward the next tree. */
+if(!st.plant.retro){
+const cnt={};Object.values(st.plant.credited).forEach(l1=>{if(SPECIES[l1])cnt[l1]=(cnt[l1]||0)+1});
+Object.keys(cnt).forEach(l1=>{
+const have=st.target.trees.filter(x=>x.l1===l1).length,want=Math.floor(cnt[l1]/5);
+for(let i=have;i<want;i++)st.target.trees.push({l1:l1,sys:"",born:Date.now()+i});
+st.plant.prog[l1]=cnt[l1]%5});
+const rWant=Math.floor((st.rand.correct||0)/5);
+for(let i=st.rand.trees.length;i<rWant;i++)st.rand.trees.push({born:Date.now()+i,lv:levelIdx(5*(i+1))});
+st.plant.randProg=(st.rand.correct||0)%5;
+st.plant.retro=1}
 return {S:st,migrated:mig}}
 /* guest mode: progress lives only in sessionStorage, gone when the page/tab closes;
    the stored (registered/local) progress in localStorage is never touched by a guest */
 let guestMode=false;
 let S,migrated=false;
 if(guestMode){let g=null;try{g=JSON.parse(sessionStorage.getItem("keieiGuestProgress")||"null")}catch(e){}
-S=(g&&g.v===4)?g:freshState();S.rand.trees.forEach(t=>{if(typeof t.lv!=="number")t.lv=0})}
+S=migrateState(g).S}
 else{const r=migrateState((()=>{try{return parent.bridge.progress()}catch{return null}})());S=r.S;migrated=r.migrated}
 function save(){parent.bridge.saveQuiz(S)}
 function hasStoredSession(){try{return Object.keys(localStorage).some(k=>/^sb-.*-auth-token$/.test(k)&&storage.getItem(k))}catch(e){return false}}
@@ -141,9 +165,25 @@ function qid(q){let h=0;const s=q.q;for(let i=0;i<s.length;i++)h=(h*31+s.charCod
 const systems={};QUESTIONS.forEach(q=>{const k=q.l1+"|"+q.l2;(systems[k]=systems[k]||[]).push(q)});
 if(!S.seen||typeof S.seen!=="object")S.seen={};
 function unseen(list){return list.filter(q=>!S.seen[qid(q)])}
+function plantProgOf(l1){return (S.plant&&S.plant.prog[l1])||0}
+/* count a first-time-correct answer toward planting; plant immediately at 5.
+   Returns the celebration HTML (tree icon + text) or "" if no tree yet.
+   A question counts at most once ever (credited), review mode never counts. */
+function creditCorrect(q){if(reviewMode)return "";
+const id=qid(q);if(S.plant.credited[id])return "";S.plant.credited[id]=mode==="random"?"随机":q.l1;
+if(mode==="random"){S.plant.randProg++;
+if(S.plant.randProg>=5){S.plant.randProg-=5;const plv=levelIdx(S.rand.correct);
+S.rand.trees.push({born:Date.now(),lv:plv});
+return `<span class="plantIcon">${treeSVG(LEVELS[plv],54)}</span>🌱 答对满 5 题，卫星种下第 ${S.rand.trees.length} 棵树：${LEVELS[plv].name}！`}
+return ""}
+const l1=q.l1;S.plant.prog[l1]=plantProgOf(l1)+1;
+if(S.plant.prog[l1]>=5){S.plant.prog[l1]-=5;
+S.target.trees.push({l1:l1,sys:q.l2,born:Date.now()});
+const sp=SPECIES[l1]||SPECIES["战略"];
+return `<span class="plantIcon">${treeSVG(sp,54)}</span>🌱 「${l1}」答对满 5 题，森星种下 1 棵${sp.name}！（该板块共 ${S.target.trees.filter(t=>t.l1===l1).length} 棵）`}
+return ""}
 function poolQueue(list,label){const rest=unseen(list);reviewMode=false;if(rest.length)return shuffle(rest);
 if(confirm(label+"的题已经全部做过了。\n进入纯复习模式重复刷吗？（不种树、不计分）")){reviewMode=true;return shuffle(list)}return null}
-function sysTrees(count){return Math.max(1,Math.round(count/10)*10/5)}
 function switchView(v){
 if(v!=="forest"&&typeof clearVisit==="function")clearVisit();
 document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("on",x.dataset.v===v));
@@ -168,7 +208,7 @@ const prevSel=new Set([...document.querySelectorAll(".l2chk:checked")].map(x=>x.
 const ranges={};QUESTIONS.forEach(q=>{(ranges[q.l1]=ranges[q.l1]||{});ranges[q.l1][q.l2]=(ranges[q.l1][q.l2]||0)+1});
 $("rangeTree").innerHTML=Object.keys(ranges).map(l1=>`<div class="l1"><span>${treeSVG(SPECIES[l1]||SPECIES["战略"],30)} ${l1}（${SPECIES[l1]?SPECIES[l1].name:""}）</span><label><input type="checkbox" class="l1chk" data-l1="${l1}"> 全选</label></div>`+
 Object.keys(ranges[l1]).map(l2=>{const done=S.target.sysDone[l1+"|"+l2];
-return `<label class="${done?"done":""}"><input type="checkbox" class="l2chk" data-l1="${l1}" data-l2="${l2}"${prevSel.has(l1+"|"+l2)?" checked":""}> ${done?"✓ ":""}${l2}（${ranges[l1][l2]}题 · 种${sysTrees(ranges[l1][l2])}棵）</label>`}).join("")).join("");
+return `<label class="${done?"done":""}"><input type="checkbox" class="l2chk" data-l1="${l1}" data-l2="${l2}"${prevSel.has(l1+"|"+l2)?" checked":""}> ${done?"✓ ":""}${l2}（${ranges[l1][l2]}题 · 每答对5题种1棵）</label>`}).join("")).join("");
 document.querySelectorAll(".l1chk").forEach(c=>{const subs=[...document.querySelectorAll(`.l2chk[data-l1="${c.dataset.l1}"]`)];c.checked=subs.length>0&&subs.every(x=>x.checked);
 c.onchange=()=>{subs.forEach(x=>x.checked=c.checked);updateTargetSel()}});updateTargetSel()}
 renderRange();
@@ -185,10 +225,10 @@ $("targetModal").addEventListener("click",e=>{if(e.target===$("targetModal"))clo
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeTarget()});
 $("rangeTree").addEventListener("change",updateTargetSel);
 function randomStatusHTML(){const p=levelProgress(S.rand.correct),lv=LEVELS[p.i];
-return `<span>随机答题 <b>${S.rand.answered}</b> · 下一棵还差 <b>${10-S.rand.answered%10}</b> 题</span>`+
+return `<span>随机答对 <b>${S.rand.correct}</b> · 下一棵还差答对 <b>${5-S.plant.randProg}</b> 题</span>`+
 (p.next?`<span>距解锁「${p.next.name}」还差答对 <b>${p.left}</b> 题 <span class="pbar"><i style="width:${p.pct}%"></i></span>${p.pct}%</span>`:`<span>已解锁最高树种「${lv.name}」🎉</span>`)}
 function renderRandomCard(){
-$("randomCardStatus").textContent=`下一棵还差 ${10-S.rand.answered%10} 题 · 未做 ${unseen(QUESTIONS).length} 题`}
+$("randomCardStatus").textContent=`下一棵还差答对 ${5-S.plant.randProg} 题 · 未做 ${unseen(QUESTIONS).length} 题`}
 renderRandomCard();
 $("mRandom").onclick=()=>{const q2=poolQueue(QUESTIONS,"随机题库");if(!q2)return;mode="random";queue=q2;start()};
 $("startTarget").onclick=()=>{const sel=new Set([...document.querySelectorAll(".l2chk:checked")].map(x=>x.dataset.l1+"|"+x.dataset.l2));
@@ -199,10 +239,8 @@ $("quit").onclick=()=>{$("quiz").style.display="none";$("setup").style.display="
 function stats(){let extra="";
 if(mode==="random"){extra=randomStatusHTML()}
 else{const q=queue[idx];if(q){const sys=systems[q.l1+"|"+q.l2];const doneN=sys.filter(x=>S.target.qCorrect[qid(x)]).length;
-const nTrees=sysTrees(sys.length),spName=(SPECIES[q.l1]||{}).name||"树",pct=sys.length?Math.round(doneN/sys.length*100):0;
-extra=S.target.sysDone[q.l1+"|"+q.l2]
-?`<span>🌳 本体系「<b>${q.l2}</b>」已种下 <b>${nTrees}</b> 棵${spName} ✓</span>`
-:`<span>🌱 本体系整组答对种 <b>${nTrees}</b> 棵${spName} · 已答对 <b>${doneN} / ${sys.length}</b>，还差 <b>${sys.length-doneN}</b> 题 <span class="pbar"><i style="width:${pct}%"></i></span>${pct}%</span>`}}
+const spName=(SPECIES[q.l1]||{}).name||"树",prog=plantProgOf(q.l1);
+extra=`<span>🌱 「<b>${q.l1}</b>」每答对 5 题种 1 棵${spName} · 种树进度 <b>${prog} / 5</b>，还差答对 <b>${5-prog}</b> 题 <span class="pbar"><i style="width:${prog*20}%"></i></span> · 本体系已答对 ${doneN} / ${sys.length}</span>`}}
 $("quizStats").innerHTML=`<span>模式 <b>${mode==="target"?"定向":"随机"}${reviewMode?" · 纯复习（不种树、不计分）":""}</b></span><span>进度 <b>${idx+1} / ${queue.length}</b></span><span>本轮正确 <b>${sessionRight} / ${sessionTotal}</b></span>${extra}`}
 function show(first){answered=false;$("plantMsg").textContent="";const q=queue[idx];stats();
 const card=$("card");card.classList.remove("flipped");
@@ -219,19 +257,15 @@ let plant="";
 if(reviewMode){plant="📖 纯复习模式 · 本题不种树、不计分"}
 else if(mode==="random"){
 const prevLv=levelIdx(S.rand.correct);
-S.rand.answered++;if(ok)S.rand.correct++;
-if(S.rand.answered%10===0){const plv=levelIdx(S.rand.correct);
-S.rand.trees.push({born:Date.now(),lv:plv});
-plant=`🌱 随机星球种下第 ${S.rand.trees.length} 棵树：${LEVELS[plv].name}！`}
+S.rand.answered++;if(ok){S.rand.correct++;plant=creditCorrect(q)}
 const newLv=levelIdx(S.rand.correct);
 if(newLv>prevLv)plant=(plant?plant+"<br>":"")+`🎉 累计答对 ${S.rand.correct} 题，解锁新树种「${LEVELS[newLv].name}」！之后新种的树都是${LEVELS[newLv].name}，已有 ${S.rand.trees.length} 棵树保持原样。`;
 }else{
-if(ok){S.target.qCorrect[qid(q)]=1;
+if(ok){S.target.qCorrect[qid(q)]=1;plant=creditCorrect(q);
 const sysKey=q.l1+"|"+q.l2,sys=systems[sysKey];
 if(!S.target.sysDone[sysKey]&&sys.every(x=>S.target.qCorrect[qid(x)])){
-S.target.sysDone[sysKey]=1;const n=sysTrees(sys.length);
-for(let t=0;t<n;t++)S.target.trees.push({l1:q.l1,sys:q.l2,born:Date.now()});
-plant=`🎉 「${q.l2}」整组 ${sys.length} 题全部答对！种下 ${n} 棵${SPECIES[q.l1].name}！`}}
+S.target.sysDone[sysKey]=1;
+plant=(plant?plant+"<br>":"")+`🎉 「${q.l2}」整组 ${sys.length} 题全部答对，体系完成！`}}
 else{queue.push(q)} /* wrong question re-queued at end of session */
 }
 save();headStat();stats();sfxFlip();setTimeout(()=>{ok?sfxRight():sfxWrong();if(plant)setTimeout(sfxPlant,350)},420);
@@ -240,7 +274,7 @@ $("faceBack").innerHTML=`<div class="verdict ${ok?"ok":"ng"}">${ok?"⭕ 正解�
 ${q.opts.map((o,j)=>`<button lang="ja" class="opt ${j===q.ans?"right":j===i?"wrong":""}" disabled>${"ABCD"[j]}．${o}</button>`).join("")}
 <div lang="ja" class="exp"><b>解説：</b>${q.exp}<br><small>${q.l1} ＞ ${q.l2} ＞ ${q.kp}</small></div>
 ${plant?`<div class="plant">${plant}</div>`:""}
-${mode==="target"&&!ok&&!reviewMode?`<div class="plant" style="color:#c65a3e">这道错题会在本轮末尾重新出现，答对才算完成该体系。</div>`:""}
+${mode==="target"&&!ok&&!reviewMode?`<div class="plant" style="color:#c65a3e">这道错题会在本轮末尾重新出现，答对才计入种树进度。</div>`:""}
 <div class="row"><button class="big" id="next" style="margin-top:6px">${idx+1<queue.length?"次の問題 →":"本轮完成"}</button></div>`;
 $("card").classList.add("flipped");
 $("next").onclick=()=>{if(idx+1<queue.length){idx++;show()}else{$("quit").click();alert(reviewMode?`纯复习完成：${sessionRight} / ${sessionTotal} 正确（不种树、不计分）。`:`本轮完成：${sessionRight} / ${sessionTotal} 正确。去「我的星球」看看你的星球吧 🌍`)}};}

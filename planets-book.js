@@ -1,12 +1,17 @@
 
 /* ===== 适配音效：背诵/理解チェック/点击，克制音量 ===== */
 let __sfxAC=null,__sfxGain=null,__lastTick=0;
-function __sfxCtx(){try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;__sfxAC=__sfxAC||new AC();if(!__sfxGain){__sfxGain=__sfxAC.createGain();__sfxGain.gain.value=.9;__sfxGain.connect(__sfxAC.destination)}if(__sfxAC.state==='suspended'){const r=__sfxAC.resume();if(r&&r.catch)r.catch(()=>{})}return __sfxAC}catch(e){return null}}
+function __sfxCtx(){try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;__sfxAC=__sfxAC||new AC();if(!__sfxGain){__sfxGain=__sfxAC.createGain();__sfxGain.gain.value=.9;__sfxGain.connect(__sfxAC.destination)}if(__sfxAC.state!=='running'){const r=__sfxAC.resume();if(r&&r.catch)r.catch(()=>{})}return __sfxAC}catch(e){return null}}
 function __sfxTone(f,delay,dur,type,vol){const ac=__sfxCtx();if(!ac)return;const t=ac.currentTime+delay,o=ac.createOscillator(),g=ac.createGain();o.type=type||'sine';o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.015);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g);g.connect(__sfxGain);o.start(t);o.stop(t+dur+.05)}
 function sfxDone(){[784,1046.5,1318.5].forEach((f,i)=>__sfxTone(f,i*.08,.55,'sine',.055))}
 function sfxFuzzy(){__sfxTone(392,0,.3,'triangle',.05);__sfxTone(329.6,.13,.4,'triangle',.05)}
 function sfxRightB(){[880,1174.7].forEach((f,i)=>__sfxTone(f,i*.09,.45,'sine',.06))}
 function sfxWrongB(){__sfxTone(311,0,.32,'triangle',.055);__sfxTone(233,.15,.42,'triangle',.055)}
+
+function __resumeSfx(){try{if(__sfxAC&&__sfxAC.state!=='running'){const r=__sfxAC.resume();if(r&&r.catch)r.catch(()=>{})}}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)__resumeSfx()});
+window.addEventListener('pageshow',__resumeSfx);window.addEventListener('focus',__resumeSfx);
+document.addEventListener('pointerdown',__resumeSfx,true);
 document.addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.closest('button');if(!b||b.disabled)return;if(b.classList.contains('quizOpt')||b.classList.contains('ok')||b.classList.contains('ng'))return;const now=performance.now();if(now-__lastTick<90)return;__lastTick=now;__sfxTone(620,0,.06,'sine',.032)},true);
 
 const $=id=>document.getElementById(id);

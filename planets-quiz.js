@@ -28,8 +28,8 @@ else crown=`<circle cx="${w/2}" cy="${h*.34}" r="${w*.42}" fill="${sp.c1}"/><cir
 return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${crown}<rect x="${w*.45}" y="${h*.72}" width="${w*.1}" height="${h*.26}" rx="2" fill="#8a6844"/></svg>`}
 /* ---------- audio ---------- */
 let AC=null,bgmOn=false,bgmTimer=null,bgmGain=null,bgmStep=0;
-function audio(){if(!AC){AC=new (window.AudioContext||window.webkitAudioContext)();bgmGain=AC.createGain();bgmGain.gain.value=.45*.16;bgmGain.connect(AC.destination)}if(AC.state==="suspended"){const r=AC.resume();if(r&&r.catch)r.catch(()=>{})}return AC}
-function unlockAudio(shared){try{if(shared&&AC!==shared){const wasOn=bgmOn;stopBgmSound();bgmGen++;AC=shared;bgmGain=AC.createGain();bgmGain.connect(AC.destination);applyBgmVol();if(AC.state==="suspended"){const r=AC.resume();if(r&&r.catch)r.catch(()=>{})}if(wasOn)startBgmSound();return}const ac=audio();if(ac.state==="suspended"){const r=ac.resume();if(r&&r.catch)r.catch(()=>{})}}catch(e){}}
+function audio(){if(!AC){AC=new (window.AudioContext||window.webkitAudioContext)();bgmGain=AC.createGain();bgmGain.gain.value=.45*.16;bgmGain.connect(AC.destination)}if(AC.state!=="running"){const r=AC.resume();if(r&&r.catch)r.catch(()=>{})}return AC}
+function unlockAudio(shared){try{if(shared&&AC!==shared){const wasOn=bgmOn;stopBgmSound();bgmGen++;AC=shared;bgmGain=AC.createGain();bgmGain.connect(AC.destination);applyBgmVol();if(AC.state!=="running"){const r=AC.resume();if(r&&r.catch)r.catch(()=>{})}if(wasOn)startBgmSound();return}const ac=audio();if(ac.state!=="running"){const r=ac.resume();if(r&&r.catch)r.catch(()=>{})}}catch(e){}}
 function tone(f,t0,dur,type,vol,dest){const ac=audio(),o=ac.createOscillator(),g=ac.createGain();o.type=type||"sine";o.frequency.value=f;
 g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(vol,t0+.02);g.gain.exponentialRampToValueAtTime(.0001,t0+dur);
 o.connect(g);g.connect(dest||ac.destination);o.start(t0);o.stop(t0+dur+.05)}
@@ -102,7 +102,7 @@ function selectBgmTrack(id,play){if(!BGM_TRACKS.some(x=>x.id===id))return;
   b.onclick=()=>selectBgmTrack(tr.id,true);grid.appendChild(b)});
  const vol=document.getElementById("bgmVol");vol.value=bgmVolVal();
  vol.oninput=e=>{try{storage.setItem("keieiBgmVol",e.target.value)}catch(err){}applyBgmVol()};
- document.getElementById("bgmBtn").onclick=()=>{bgmOn=!bgmOn;
+ document.getElementById("bgmBtn").onclick=()=>{if(bgmOn&&AC&&AC.state!=="running"){resumeAudio();return}bgmOn=!bgmOn;
   if(bgmOn)startBgmSound();else{bgmGen++;stopBgmSound()}renderBgmUI()};
  const bar=document.getElementById("musicbar");
  document.getElementById("bgmListBtn").onclick=e=>{e.stopPropagation();bar.classList.toggle("open")};
@@ -249,7 +249,7 @@ $("wrongList").innerHTML=w.length?w.map(x=>`<div class="wrong-item"><span class=
 function stopForest3D(){}
 window.forest={S,QUESTIONS,SPECIES,LEVELS,treeSVG,renderWrong,
 play(id){unlockAudio();if(id)selectBgmTrack(id,true);else $('bgmBtn').click();return bgmOn},
-unlockAudio(ac){unlockAudio(ac)},
+unlockAudio(ac){unlockAudio(ac)},resumeAudio(){resumeAudio()},
 audioState(){return {state:AC?AC.state:'none',on:bgmOn,track:bgmTrack,gain:bgmGain?bgmGain.gain.value:0,vol:bgmVolVal()}},
 volume(n){$('bgmVol').value=n;$('bgmVol').dispatchEvent(new Event('input'))},
 get question(){return queue[idx]}};
@@ -274,3 +274,9 @@ const oldWrong=renderWrong;renderWrong=function(){oldWrong();const items=Object.
 /* 按钮轻点击音（选项已有翻卡+答对/答错音，不叠加） */
 let __lastTickQ=0;
 document.addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.closest('button');if(!b||b.disabled)return;if(b.classList.contains('opt')||b.id==='bgmBtn'||b.classList.contains('bgmOpt'))return;const now=performance.now();if(now-__lastTickQ<90)return;__lastTickQ=now;try{const t=audio().currentTime;tone(620,t,.06,'sine',.035)}catch(err){}},true);
+
+/* 切 App 回来恢复声音：iOS 会把 AudioContext 置 interrupted/suspended，定时链也会断 */
+function resumeAudio(){try{if(!AC&&!bgmOn)return;const ac=audio();if(ac.state!=="running"){const r=ac.resume();if(r&&r.catch)r.catch(()=>{})}if(bgmOn){stopBgmSound();const gen=++bgmGen;bgmTimer=setTimeout(()=>bgmTick(gen),80)}renderBgmUI()}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)resumeAudio()});
+window.addEventListener('pageshow',resumeAudio);window.addEventListener('focus',resumeAudio);
+document.addEventListener('pointerdown',()=>{if(AC&&AC.state!=="running")resumeAudio()},true);

@@ -20,7 +20,7 @@ const navs={home:'宇宙',rank:'排行榜',me:'我的'}
 el('nav').innerHTML=Object.entries(navs).map(([k,n])=>`<button id="nav-${k}" onclick="go('${k}')">${icon(k)}${n}</button>`).join('')
 /* ===== 适配音效：飞行/点击/登山，WebAudio 合成，与 BGM 共用 AudioContext 不冲突 ===== */
 let sfxGain=null,lastTickAt=0
-function sfxCtx(){try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;window.__bgmAC=window.__bgmAC||new AC();const ac=window.__bgmAC;if(!sfxGain){sfxGain=ac.createGain();sfxGain.gain.value=.9;sfxGain.connect(ac.destination)}if(ac.state==='suspended'){const r=ac.resume();if(r&&r.catch)r.catch(()=>{})}return ac}catch(e){return null}}
+function sfxCtx(){try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;window.__bgmAC=window.__bgmAC||new AC();const ac=window.__bgmAC;if(!sfxGain){sfxGain=ac.createGain();sfxGain.gain.value=.9;sfxGain.connect(ac.destination)}if(ac.state!=='running'){const r=ac.resume();if(r&&r.catch)r.catch(()=>{})}return ac}catch(e){return null}}
 function sfxTone(f0,f1,delay,dur,type,vol){const ac=sfxCtx();if(!ac)return;const t=ac.currentTime+delay,o=ac.createOscillator(),g=ac.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f0,t);if(f1&&f1!==f0)o.frequency.exponentialRampToValueAtTime(f1,t+dur);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.015);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g);g.connect(sfxGain);o.start(t);o.stop(t+dur+.05)}
 function sfxFly(kind){const ac=sfxCtx();if(!ac)return;const t=ac.currentTime,dur=reduced?.35:1.95,hi=kind==='random'?1.25:1
  const len=Math.floor(ac.sampleRate*dur),buf=ac.createBuffer(1,len,ac.sampleRate),d=buf.getChannelData(0);let lp=0
@@ -34,7 +34,10 @@ function sfxFly(kind){const ac=sfxCtx();if(!ac)return;const t=ac.currentTime,dur
  if(!reduced){sfxTone(880,880,1.72,.5,'sine',.045);sfxTone(1318.5,1318.5,1.86,.65,'sine',.04)}}
 function sfxTick(){const now=performance.now();if(now-lastTickAt<90)return;lastTickAt=now;sfxTone(660,520,0,.07,'sine',.04)}
 function sfxSummit(){[523.3,659.3,784].forEach((f,i)=>sfxTone(f,f,i*.09,.55,'triangle',.055))}
-document.addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.closest('button');if(!b||b.disabled)return;if(b.id==='bgm'||b.classList.contains('station')||b.classList.contains('summit')||b.classList.contains('zone')||b.classList.contains('label'))return;sfxTick()},true)
+function resumeSfx(){try{if(window.__bgmAC&&window.__bgmAC.state!=='running'){const r=window.__bgmAC.resume();if(r&&r.catch)r.catch(()=>{})}if(forest&&forest.resumeAudio)forest.resumeAudio()}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)resumeSfx()});
+window.addEventListener('pageshow',resumeSfx);window.addEventListener('focus',resumeSfx);
+document.addEventListener('pointerdown',e=>{resumeSfx();const b=e.target.closest&&e.target.closest('button');if(!b||b.disabled)return;if(b.id==='bgm'||b.classList.contains('station')||b.classList.contains('summit')||b.classList.contains('zone')||b.classList.contains('label'))return;sfxTick()},true)
 
 setTimeout(()=>loadCloud(),0);setInterval(()=>loadCloud(),30000)
 const subjects=['戦略','組織','市場','高階理論','発展理論','補足理論','文献・統計']
@@ -448,7 +451,7 @@ function model(m,moon=false){
  dirty=true;lastT=-500;draw(performance.now())
  }}
 }
-function animate(t){requestAnimationFrame(animate);if(!flying&&screenName!=='home'&&!stack.length)return;for(const item of Object.values(models))item.draw(t)}
+function animate(t){requestAnimationFrame(animate);if(!flying&&screenName!=='home'&&screenName!=='visit'&&!stack.length)return;for(const item of Object.values(models))item.draw(t)}
 function fly(kind,origin){
  if(flying)return
  flying=true;sfxFly(kind)
@@ -1219,7 +1222,7 @@ async function restore(file){
 function peakRow(i){return `<button class="line" onclick="sfxSummit();learn(${i})"><span><strong>${routes[i].flag?'⚑ ':''}${subjects[i]}</strong><small>${peaks.find(p=>p[1]===i)[0]} · 学习高度 ${heights[i].toLocaleString('en-US')} m</small></span><span>${stats[i]} / ${counts[i]} 张　›<i><em style="width:${100*stats[i]/counts[i]}%"></em></i></span></button>`}
 function popup(title,body){el('dialogBody').innerHTML='<h2>'+title+'</h2>'+body;el('modal').showModal()}
 function notice(){popup('山の惑星 已开放','七座山峰收录 1,154 张知识卡。拖动星球查看山峰，点击山星后选择「开始学习」，或从背诵队列开始复习。文献・統計通过选择题检查理解。')}
-function unlockMusic(){try{window.__bgmAC=window.__bgmAC||new (window.AudioContext||window.webkitAudioContext)();if(window.__bgmAC.state==='suspended'){const r=window.__bgmAC.resume();if(r&&r.catch)r.catch(()=>{})}if(forest&&forest.unlockAudio)forest.unlockAudio(window.__bgmAC)}catch(e){}}
+function unlockMusic(){try{window.__bgmAC=window.__bgmAC||new (window.AudioContext||window.webkitAudioContext)();if(window.__bgmAC.state!=='running'){const r=window.__bgmAC.resume();if(r&&r.catch)r.catch(()=>{})}if(forest&&forest.unlockAudio)forest.unlockAudio(window.__bgmAC)}catch(e){}}
 function playMusic(id){unlockMusic();const v=el('quiz').contentDocument.getElementById('bgmVol');if(v&&(+v.value)<=0){v.value=45;forest.volume(45);const p=el('bgmVolPop');if(p)p.value=45}forest.play(id)}
 function music(){unlockMusic();popup('专注音乐',`<div class="row"><button onclick="playMusic('healing')">森林治愈</button><button onclick="playMusic('piano')">专注钢琴</button><button onclick="playMusic('lofi')">Lo-fi 氛围</button><button onclick="playMusic()">播放 / 暂停</button></div>音量<input id="bgmVolPop" aria-label="音量" type="range" value="${el('quiz').contentDocument.getElementById('bgmVol').value}" oninput="forest.volume(this.value)">`)}
 function displayFrame(){
@@ -1254,7 +1257,7 @@ function matchQuestions(){
  }
 }
 function loadFrame(id,source){return new Promise(resolve=>{el(id).onload=resolve;el(id).srcdoc=source.replace("</head>",()=>el("fonts").outerHTML+"</head>")})}
-Promise.all([fetch('planets-book.html?v=2026-12-18.6').then(r=>r.text()).then(t=>loadFrame('book',t)),fetch('planets-quiz.html?v=2026-12-18.6').then(r=>r.text()).then(t=>loadFrame('quiz',t))]).then(()=>{
+Promise.all([fetch('planets-book.html?v=2026-12-18.7').then(r=>r.text()).then(t=>loadFrame('book',t)),fetch('planets-quiz.html?v=2026-12-18.7').then(r=>r.text()).then(t=>loadFrame('quiz',t))]).then(()=>{
  study=el('book').contentWindow.study;forest=el('quiz').contentWindow.forest
  matchQuestions();refresh();requestAnimationFrame(animate);document.documentElement.classList.add('booted');bridge.ready()
 }).catch(e=>{console.error(e);bridge.fail();popup('载入失败','请用 Chrome 或 Safari 打开下载的完整网页。')})

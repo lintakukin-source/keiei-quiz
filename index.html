@@ -2006,7 +2006,7 @@ function openPlanets(){
  classic(view){if(!valid())return;classic=view!=='login';closeFrame();headStat();renderRange();renderRandomCard();switchView(view==='login'?'home':view);if(view==='login')openAuth('otp')},
  fail(){if(!valid())return;classic=true;closeFrame();back.textContent='双星页面未能载入 · 点击重试'}
  }
- document.body.classList.add('waitSpace');setTimeout(()=>{if(valid()&&f.hidden)window.spaceAPI.fail()},30000);f.src='./planets-v1.html';document.body.append(f)
+ document.body.classList.add('waitSpace');setTimeout(()=>{if(valid()&&f.hidden)window.spaceAPI.fail()},30000);f.src='./planets-v1.html?v=7ec5d5cf';document.body.append(f)
 }
 back.onclick=()=>{classic=false;openPlanets()}
 const guest=window.__mainWelcomeGuest

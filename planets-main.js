@@ -386,7 +386,13 @@ function model(m,moon=false){
  }
  let dirty=true,land,signature,drag=null,inertia=0,phase=.38,lastT=0,hold=0
  const btn=document.createElement('button')
- btn.onpointerenter=btn.onpointerdown=()=>hold=performance.now()+1800;btn.className='station';btn.ariaLabel='卫星 · 森の惑星';btn.onclick=()=>{if(!visiting)fly('random',btn)}
+ btn.onpointerenter=()=>hold=performance.now()+1800;btn.className='station';btn.ariaLabel='卫星 · 森の惑星';btn.style.touchAction='none';btn.style.cursor='grab'
+ let satDragEnd=0
+ btn.onpointerdown=e=>{hold=performance.now()+1800;if(flying||drag)return;try{btn.setPointerCapture(e.pointerId)}catch(_){}drag={id:e.pointerId,x:e.clientX,y:e.clientY,startX:e.clientX,startY:e.clientY,sat:true};inertia=0}
+ btn.onpointermove=e=>{if(!drag||drag.id!==e.pointerId||!drag.sat)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.hypot(e.clientX-drag.startX,e.clientY-drag.startY)>6)drag.moved=true;if(drag.moved){hold=performance.now()+1800;inertia=dx*4/c.clientHeight;dirty=true;globe.rotation.y+=inertia;globe.rotation.x=T.MathUtils.clamp(globe.rotation.x+dy*4/c.clientHeight,-1.55,1.55);phase-=dx*.004}drag.x=e.clientX;drag.y=e.clientY}
+ btn.onpointerup=e=>{if(!drag||drag.id!==e.pointerId||!drag.sat)return;dirty=true;if(drag.moved)satDragEnd=performance.now();drag=null;hold=performance.now()+5000}
+ btn.onpointercancel=btn.onlostpointercapture=()=>{if(drag&&drag.sat){if(drag.moved)satDragEnd=performance.now();drag=null}}
+ btn.onclick=()=>{if(performance.now()-satDragEnd<350)return;if(!visiting)fly('random',btn)}
  function draw(t){
  if(flying&&!dirty)return; if(!c.isConnected||inner===el('reader').hidden||!c.offsetWidth||inner&&el(stack.at(-1))?.contentDocument!==c.ownerDocument)return
  if(reduced&&!dirty&&!drag&&abs(inertia)<.001)return
@@ -1257,7 +1263,7 @@ function matchQuestions(){
  }
 }
 function loadFrame(id,source){return new Promise(resolve=>{el(id).onload=resolve;el(id).srcdoc=source.replace("</head>",()=>el("fonts").outerHTML+"</head>")})}
-Promise.all([fetch('planets-book.html?v=2026-12-18.7').then(r=>r.text()).then(t=>loadFrame('book',t)),fetch('planets-quiz.html?v=2026-12-18.7').then(r=>r.text()).then(t=>loadFrame('quiz',t))]).then(()=>{
+Promise.all([fetch('planets-book.html?v=2026-12-18.8').then(r=>r.text()).then(t=>loadFrame('book',t)),fetch('planets-quiz.html?v=2026-12-18.8').then(r=>r.text()).then(t=>loadFrame('quiz',t))]).then(()=>{
  study=el('book').contentWindow.study;forest=el('quiz').contentWindow.forest
  matchQuestions();refresh();requestAnimationFrame(animate);document.documentElement.classList.add('booted');bridge.ready()
 }).catch(e=>{console.error(e);bridge.fail();popup('载入失败','请用 Chrome 或 Safari 打开下载的完整网页。')})

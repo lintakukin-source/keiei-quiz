@@ -23,7 +23,7 @@ header{height:59px}#news{height:37px}#home{height:calc(100svh - 174px - var(--sa
 @media(max-height:660px) and (orientation:portrait){#home{min-height:570px}}
 @media(prefers-reduced-motion:reduce){.art{animation:none}}
 dialog input{padding:9px;border:1px solid var(--line);border-radius:8px;background:#ffffff10;margin:4px 0 14px}#shell{overflow:clip}.art{animation:none}.art canvas,.art.f canvas{touch-action:none;pointer-events:auto;cursor:grab;width:150%;left:-25%;height:100%}.art.y canvas{width:100%;left:0}.art canvas:active{cursor:grabbing}
-.art .station{inset:auto;width:29%;aspect-ratio:1;transform:translate(-50%,-50%);min-width:43px;touch-action:manipulation}
+.art .station{inset:auto;width:29%;aspect-ratio:1;transform:translate(-50%,-50%);min-width:43px;touch-action:none;cursor:grab}.art .station:active{cursor:grabbing}
 .world{width:min(38vw,52svh,448px)}.label{margin:-6px auto 6px;position:relative}.random{font-size:13px;color:#f5d091;margin-top:10px;position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap}
 #worlds{justify-content:space-between;width:95%}.wood{margin-left:6%}
 #warp{position:fixed;inset:0;overflow:hidden;z-index:100;background:#06142a;pointer-events:auto;animation:arrive 2s forwards}

@@ -4,7 +4,7 @@ const SPECIES={
 "戦略":{name:"松树",c1:"#2e7d46",c2:"#1d5c31",shape:"pine"},
 "組織":{name:"樱花树",c1:"#f2b8cc",c2:"#e58cae",shape:"round"},
 "市場":{name:"枫树",c1:"#e07a45",c2:"#c2542a",shape:"round"},
-"高階理論":{name:"雪松",c1:"#4a8a9c",c2:"#2f6577",shape:"pine"},
+"高階理論":{name:"雪松",c1:"#2a8a76",c2:"#175e5c",shape:"cedar"},
 "発展理論":{name:"银杏树",c1:"#f0c84b",c2:"#d9a72e",shape:"fan"},
 "補足理論":{name:"紫藤",c1:"#9b7ed9",c2:"#7a5fc0",shape:"wisteria"},
 "文献・統計":{name:"竹子",c1:"#7cc45f",c2:"#57a03e",shape:"bamboo"}};
@@ -22,6 +22,7 @@ return {i,next:LEVELS[i+1],left:hi-correct,pct:Math.round((correct-lo)/(hi-lo)*1
 function levelIdx(correct){let i=0;LEVELS.forEach((l,j)=>{if(correct>=l.need)i=j});return i}
 function treeSVG(sp,size){size=size||64;const h=size,w=size*.72;let crown="";
 if(sp.shape==="pine")crown=`<polygon points="${w/2},2 ${w*.85},${h*.42} ${w*.68},${h*.42} ${w*.95},${h*.72} ${w*.05},${h*.72} ${w*.32},${h*.42} ${w*.15},${h*.42}" fill="${sp.c1}"/>`;
+else if(sp.shape==="cedar")crown=`<polygon points="${w/2},${h*.02} ${w*.62},${h*.14} ${w*.38},${h*.14}" fill="#ffb703"/><polygon points="${w/2},${h*.1} ${w*.78},${h*.36} ${w*.22},${h*.36}" fill="${sp.c2}"/><polygon points="${w/2},${h*.24} ${w*.88},${h*.54} ${w*.12},${h*.54}" fill="${sp.c1}"/><polygon points="${w/2},${h*.4} ${w*.98},${h*.74} ${w*.02},${h*.74}" fill="${sp.c2}"/><path d="M${w*.3} ${h*.3} Q${w/2} ${h*.38} ${w*.7} ${h*.3} L${w*.62} ${h*.22} Q${w/2} ${h*.28} ${w*.38} ${h*.22}Z" fill="#fff"/><path d="M${w*.18} ${h*.66} Q${w/2} ${h*.74} ${w*.82} ${h*.66} L${w*.74} ${h*.58} Q${w/2} ${h*.65} ${w*.26} ${h*.58}Z" fill="#fff" opacity=".92"/><circle cx="${w*.36}" cy="${h*.46}" r="${w*.055}" fill="#e63946"/><circle cx="${w*.64}" cy="${h*.5}" r="${w*.055}" fill="#ffd166"/><circle cx="${w*.5}" cy="${h*.62}" r="${w*.06}" fill="#e63946"/><circle cx="${w*.28}" cy="${h*.68}" r="${w*.05}" fill="#ffd166"/><circle cx="${w*.72}" cy="${h*.68}" r="${w*.05}" fill="#e63946"/>`;
 else if(sp.shape==="bamboo")crown=`<rect x="${w*.42}" y="${h*.08}" width="${w*.13}" height="${h*.7}" rx="3" fill="${sp.c1}"/><ellipse cx="${w*.3}" cy="${h*.2}" rx="${w*.3}" ry="${h*.07}" fill="${sp.c2}" transform="rotate(-25 ${w*.3} ${h*.2})"/><ellipse cx="${w*.72}" cy="${h*.35}" rx="${w*.3}" ry="${h*.07}" fill="${sp.c1}" transform="rotate(25 ${w*.72} ${h*.35})"/>`;
 else if(sp.shape==="fan")crown=`<path d="M${w/2} ${h*.78} L${w*.08} ${h*.3} Q${w/2} ${-h*.05} ${w*.92} ${h*.3} Z" fill="${sp.c1}"/>`;
 else if(sp.shape==="sprout")crown=`<path d="M${w/2} ${h*.8} Q${w/2} ${h*.45} ${w*.25} ${h*.35} Q${w*.45} ${h*.55} ${w/2} ${h*.55} Q${w*.55} ${h*.55} ${w*.75} ${h*.35} Q${w/2} ${h*.45} ${w/2} ${h*.8}" fill="${sp.c1}"/>`;

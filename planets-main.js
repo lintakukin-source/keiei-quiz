@@ -176,11 +176,21 @@ function greenery(B,a,b,i,scale){
  const s=scale
  ball('#607737',0,0,0,.084*s,.01*s,.079*s)
  ball('#724627',0,.072*s,0,.022*s,.099*s,.022*s)
- if(i===0||i===3){
+ if(i===0){
  for(let k=0;k<3;k++){
  const r=(.091-.017*k)*s
  for(let j=0;j<7;j++)put(pebble,['#245236','#316945','#548858'][k],r*.57*cos(j*.9),(.11+k*.064)*s,r*.57*sin(j*.9),.48*r,.055*s,.48*r)
  ball(['#1d6749','#37825b','#62a75a'][k],0,(.137+k*.061)*s,0,r*.82,.081*s,r*.82)}
+ }else if(i===3){
+ // 雪松=圣诞树:层叠锥形深青绿+雪顶+红金装饰+金星顶,与松树明显区分
+ for(let k=0;k<4;k++){
+ const r=(.088-.018*k)*s,y=(.125+k*.062)*s
+ put(new T.ConeGeometry(r,.11*s,10),['#175e5c','#1f7268','#2a8a76','#37a184'][k],0,y,0,1,1,1)
+ put(new T.ConeGeometry(r*.62,.045*s,10),'#ffffff',0,y+.038*s,0,1,1,1)
+ for(let j=0;j<5;j++){const a=j*1.257+k*.7;ball(j%2?'#e63946':'#ffd166',r*.78*cos(a),y-.028*s,r*.78*sin(a),.013*s,.013*s,.013*s)}
+ }
+ ball('#ffd166',0,.405*s,0,.02*s,.026*s,.02*s)
+ put(new T.ConeGeometry(.02*s,.05*s,5),'#ffb703',0,.43*s,0,1,1,1)
  }else{
  const c=['#43894c','#ff91aa','#ed6429','#3b8c70','#ffc829','#9b7ed9','#7dbd4c'][i]
  for(let k=0;k<5;k++)ball(c,.053*s*cos(k*2.4),(.14+.017*k)*s,.053*s*sin(k*2.4),.069*s,.082*s,.068*s)
@@ -1291,7 +1301,7 @@ function matchQuestions(){
  }
 }
 function loadFrame(id,source){return new Promise(resolve=>{el(id).onload=resolve;el(id).srcdoc=source.replace("</head>",()=>el("fonts").outerHTML+"</head>")})}
-Promise.all([fetch('planets-book.html?v=2026-12-18.21').then(r=>r.text()).then(t=>loadFrame('book',t)),fetch('planets-quiz.html?v=2026-12-18.21').then(r=>r.text()).then(t=>loadFrame('quiz',t))]).then(()=>{
+Promise.all([fetch('planets-book.html?v=2026-12-18.22').then(r=>r.text()).then(t=>loadFrame('book',t)),fetch('planets-quiz.html?v=2026-12-18.22').then(r=>r.text()).then(t=>loadFrame('quiz',t))]).then(()=>{
  study=el('book').contentWindow.study;forest=el('quiz').contentWindow.forest
  matchQuestions();refresh();requestAnimationFrame(animate);document.documentElement.classList.add('booted');bridge.ready()
 }).catch(e=>{console.error(e);bridge.fail();popup('载入失败','请用 Chrome 或 Safari 打开下载的完整网页。')})

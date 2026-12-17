@@ -104,7 +104,7 @@ function renderBgmUI(){
  document.getElementById("bgmNow").textContent=cur?cur.name:"";
  document.querySelectorAll(".bgmOpt").forEach(b=>b.classList.toggle("on",b.dataset.track===bgmTrack))}
 function selectBgmTrack(id,play){if(!BGM_TRACKS.some(x=>x.id===id))return;
- bgmTrack=id;try{storage.setItem("keieiBgmTrack",id)}catch(e){}
+ bgmTrack=id;try{storage.setItem("keieiBgmTrack",id)}catch(e){}try{parent.parent.spaceAPI.savePrefs({bgmTrack:id})}catch(e){}
  if(play){bgmOn=true;startBgmSound()}else if(bgmOn){startBgmSound()}
  renderBgmUI()}
 (function initBgm(){
@@ -114,7 +114,7 @@ function selectBgmTrack(id,play){if(!BGM_TRACKS.some(x=>x.id===id))return;
   b.innerHTML=`<span class="bIco">${tr.icon}</span><span>${tr.name}<small>${tr.sub}</small></span>`;
   b.onclick=()=>selectBgmTrack(tr.id,true);grid.appendChild(b)});
  const vol=document.getElementById("bgmVol");vol.value=bgmVolVal();
- vol.oninput=e=>{try{storage.setItem("keieiBgmVol",e.target.value)}catch(err){}applyBgmVol()};
+ vol.oninput=e=>{try{storage.setItem("keieiBgmVol",e.target.value)}catch(err){}try{parent.parent.spaceAPI.savePrefs({bgmVol:+e.target.value})}catch(err){}applyBgmVol()};
  document.getElementById("bgmBtn").onclick=()=>{if(bgmOn&&AC&&AC.state!=="running"){resumeAudio();return}bgmOn=!bgmOn;
   if(bgmOn)startBgmSound();else{bgmGen++;stopBgmSound()}renderBgmUI()};
  const bar=document.getElementById("musicbar");
@@ -324,6 +324,7 @@ play(id){unlockAudio();if(id)selectBgmTrack(id,true);else $('bgmBtn').click();re
 unlockAudio(ac){unlockAudio(ac)},resumeAudio(){resumeAudio()},
 audioState(){return {state:AC?AC.state:'none',on:bgmOn,track:bgmTrack,gain:bgmGain?bgmGain.gain.value:0,vol:bgmVolVal()}},
 volume(n){$('bgmVol').value=n;$('bgmVol').dispatchEvent(new Event('input'))},
+setBgm(track,vol){if(track&&BGM_TRACKS.some(x=>x.id===track)&&track!==bgmTrack){bgmTrack=track;try{storage.setItem('keieiBgmTrack',track)}catch(e){}renderBgmUI();if(bgmOn)startBgmSound()}if(vol!=null&&+vol>=0&&+vol<=100){$('bgmVol').value=vol;try{storage.setItem('keieiBgmVol',String(vol))}catch(e){}applyBgmVol()}},
 get question(){return queue[idx]}};
 const oldSave=save;save=function(){oldSave();parent.refresh()};
 const quitRound=$('quit').onclick;$('quit').onclick=()=>{quitRound();if(parent.hasPrevious())parent.exitFrame()};

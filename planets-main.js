@@ -53,7 +53,7 @@ const peaks=[
 const counts=[116,115,220,154,325,125,99],heights=[3158,3131,5989,4193,8848,3403,2695]
 let forest,study,screenName='home',stats=[],last='',stack=[],mapping=new Map(),byCard=new Map(),paused=false
 try{last=storage.getItem('planet-last')||''}catch{}
-function lastCard(id){last=id;try{storage.setItem('planet-last',id)}catch{}}
+function lastCard(id){last=id;try{storage.setItem('planet-last',id)}catch{}if(!visitor&&bridge.savePrefs)bridge.savePrefs({last:id})}
 const T=THREE,V=T.Vector3,pi=Math.PI,tau=pi*2,{sin,cos,abs,pow}=Math
 let seed=89
 function rnd(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}
@@ -1065,7 +1065,7 @@ function climb(node,i){
  if(L!==prev){
  const wasLit=prev;prev=L;q('#lit').textContent='💡 路灯　'+L+' / '+routes[i].lamps+' · 每学5张点1灯'
  if(t===1&&wasLit>=0){let seen=0;try{seen=+storage.getItem('lamp-lit-'+i)||0}catch(e){}
-  try{storage.setItem('lamp-lit-'+i,L)}catch(e){}
+  try{storage.setItem('lamp-lit-'+i,L)}catch(e){}if(!visitor&&bridge.savePrefs)bridge.savePrefs({lampLit:{[i]:L}})
   if(L>seen){sfxLamp()
    const toast=q('.lampToast');toast.hidden=false;toast.textContent='💡 路灯点亮！　'+L+' / '+routes[i].lamps;toast.classList.remove('pop');void toast.offsetWidth;toast.classList.add('pop')
    q('#lit').classList.remove('pop');void q('#lit').offsetWidth;q('#lit').classList.add('pop')
@@ -1127,6 +1127,7 @@ function garden(node,k){
 }
 function refresh(){
  if(!study||!forest)return
+ if(!visitor&&bridge.saveStudy)bridge.saveStudy(study.state)
  const done=new Set(study.state.mastered)
  stats=subjects.map(k=>study.cards.filter(c=>c.subject===k&&done.has(c.id)).length)
  refreshRoutes();if(el('reader').hidden)go(screenName)
@@ -1201,7 +1202,7 @@ function profile(){
  document.querySelector('.saveCard').onclick=()=>{
  const update={...person,avatar,name:el('nickname').value.trim()||'我的学习',bio:el('sign').value.trim()}
  try{storage.setItem('planet-profile',JSON.stringify(update))}catch{alert('本机空间不足或存储不可用，资料未保存。');return}
- person=update;bridge.edit(update);el('modal').close();go('me')
+ person=update;bridge.edit(update);if(!visitor&&bridge.savePrefs)bridge.savePrefs({person:update});el('modal').close();go('me')
  }
 }
 const classBoard=true;let comparison=[],cloudRows=null,cloudAt=0,cloudLoading=false
@@ -1226,7 +1227,7 @@ function renderRank(d,s){
  const player=mountain?[study.state.learned.length,study.state.mastered.length]:[s.right,s.target.trees.length+s.rand.trees.length]
  const units=mountain?['张','张']:['题','棵']
  const qid=q=>{let h=0;for(let i=0;i<q.q.length;i++)h=(h*31+q.q.charCodeAt(i))>>>0;return 'q'+h}
- const cloudBoard=cloudRows&&cloudRows.length?cloudRows.map(r=>{const self=r.id===bridge.id;return{label:r.nickname||'学员',avatar:self?person.avatar:(r.avatar||r.avatar_url||'🌲'),score:mountain?(self?player:[0,0]):[Math.max(r.total_correct||0,self?player[0]:0),Math.max(r.trees||0,self?player[1]:0)],self,cloud:r}}):null
+ const cloudBoard=cloudRows&&cloudRows.length?cloudRows.map(r=>{const self=r.id===bridge.id;return{label:r.nickname||'学员',avatar:self?person.avatar:(r.avatar||r.avatar_url||'🌲'),score:mountain?(self?player:(()=>{const st=(r.progress&&r.progress.__study)||{};const valid=new Set(study.cards.map(c=>c.id));const cnt=a=>new Set((a||[]).filter(id=>valid.has(id))).size;return[cnt(st.learned),cnt(st.mastered)]})()):[Math.max(r.total_correct||0,self?player[0]:0),Math.max(r.trees||0,self?player[1]:0)],self,cloud:r}}):null
  const rows=classBoard?[...(cloudBoard||[{label:person.name,avatar:person.avatar,score:player,self:true}]),...(cloudBoard&&!cloudBoard.some(r=>r.self)?[{label:person.name,avatar:person.avatar,score:player,self:true}]:[]),...comparison.map(p=>({label:p.name,avatar:p.avatar,score:p.scores[selectedPlanet],comp:p}))]:mountain?subjects.map((label,i)=>{
  const earned=study.cards.filter(c=>c.subject===label&&routes[i].done.has(c.id)).length
  return {label,info:rangeName(i),score:[earned,stats[i]],total:counts[i]}
@@ -1268,6 +1269,11 @@ function renderVisit(d,s){
   target=((p.target&&p.target.trees)||[]).map(x=>x&&({...x,l1:OLD_L1[x.l1]||x.l1})).filter(x=>x&&species.includes(x.l1)).map((x,i)=>({l1:x.l1,born:x.born||i}))
   rand=((p.rand&&p.rand.trees)||[]).map(x=>({lv:Math.min(5,Math.max(0,x&&x.lv||0))}))
   correct=r.cloud.total_correct||0;totalTrees=Math.max(r.cloud.trees||0,target.length+rand.length)
+  const vst=p.__study||{},validIds=new Set(study.cards.map(c=>c.id))
+  const vdone=new Set([...(vst.learned||[]),...(vst.mastered||[])].filter(id=>validIds.has(id)))
+  learned=new Set((vst.learned||[]).filter(id=>validIds.has(id))).size
+  mastered=new Set((vst.mastered||[]).filter(id=>validIds.has(id))).size
+  r.__visitLit=subjects.map((name,i)=>Math.min(lampTotal(i),Math.floor(study.cards.filter(c=>c.subject===name&&vdone.has(c.id)).length/5)))
   for(let i=target.length+rand.length;i<totalTrees;i++)target.push({l1:species[i%species.length],born:i})
  }else if(r.comp){
   correct=r.comp.scores[0][0];totalTrees=r.comp.scores[0][1];learned=r.comp.scores[1][0];mastered=r.comp.scores[1][1]
@@ -1282,7 +1288,7 @@ function renderVisit(d,s){
  el('visitBack').onclick=()=>go('rank')
  const ownTarget=s.target.trees,ownRand=s.rand.trees,ownRoutes=routes.slice()
  s.target.trees=target;s.rand.trees=rand
- if(!r.self)for(let i=0;i<7;i++)routes[i]={...ownRoutes[i],lit:0,flag:false}
+ if(!r.self)for(let i=0;i<7;i++)routes[i]={...ownRoutes[i],lit:(r.__visitLit?r.__visitLit[i]:0),flag:(r.__visitLit?r.__visitLit[i]>=lampTotal(i):false)}
  const box=el('visitWorlds')
  box.append(world('f',{sub:'森星 '+target.length+' 棵 · 卫星 '+rand.length+' 棵'}),world('y',{sub:learned==null?'':'已学 '+learned+' 张 · 背完 '+mastered+' 张'}))
  s.target.trees=ownTarget;s.rand.trees=ownRand
@@ -1346,8 +1352,36 @@ function matchQuestions(){
  if(c){mapping.set(q.q,c.id);if(!byCard.has(c.id))byCard.set(c.id,[]);byCard.get(c.id).push(q)}
  }
 }
+
+/* cloud pull (foreground/login): union study+prefs in, redraw lamps everywhere */
+window.__applyCloudSync=function(cloudStudy,cloudPrefs){
+ if(visitor||!study)return
+ if(cloudStudy){
+  const uni=(x,y)=>[...new Set([...(x||[]),...(y||[])])]
+  const st=study.state
+  st.learned=uni(st.learned,cloudStudy.learned)
+  st.mastered=uni(st.mastered,cloudStudy.mastered)
+  st.favorites=uni(st.favorites,cloudStudy.favorites)
+  st.queue=uni(st.queue,cloudStudy.queue).filter(id=>!st.mastered.includes(id))
+  st.rec=st.rec||{}
+  Object.keys(cloudStudy.rec||{}).forEach(k=>{const v=cloudStudy.rec[k]||{},cur=st.rec[k]||{done:0,fuzzy:0};st.rec[k]={done:Math.max(cur.done||0,v.done||0),fuzzy:Math.max(cur.fuzzy||0,v.fuzzy||0)}})
+  try{storage.setItem('planet-study-v1',JSON.stringify(st))}catch(e){}
+  const bw=el('book').contentWindow
+  if(bw){if(bw.renderTree)bw.renderTree();if(bw.renderQueueMeta)bw.renderQueueMeta()}
+ }
+ if(cloudPrefs){
+  if(cloudPrefs.last){last=cloudPrefs.last;try{storage.setItem('planet-last',last)}catch(e){}}
+  if(cloudPrefs.person&&cloudPrefs.person.name){person={...person,...cloudPrefs.person};try{storage.setItem('planet-profile',JSON.stringify(person))}catch(e){}}
+  if(cloudPrefs.lampLit)Object.keys(cloudPrefs.lampLit).forEach(i=>{try{const cur=+storage.getItem('lamp-lit-'+i)||0;if(cloudPrefs.lampLit[i]>cur)storage.setItem('lamp-lit-'+i,cloudPrefs.lampLit[i])}catch(e){}})
+  if(forest&&forest.setBgm)forest.setBgm(cloudPrefs.bgmTrack,cloudPrefs.bgmVol)
+ }
+ stats=subjects.map(k=>study.cards.filter(c=>c.subject===k&&study.state.mastered.includes(c.id)).length)
+ refreshRoutes()
+ if(el('reader').hidden)go(screenName)
+ else if(stack.at(-1)==='book'){const bd=el('book').contentDocument;const av=bd&&bd.getElementById('view-alps');if(av&&!av.classList.contains('hidden')&&study.tab)study.tab('alps')}
+}
 function loadFrame(id,source){return new Promise(resolve=>{el(id).onload=resolve;el(id).srcdoc=source.replace("</head>",()=>el("fonts").outerHTML+"</head>")})}
-Promise.all([fetch('planets-book.html?v=2026-12-18.30').then(r=>r.text()).then(t=>loadFrame('book',t)),fetch('planets-quiz.html?v=2026-12-18.30').then(r=>r.text()).then(t=>loadFrame('quiz',t))]).then(()=>{
+Promise.all([fetch('planets-book.html?v=2026-12-18.31').then(r=>r.text()).then(t=>loadFrame('book',t)),fetch('planets-quiz.html?v=2026-12-18.31').then(r=>r.text()).then(t=>loadFrame('quiz',t))]).then(()=>{
  study=el('book').contentWindow.study;forest=el('quiz').contentWindow.forest
  matchQuestions();refresh();requestAnimationFrame(animate);document.documentElement.classList.add('booted');bridge.ready()
 }).catch(e=>{console.error(e);bridge.fail();popup('载入失败','请用 Chrome 或 Safari 打开下载的完整网页。')})

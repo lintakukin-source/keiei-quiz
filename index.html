@@ -1242,7 +1242,7 @@ document.addEventListener("pointerdown",()=>{if(AC&&AC.state==="suspended")AC.re
    合并结果写回本地并上传云端，之后每次答题防抖 3 秒自动上传。 */
 const SB_URL="https://scfsibczavmcagjrmlhy.supabase.co";
 const SB_KEY="sb_publishable_1FCNUuzCoDcDFiCc_oKsaw_CNolRqpJ";
-let sb=null,sbUser=null,sbProfile=null,syncTimer=null,authMode="otp",syncingFor=null,rankSort="total_correct";
+let sb=null,sbUser=null,sbProfile=null,syncTimer=null,authMode="otp",syncingFor=null,cloudReadyFor=null,rankSort="total_correct";
 try{if(window.supabase&&window.supabase.createClient)sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{detectSessionInUrl:true,persistSession:true,autoRefreshToken:true}})}catch(e){sb=null}
 const AVATARS=["🌲","🌸","🍁","🌿","🎋","🌻","🍀","🌰","🦉","🐿️","🦊","🐰"];
 function avatarOf(seed){let h=0;const s=String(seed||"keiei");for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))>>>0;return AVATARS[h%AVATARS.length]}
@@ -1507,9 +1507,12 @@ async function verifyOtpLogin(email,nick){
 /* ----- cloud profile + sync ----- */
 async function ensureProfileAndSync(){
   if(!sb||!sbUser||syncingFor===sbUser.id)return;
-  syncingFor=sbUser.id;
+  const userId=sbUser.id;
+  syncingFor=userId;
   try{
-    let {data:prof}=await sb.from("profiles").select("*").eq("id",sbUser.id).maybeSingle();
+    let {data:prof,error:readError}=await sb.from("profiles").select("*").eq("id",userId).maybeSingle();
+    if(sbUser?.id!==userId)return;
+    if(readError)throw readError;
     if(!prof){
       const nick=localStorage.getItem("keieiPendingNick")
         ||(sbUser.user_metadata&&sbUser.user_metadata.nickname)||(sbUser.email||"学员").split("@")[0];
@@ -1517,7 +1520,11 @@ async function ensureProfileAndSync(){
       const ins={id:sbUser.id,nickname:nick,avatar_seed:"animal:"+ANIMAL_AVATARS[Math.abs([...sbUser.id].reduce((a,c)=>a+c.charCodeAt(0),0))%ANIMAL_AVATARS.length].id,
         total_answered:S.total,total_correct:S.right,trees:treeTotal(),progress:S};
       const {data,error}=await sb.from("profiles").insert(ins).select().single();
+      if(sbUser?.id!==userId)return;
       if(error)throw error;prof=data;
+    }
+    if(prof.total_answered>0&&(!validProgress(prof.progress)||prof.progress.total===0)){
+      throw new Error("Cloud progress is missing for an existing answer count");
     }
     sbProfile=prof;applyProfileCard(sbProfile);backupProfileCard();
     const pendingNick=localStorage.getItem("keieiPendingNick");
@@ -1529,13 +1536,17 @@ async function ensureProfileAndSync(){
       headStat();renderRange();renderRandomCard();
     }
     renderAuthBar();
+    cloudReadyFor=userId;
     await pushCloud();
     if($("v-profile").style.display!=="none")renderProfile();
     if($("v-rank").style.display!=="none")renderRank();
-  }catch(e){console.warn("cloud sync init failed",e);syncingFor=null}
+  }catch(e){
+    console.warn("cloud sync init failed",e);
+    if(syncingFor===userId)syncingFor=null;
+  }
 }
 async function pushCloud(){
-  if(!sb||!sbUser)return false;
+  if(!sb||!sbUser||cloudReadyFor!==sbUser.id)return false;
   backupProfileCard();
   const base={id:sbUser.id,
     nickname:(sbProfile&&sbProfile.nickname)||(sbUser.user_metadata&&sbUser.user_metadata.nickname)||"学员",
@@ -1569,7 +1580,13 @@ async function pushCloud(){
 }
 window.__cloudSync=function(){
   if(!sb||!sbUser)return;
-  clearTimeout(syncTimer);syncTimer=setTimeout(pushCloud,3000);
+  const userId=sbUser.id;
+  clearTimeout(syncTimer);
+  syncTimer=setTimeout(()=>{
+    if(sbUser?.id!==userId)return;
+    if(cloudReadyFor===userId)pushCloud();
+    else ensureProfileAndSync();
+  },3000);
 };
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"&&sbUser)pushCloud()});
 /* ----- leaderboard ----- */
@@ -1918,7 +1935,12 @@ if(sb&&hasStoredSession()&&!guestMode){
 if(sb){
   sb.auth.onAuthStateChange((event,session)=>{
     authResolved=true;
+    const previousUserId=sbUser?.id;
     sbUser=session?session.user:null;
+    if(previousUserId!==sbUser?.id){
+      cloudReadyFor=null;
+      clearTimeout(syncTimer);
+    }
     if(!sbUser){sbProfile=null;syncingFor=null;
       if(event==="INITIAL_SESSION"&&!guestMode)showWelcome();}
     else{
@@ -1933,7 +1955,11 @@ if(sb){
       }
     }
     renderAuthBar();
-    if(sbUser&&(event==="INITIAL_SESSION"||event==="SIGNED_IN"))ensureProfileAndSync();
+    if(sbUser&&(event==="INITIAL_SESSION"||event==="SIGNED_IN")){
+      const userId=sbUser.id;
+      // Wait for Supabase to finish dispatching the auth event before querying it.
+      setTimeout(()=>{if(sbUser?.id===userId)ensureProfileAndSync()},0);
+    }
   });
   initPresence();
   refreshRegCount();setInterval(refreshRegCount,60000);

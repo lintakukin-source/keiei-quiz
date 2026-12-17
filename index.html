@@ -718,7 +718,7 @@ border-radius:999px;padding:3px 9px;display:none}
 <script>
 /* auto-update: compare embedded BUILD_VERSION with version.json on the server;
    if the server is newer, reload once with a version param (sessionStorage guards loops) */
-window.BUILD_VERSION="2026-12-17.3";
+window.BUILD_VERSION="2026-12-17.4";
 (function(){
   try{
     var tried=sessionStorage.getItem("keieiUpdateTried");
@@ -1570,7 +1570,7 @@ async function pushCloud(){
   const base={id:sbUser.id,
     nickname:(sbProfile&&sbProfile.nickname)||(sbUser.user_metadata&&sbUser.user_metadata.nickname)||"学员",
     avatar_seed:(sbProfile&&sbProfile.avatar_seed)||sbUser.id,
-    total_answered:S.total,total_correct:S.right,trees:treeTotal()};
+    total_answered:Math.max(S.total||0,(sbProfile&&sbProfile.total_answered)||0),total_correct:Math.max(S.right||0,(sbProfile&&sbProfile.total_correct)||0),trees:Math.max(treeTotal(),(sbProfile&&sbProfile.trees)||0)};
   const card={signature:currentSignature(),avatar_url:currentAvatarUrl()};
   const attempts=profileColsV2
     ?[Object.assign({},base,card,{progress:S}),
@@ -2030,13 +2030,14 @@ function openPlanets(){
  window.spaceAPI={
  id,progress:()=>valid()?JSON.parse(JSON.stringify(S)):null,
  profile:()=>({name:sbProfile?.nickname,bio:currentSignature(),avatar:currentAvatarUrl()}),
+  async leaderboard(){if(!sb)return{rows:[],count:null};let q=await sb.from("leaderboard").select("id,nickname,total_answered,total_correct,trees,avatar_url,progress",{count:"exact"}).order("total_correct",{ascending:false}).limit(100);if(q.error)q=await sb.from("leaderboard").select("id,nickname,total_answered,total_correct,trees",{count:"exact"}).order("total_correct",{ascending:false}).limit(100);if(q.error)return{rows:[],count:null};const rows=(q.data||[]).map(r=>{const p=r.progress||{};return{id:r.id,nickname:r.nickname,avatar_url:r.avatar_url||"",total_answered:Math.max(r.total_answered||0,p.total||0),total_correct:Math.max(r.total_correct||0,p.right||0),trees:Math.max(r.trees||0,((p.target&&p.target.trees)||[]).length+((p.rand&&p.rand.trees)||[]).length)}});return{rows,count:typeof q.count==="number"?q.count:rows.length}},
  saveQuiz(next){if(!valid()||!validProgress(next))return;S=JSON.parse(JSON.stringify(next));save()},
  edit(p){if(!valid()||!sbProfile)return;sbProfile.nickname=p.name;sbProfile.signature=p.bio;sbProfile.avatar_url=p.avatar.startsWith('data:image/jpeg;base64,')?p.avatar:'';backupProfileCard();window.__cloudSync()},
  ready(){if(!valid())return;document.body.classList.remove('waitSpace');f.hidden=false;document.body.classList.add('inSpace')},
  classic(view){if(!valid())return;classic=view!=='login';closeFrame();headStat();renderRange();renderRandomCard();switchView(view==='login'?'home':view);if(view==='login')openAuth('otp')},
  fail(){if(!valid())return;classic=true;closeFrame();back.textContent='双星页面未能载入 · 点击重试'}
  }
- document.body.classList.add('waitSpace');setTimeout(()=>{if(valid()&&f.hidden)window.spaceAPI.fail()},30000);f.src='./planets-v1.html?v=collections-3';document.body.append(f)
+ document.body.classList.add('waitSpace');setTimeout(()=>{if(valid()&&f.hidden)window.spaceAPI.fail()},30000);f.src='./planets-v1.html?v=collections-4';document.body.append(f)
 }
 back.onclick=()=>{classic=false;openPlanets()}
 const guest=window.__mainWelcomeGuest

@@ -52,3 +52,6 @@
 .mChip{background:#10233f;color:#dbe6f5;border:1px solid #27456e;border-radius:8px;padding:3px 10px;cursor:pointer;font-size:12px}
 .mChip.on{background:#e8b64c;color:#3a2c10;border-color:#e8b64c;font-weight:700}
 .mNum{width:56px;background:#071329;border:1px solid #27456e;border-radius:8px;color:#fff;padding:5px}
+
+.mPrice.mPlan{cursor:pointer}
+.mPrice.sel{border:1.5px solid #e8b64c;background:#2a2110;box-shadow:0 0 0 1px #e8b64c inset}

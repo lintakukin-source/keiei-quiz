@@ -1225,10 +1225,7 @@ window.__memberMastery={total:Object.keys(sysMap).length,done:Object.values(sysM
  <button class="mini" onclick="run('lobby')"><b>森の惑星</b><strong>${trees} <span>棵树</span></strong><small>答对 ${s.right} / ${s.total} 题</small></button>
  <button class="mini" onclick="learn('alps')"><b>山の惑星</b><strong>${flags} / 7 <span>插旗</span></strong><small>学完 ${study.state.learned.length} · 背完 ${study.state.mastered.length}</small></button>
  </div>
- <section class="port">
- <div class="transferPair"><button onclick="backup()">${accountSVG('<path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/>')}导出进度</button><button onclick="el('importer').click()">${accountSVG('<path d="M12 16V4M7 9l5-5 5 5M4 16v5h16v-5"/>')}导入进度</button></div>
- <input type="file" hidden id="importer" accept=".json,application/json" onchange="restore(this.files[0]);this.value=''">
- </section></section>`
+</section>`
  drawAvatar(d.querySelector('.profileAvatar'),person.avatar)
  el('who').textContent=person.name+(window.MemberSys&&MemberSys.isMember()?' 👑':'');el('bio').textContent=person.bio||'还没有签名'
 }

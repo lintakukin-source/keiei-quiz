@@ -115,3 +115,8 @@ header h1,#tools{white-space:nowrap}
 
 .lampToastGlobal{position:fixed;left:50%;top:14%;transform:translateX(-50%);z-index:9999;color:#4a2c00;font-weight:800;font-size:17px;padding:12px 22px;border-radius:999px;pointer-events:none;white-space:nowrap}
 .lampToastGlobal.pop{animation:lampPop .55s cubic-bezier(.2,1.6,.4,1)}
+/* v.42 安卓/三星省电模式：停呼吸脉冲动画、实底导航、画布独立合成层防频闪 */
+html.lowfx .lampRays,html.lowfx .onlineDot,html.lowfx .art{animation:none!important}
+html.lowfx nav{background:#071329}
+html.lowfx .art canvas{transform:translateZ(0);backface-visibility:hidden}
+html.lowfx #sky{background:linear-gradient(#051125,#0a172c)}

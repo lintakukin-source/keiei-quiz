@@ -120,7 +120,7 @@ function weekAgoSnap(a){const d=new Date();d.setDate(d.getDate()-7);
 for(let i=0;i<7;i++){const s=a[dayStr(d.getTime())];if(s)return s;d.setDate(d.getDate()+1)}return null}
 function plan(){let p=load(PLAN_KEY,null);if(!p){const s=snapshot();
 const perDay=Math.max(10,Math.min(60,Math.round((s.seen||30)/7)||30));
-p={quiz:perDay,card:10,recite:5,wrong:5,days:[1,2,3,4,5],focus:[],exam:"",remind:true,accGoal:80};save(PLAN_KEY,p)}return p}
+p={quiz:perDay,card:10,recite:5,wrong:5,days:[1,2,3,4,5],focus:[],exam:"",accGoal:80};save(PLAN_KEY,p)}return p}
 function savePlan(p){save(PLAN_KEY,p);try{const b=(window.parent&&window.parent.spaceAPI)||window.bridge;
 if(b&&b.savePrefs&&!isGuest())b.savePrefs({__plan:p})}catch(e){}}
 function bar(pct,color){pct=Math.max(0,Math.min(100,Math.round(pct||0)));
@@ -130,13 +130,17 @@ Object.values(q.wrong||{}).forEach(w=>{if(!w)return;const k=(w.l1||"")+"|"+(w.l2
 (groups[k]=groups[k]||{sec:w.l1,sys:w.l2,kp:w.kp,wrong:0}).wrong++});
 const stats=window.__memberStats||[];
 return Object.values(groups).sort((a,b)=>b.wrong-a.wrong).slice(0,5).map(g=>{
-const secStat=stats.find(s=>s.sec===g.sec)||{correct:0,total:0};
-return Object.assign(g,{secPct:secStat.total?Math.round(secStat.correct/secStat.total*100):0})})}
+const secStat=stats.find(s=>s.sec===g.sec)||{correct:0,total:0,kps:[]};
+const k=(secStat.kps||[]).find(x=>x.sys===g.sys&&x.kp===g.kp)||{};
+const seen=k.seen||g.wrong,right=k.right||0;
+return Object.assign(g,{seen,right,pct:seen?Math.round(right/seen*100):0,
+secPct:secStat.total?Math.round(secStat.correct/secStat.total*100):0,
+cardNote:k.cardNote||""})})}
 function analysisHTML(){const a=archive(),s=snapshot(),st=studyState(),q=quizState();
 const stats=(window.__memberStats&&window.__memberStats.length)?window.__memberStats:SECS.map(sec=>({sec,correct:0,total:0}));
 const tot=stats.reduce((x,r)=>x+r.total,0),cor=stats.reduce((x,r)=>x+r.correct,0);
 const acc=tot?Math.round(cor/tot*100):0;
-if(!tot&&!s.learned)return "<div class='mCard'><p style='font-size:13px;color:#c7d5ea;line-height:1.8;margin:0'>还没有学习数据。先去森星刷几道题、山星学几张卡，报告会自动生成你的正确率、薄弱点和复习计划。</p></div>";
+if(!tot&&!s.learned)return "<div class='mCard'><p style='font-size:13px;color:#c7d5ea;line-height:1.8;margin:0'>还没有学习数据。先去森星刷几道题、山星学几张卡，报告会自动生成你的正确率和薄弱点。</p></div>";
 const wk=weekAgoSnap(a);
 const trend=wk?("正确率 "+(wk.total?Math.round(wk.right/wk.total*100):0)+"%→"+acc+"% · 本周刷题 "+Math.max(0,s.total-wk.total)+"道 · 新学卡 "+Math.max(0,s.learned-wk.learned)+"张 · 种树 "+Math.max(0,s.trees-wk.trees)+"棵 · 点灯 "+Math.max(0,s.lamps-wk.lamps)+"盏"):"本周趋势从今天开始记录，7天后生成对比。";
 let compare="同学对比：打开排行榜后生成。";
@@ -157,9 +161,9 @@ return "<div class='mGrid4'>"+
 return "<div class='mLine'>"+r.sec+" <span class='mTag'>"+pct+"%（"+r.correct+"/"+r.total+"）</span>"+bar(pct,pct>=75?"#57a85a":pct>=60?"#e8b64c":"#ff5c7a")+"</div>"}).join("")+"</div>"+
 "<div class='mCard'><b class='mGold'>薄弱知识点 TOP5</b>"+
 (weak.length?weak.map((g,i)=>"<div class='mWeak'>"+(i+1)+". "+esc(g.sec)+" ＞ "+esc(g.sys||"")+(g.kp?"・"+esc(g.kp):"")+
-"<div class='mTag'>错题 "+g.wrong+" 道 · 该板块正确率 "+g.secPct+"%</div>"+
+"<div class='mTag'>做"+g.seen+"题错"+g.wrong+" · 正确率"+g.pct+"%"+(g.cardNote?" · "+esc(g.cardNote):"")+"</div>"+
 "<button class='mBtn mMini' data-sec='"+esc(g.sec)+"'>去复习</button></div>").join(""):"<div class='mLine'>暂无错题，继续保持。</div>")+"</div>"+
-"<div class='mCard'><b class='mGold'>掌握度地图</b><div class='mLine'>背诵完成 "+mastered+" 卡 · 仍模糊 "+queue+" 卡 · 已学 "+learned+" 卡</div>"+
+"<div class='mCard'><b class='mGold'>掌握度地图</b><div class='mLine'>"+(window.__memberMastery?"已掌握体系 "+window.__memberMastery.done+"/"+window.__memberMastery.total+" · ":"")+"背诵完成 "+mastered+" 卡 · 仍模糊 "+queue+" 卡 · 已学 "+learned+" 卡</div>"+
 (best?"<div class='mLine'>最强板块 "+best.sec+" "+Math.round(best.correct/best.total*100)+"%"+(worst&&worst!==best?" · 最弱板块 "+worst.sec+" "+Math.round(worst.correct/worst.total*100)+"%":"")+"</div>":"")+"</div>"}
 function todayDone(){const a=archive(),s=snapshot();const d=new Date();d.setDate(d.getDate()-1);
 const y=a[dayStr(d.getTime())];
@@ -193,7 +197,6 @@ row("刷题",wd.quiz,p.quiz*p.days.length)+row("学卡",wd.card,p.card*p.days.le
 "<div class='mLine'>重点板块 "+SECS.map(sec=>"<button class='mChip"+(p.focus.includes(sec)?" on":"")+"' data-sec='"+sec+"'>"+sec+"</button>").join(" ")+"</div>"+
 "<div class='mTag'>不选重点板块则自动按薄弱点排</div>"+
 "<div class='mLine'>考试日期 <input class='mNum' style='width:130px' id='pExam' type='date' value='"+(p.exam||"")+"'></div>"+
-"<div class='mLine'>提醒 <button class='mChip"+(p.remind?" on":"")+"' id='pRemind'>"+(p.remind?"开":"关")+"</button> <span class='mTag'>每日未完成时站内信箱提醒</span></div>"+
 "<button class='mBtn' id='pSave' style='margin-top:10px'>保存计划</button>"+
 "<div class='mTag'>设置存账号，换设备同步；完成记录按日存档</div></div>"}
 function bindPlan(){const p=plan();
@@ -201,7 +204,6 @@ document.querySelectorAll("[data-day]").forEach(b=>b.onclick=()=>{const d=+b.dat
 p.days=p.days.includes(d)?p.days.filter(x=>x!==d):p.days.concat(d).sort();b.classList.toggle("on")});
 document.querySelectorAll("[data-sec].mChip").forEach(b=>b.onclick=()=>{const s=b.dataset.sec;
 p.focus=p.focus.includes(s)?p.focus.filter(x=>x!==s):p.focus.concat(s);b.classList.toggle("on")});
-const r=document.getElementById("pRemind");if(r)r.onclick=()=>{p.remind=!p.remind;r.textContent=p.remind?"开":"关";r.classList.toggle("on",p.remind)};
 const sv=document.getElementById("pSave");if(sv)sv.onclick=()=>{
 p.quiz=Math.max(0,+document.getElementById("pQuiz").value||0);
 p.card=Math.max(0,+document.getElementById("pCard").value||0);

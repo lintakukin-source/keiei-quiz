@@ -1202,7 +1202,20 @@ function profileArt(){
  return '<svg viewBox="0 0 640 160" preserveAspectRatio="none" class="fieldArt" aria-hidden="true"><circle cx="540" cy="41" r="27" fill="#f8d498"/><path fill="#aacdb4" d="M300 160L435 55 471 83 530 18 640 129V160Z"/><path fill="#fffdf1" d="M496 55L530 18 565 53 546 46 538 55 519 44Z"/><path fill="#b7d59b" d="M0 59Q94 64 168 126T475 125L640 69V160H0Z"/>'+trees+'<path fill="#86b786" d="M0 94Q72 105 145 146T387 153Q526 95 640 108V160H0Z"/><path fill="#609475" d="M0 118Q71 115 165 160H0ZM427 160Q565 106 640 131V160Z"/></svg>'
 }
 function renderAccount(d,s){
- try{window.__memberStats=subjects.map(sec=>{const qs=forest.QUESTIONS.filter(q=>q.l1===sec);const seen=qs.filter(q=>s.seen&&s.seen[(()=>{let h=0;for(let i=0;i<q.q.length;i++)h=(h*31+q.q.charCodeAt(i))>>>0;return 'q'+h})()]);const right=qs.filter(q=>s.target.qCorrect[(()=>{let h=0;for(let i=0;i<q.q.length;i++)h=(h*31+q.q.charCodeAt(i))>>>0;return 'q'+h})()]);const wrong=Object.values(s.wrong||{}).filter(w=>w.l1===sec);return{sec,correct:right.length,total:seen.length,weak:wrong.length?wrong[0].kp:'暂无'}})}catch(e){}
+ try{const qid=q=>{let h=0;for(let i=0;i<q.q.length;i++)h=(h*31+q.q.charCodeAt(i))>>>0;return 'q'+h};
+window.__memberStats=subjects.map(sec=>{const qs=forest.QUESTIONS.filter(q=>q.l1===sec);
+const seenQs=qs.filter(q=>s.seen&&s.seen[qid(q)]),rightQs=qs.filter(q=>s.target.qCorrect[qid(q)]);
+const wrong=Object.values(s.wrong||{}).filter(w=>w.l1===sec);
+const learnedSet=new Set(study.state.learned||[]),masteredSet=new Set(study.state.mastered||[]);
+const kpMap={};qs.forEach(q=>{const k=q.l2+'|'+q.kp;const g=kpMap[k]=kpMap[k]||{sys:q.l2,kp:q.kp,seen:0,right:0};
+if(s.seen&&s.seen[qid(q)])g.seen++;if(s.target.qCorrect[qid(q)])g.right++});
+Object.values(kpMap).forEach(g=>{const rel=study.cards.filter(c=>c.subject===sec&&((g.kp&&c.title&&c.title.includes(g.kp))||(c.path&&c.path.join(' ').includes(g.sys||''))));
+const lm=rel.filter(c=>masteredSet.has(c.id)).length,ll=rel.filter(c=>learnedSet.has(c.id)&&!masteredSet.has(c.id)).length,lu=rel.length-lm-ll;
+g.cardNote=rel.length?('相关卡'+rel.length+'张'+(lu?'未学'+lu:'')+(ll?'已学未背'+ll:'')+(lm?'已背完'+lm:'')):''});
+return{sec,correct:rightQs.length,total:seenQs.length,weak:wrong.length?wrong[0].kp:'暂无',kps:Object.values(kpMap)}});
+const sysMap={};study.cards.forEach(c=>{const k=c.subject+'|'+((c.path&&c.path[1])||c.title);(sysMap[k]=sysMap[k]||[]).push(c)});
+const masteredSet2=new Set(study.state.mastered||[]);
+window.__memberMastery={total:Object.keys(sysMap).length,done:Object.values(sysMap).filter(cs=>cs.every(c=>masteredSet2.has(c.id))).length}}catch(e){}
  const trees=s.target.trees.length+s.rand.trees.length,flags=routes.filter(r=>r.flag).length
  d.innerHTML=`<section class="account">
  <div class="profileCard">${profileArt()}<button class="profileAvatar" aria-label="更换头像" onclick="profile()"></button>

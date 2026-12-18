@@ -12,7 +12,7 @@ el('logo').innerHTML=icon('home')
 el('news').insertAdjacentHTML('afterbegin',icon('news'))
 for(let i=0;i<180;i++){let dot=document.createElement('i');dot.textContent=i%19?'·':'✦';dot.style.cssText='left:'+Math.random()*98+'%;top:'+Math.random()*97+'%;opacity:'+(Math.random()*.75+.2)+';font-size:'+(Math.random()*10+5)+'px';el('sky').append(dot)}
 if(window===parent||!parent.spaceAPI)location.replace('./')
-const bridge=parent.spaceAPI,visitor=bridge.id==='guest'
+const bridge=parent.spaceAPI,visitor=bridge.id==='guest',previewDemo=bridge.id==='preview-demo'
 window.bridge=bridge;window.visitor=visitor
 const storeHere=visitor?sessionStorage:localStorage
 window.storage={getItem(k){return storeHere.getItem(k+'@'+bridge.id)},setItem(k,v){storeHere.setItem(k+'@'+bridge.id,v)}}
@@ -1189,7 +1189,7 @@ let person={avatar:'🦊',name:'我的学习',bio:''},selectedPlanet=0,sortModes
 try{person=JSON.parse(storage.getItem('planet-profile'))||person}catch{}
 const cloudCard=bridge.profile()
 if(cloudCard.name&&!['学员','我的学习','游客'].includes(cloudCard.name)){person.name=cloudCard.name;person.bio=cloudCard.bio;if(cloudCard.avatar)person.avatar=cloudCard.avatar}
-if(visitor)person.name='游客'
+if(visitor)person.name='游客';if(previewDemo&&(!person.name||['学员','我的学习','游客'].includes(person.name)))person.name='演示账号'
 const accountSVG=d=>'<svg viewBox="0 0 24 24" aria-hidden="true">'+d+'</svg>'
 function drawAvatar(box,avatar){
  box.replaceChildren()
@@ -1221,7 +1221,7 @@ window.__memberMastery={total:Object.keys(sysMap).length,done:Object.values(sysM
  <div class="profileCard">${profileArt()}<button class="profileAvatar" aria-label="更换头像" onclick="profile()"></button>
  <div class="profileName" id="who"></div><div class="profileSig" id="bio"></div><button class="profileEdit" onclick="profile()">编辑资料</button></div>
  ${window.MemberSys?MemberSys.entriesHTML():''}
- <div style="text-align:center;margin:15px auto"><button class="action" onclick="${visitor?"bridge.classic('login')":'bridge.logout()'}">${visitor?'邮箱登录 / 注册':'退出登录'}</button></div><div class="progressPair">
+ <div style="text-align:center;margin:15px auto"><button class="action" onclick="${visitor||previewDemo?"bridge.classic('login')":'bridge.logout()'}">${visitor||previewDemo?'邮箱登录 / 注册':'退出登录'}</button></div><div class="progressPair">
  <button class="mini" onclick="run('lobby')"><b>森の惑星</b><strong>${trees} <span>棵树</span></strong><small>答对 ${s.right} / ${s.total} 题</small></button>
  <button class="mini" onclick="learn('alps')"><b>山の惑星</b><strong>${flags} / 7 <span>插旗</span></strong><small>学完 ${study.state.learned.length} · 背完 ${study.state.mastered.length}</small></button>
  </div>

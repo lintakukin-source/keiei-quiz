@@ -988,6 +988,8 @@ return {S:st,migrated:mig}}
 /* guest mode: progress lives only in sessionStorage, gone when the page/tab closes;
    the stored (registered/local) progress in localStorage is never touched by a guest */
 let guestMode=false;try{guestMode=sessionStorage.getItem("keieiGuest")==="1"}catch(e){}
+/* PREVIEW ONLY: demo account enters directly, no login gate (formal build: PREVIEW_DEMO=false) */
+const PREVIEW_DEMO=true;const previewDemo=PREVIEW_DEMO&&!hasStoredSession();window.__KEIEI_PREVIEW_DEMO__=previewDemo;if(previewDemo){guestMode=false;try{sessionStorage.removeItem("keieiGuest")}catch(e){}}
 let S,migrated=false;
 if(guestMode){let g=null;try{g=JSON.parse(sessionStorage.getItem("keieiGuestProgress")||"null")}catch(e){}
 S=migrateState(g).S}
@@ -2163,7 +2165,7 @@ $("authPass").addEventListener("keydown",e=>{if(e.key==="Enter")doAuth()});
 $("authModal").addEventListener("click",e=>{if(e.target===$("authModal"))closeAuth()});
 $("sortCorrect").onclick=()=>{rankSort="total_correct";renderRank()};
 $("sortTrees").onclick=()=>{rankSort="trees";renderRank()};
-function showWelcome(){$("welcome").style.display="flex";if(window.__bootReveal)window.__bootReveal()}
+function showWelcome(){if(window.__KEIEI_PREVIEW_DEMO__)return;$("welcome").style.display="flex";if(window.__bootReveal)window.__bootReveal()}
 function hideWelcome(){$("welcome").style.display="none"}
 window.showWelcome=showWelcome;
 window.__mainWelcomeGuest=()=>{
@@ -2273,7 +2275,7 @@ document.querySelector('main').prepend(back)
 function closeFrame(){
  frame?.remove();frame=null;active=null;document.body.classList.remove('inSpace','waitSpace')
 }
-function account(){return sbUser?.id||(guestMode?'guest':null)}
+function account(){return sbUser?.id||(window.__KEIEI_PREVIEW_DEMO__?'preview-demo':guestMode?'guest':null)}
 function openPlanets(){
  const id=account()
  if(!id||classic||id===active)return
@@ -2291,7 +2293,7 @@ function openPlanets(){
  edit(p){if(!valid()||!sbProfile)return;if(!isPlaceholderNick(p.name))sbProfile.nickname=p.name;sbProfile.signature=p.bio;sbProfile.avatar_url=p.avatar.startsWith('data:image/jpeg;base64,')?p.avatar:'';const seed={'🐿️':'squirrel','🐰':'rabbit','🦊':'fox','🦉':'owl','🐻':'bear','🦌':'deer','🦔':'hedgehog','🦝':'raccoon'}[p.avatar];if(seed)sbProfile.avatar_seed='animal:'+seed;backupProfileCard();window.__cloudSync()},
  ready(){if(!valid())return;document.body.classList.remove('waitSpace');f.hidden=false;document.body.classList.add('inSpace');if(window.__bootReveal)window.__bootReveal()},
  classic(view){if(view!=='login')return;if(!valid())return;classic=false;closeFrame();if(window.__bootReveal)window.__bootReveal();headStat();renderRange();renderRandomCard();switchView('home');openAuth('otp')},
- async logout(){if(!valid())return;classic=false;closeFrame();try{await sb.auth.signOut()}catch(e){}sbUser=null;sbProfile=null;syncingFor=null;renderAuthBar();switchView('home');showWelcome()},
+ async logout(){if(!valid())return;classic=false;closeFrame();try{await sb.auth.signOut()}catch(e){}sbUser=null;sbProfile=null;syncingFor=null;renderAuthBar();switchView('home');showWelcome();if(window.__KEIEI_PREVIEW_DEMO__)openPlanets()},
  fail(){if(!valid())return;classic=true;closeFrame();if(window.__bootReveal)window.__bootReveal();back.textContent='双星页面未能载入 · 点击重试'}
  }
  document.body.classList.add('waitSpace');setTimeout(()=>{if(valid()&&f.hidden)window.spaceAPI.fail()},30000);f.src='./planets-v1.html?v=2026-12-18.37';document.body.append(f)
@@ -2299,9 +2301,9 @@ function openPlanets(){
 back.onclick=()=>{classic=false;openPlanets()}
 const guest=window.__mainWelcomeGuest
 window.__mainWelcomeGuest=()=>{guest();classic=false;openPlanets()}
-if(guestMode&&!hasStoredSession())openPlanets()
+if(window.__KEIEI_PREVIEW_DEMO__||guestMode&&!hasStoredSession())openPlanets()
 if(sb)sb.auth.onAuthStateChange((event,session)=>{
- if(!session){if(guestMode&&active==='guest')return;closeFrame();classic=false;if(guestMode)openPlanets();return}
+ if(!session){if(window.__KEIEI_PREVIEW_DEMO__){if(active==='preview-demo')return;closeFrame();classic=false;openPlanets();return}if(guestMode&&active==='guest')return;closeFrame();classic=false;if(guestMode)openPlanets();return}
  if(active&&active!==session.user.id)closeFrame()
  if(event==='INITIAL_SESSION'||event==='SIGNED_IN')setTimeout(()=>{if(sbProfile&&sbProfile.id===session.user.id)openPlanets()},0)
 })

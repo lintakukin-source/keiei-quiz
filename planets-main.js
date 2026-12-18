@@ -79,7 +79,7 @@ const peaks=[
 ['阿尔卑斯',0,14,62,28,0,3,519,436,280],
 ['洛基山',1,60,65,35,0,447,516,437,286],
 ['泰山',6,35,68,34,0,894,521,435,282]]
-const counts=[116,115,220,154,325,125,99],heights=[3158,3131,5989,4193,8848,3403,2695]
+const counts=[116,115,220,154,376,125,99],heights=[3158,3131,5989,4193,8848,3403,2695]
 let forest,study,screenName='home',stats=[],last='',stack=[],mapping=new Map(),byCard=new Map(),paused=false
 try{last=storage.getItem('planet-last')||''}catch{}
 function lastCard(id){last=id;try{storage.setItem('planet-last',id)}catch{}if(!visitor&&bridge.savePrefs)bridge.savePrefs({last:id})}
@@ -532,7 +532,7 @@ function model(m,moon=false){
  dirty=true;const tap=!drag.moved;drag=null;hold=performance.now()+5000
  if(tap&&inner&&m){
  const r=c.getBoundingClientRect(),x=((e.clientX-r.left)/r.width-.5)*2*hw,y=(.5-(e.clientY-r.top)/r.height)*2*hh
- const hit=coords.map(([a,b],i)=>{const v=vec(a,b).applyQuaternion(globe.quaternion),k=1+.31*counts[i]/325;return {i,d:v.z<-.24?10:Math.hypot(x-v.x*k,y-v.y*k)}}).sort((a,b)=>a.d-b.d)[0]
+ const hit=coords.map(([a,b],i)=>{const v=vec(a,b).applyQuaternion(globe.quaternion),k=1+.31*counts[i]/376;return {i,d:v.z<-.24?10:Math.hypot(x-v.x*k,y-v.y*k)}}).sort((a,b)=>a.d-b.d)[0]
  if(hit.d<.7)study.trail(hit.i)
  }
  if(tap&&!inner&&!visiting)fly(m?'book':'target',c)
@@ -1350,7 +1350,7 @@ async function restore(file){
 }
 function peakRow(i){return `<button class="line" onclick="sfxSummit();learn(${i})"><span><strong>${routes[i].flag?'⚑ ':''}${subjects[i]}</strong><small>${peaks.find(p=>p[1]===i)[0]} · 学习高度 ${heights[i].toLocaleString('en-US')} m</small></span><span>${stats[i]} / ${counts[i]} 张　›<i><em style="width:${100*stats[i]/counts[i]}%"></em></i></span></button>`}
 function popup(title,body){el('dialogBody').innerHTML='<h2>'+title+'</h2>'+body;el('modal').showModal()}
-function notice(){popup('山の惑星 已开放','七座山峰收录 1,154 张知识卡。拖动星球查看山峰，点击山星后选择「开始学习」，或从背诵队列开始复习。文献・統計通过选择题检查理解。')}
+function notice(){popup('山の惑星 已开放','七座山峰收录 1,205 张知识卡。拖动星球查看山峰，点击山星后选择「开始学习」，或从背诵队列开始复习。文献・統計通过选择题检查理解。')}
 function unlockMusic(){try{window.__bgmAC=window.__bgmAC||new (window.AudioContext||window.webkitAudioContext)();if(window.__bgmAC.state!=='running'){const r=window.__bgmAC.resume();if(r&&r.catch)r.catch(()=>{})}if(forest&&forest.unlockAudio)forest.unlockAudio(window.__bgmAC)}catch(e){}}
 function playMusic(id){unlockMusic();const v=el('quiz').contentDocument.getElementById('bgmVol');if(v&&(+v.value)<=0){v.value=45;forest.volume(45);const p=el('bgmVolPop');if(p)p.value=45}forest.play(id)}
 function music(){unlockMusic();popup('专注音乐',`<div class="row"><button onclick="playMusic('healing')">森林治愈</button><button onclick="playMusic('piano')">专注钢琴</button><button onclick="playMusic('lofi')">Lo-fi 氛围</button><button onclick="playMusic()">播放 / 暂停</button></div>音量<input id="bgmVolPop" aria-label="音量" type="range" value="${el('quiz').contentDocument.getElementById('bgmVol').value}" oninput="forest.volume(this.value)">`)}
@@ -1414,7 +1414,7 @@ window.__applyCloudSync=function(cloudStudy,cloudPrefs){
  else if(stack.at(-1)==='book'){const bd=el('book').contentDocument;const av=bd&&bd.getElementById('view-alps');if(av&&!av.classList.contains('hidden')&&study.tab)study.tab('alps')}
 }
 function loadFrame(id,source){return new Promise(resolve=>{el(id).onload=resolve;el(id).srcdoc=source.replace("</head>",()=>el("fonts").outerHTML+"</head>")})}
-Promise.all([fetch('planets-book.html?v=2026-12-18.36').then(r=>r.text()).then(t=>loadFrame('book',t)),fetch('planets-quiz.html?v=2026-12-18.36').then(r=>r.text()).then(t=>loadFrame('quiz',t))]).then(()=>{
+Promise.all([fetch('planets-book.html?v=2026-12-18.37').then(r=>r.text()).then(t=>loadFrame('book',t)),fetch('planets-quiz.html?v=2026-12-18.37').then(r=>r.text()).then(t=>loadFrame('quiz',t))]).then(()=>{
  study=el('book').contentWindow.study;forest=el('quiz').contentWindow.forest
  matchQuestions();refresh();requestAnimationFrame(animate);document.documentElement.classList.add('booted');bridge.ready()
 }).catch(e=>{console.error(e);bridge.fail();popup('载入失败','请用 Chrome 或 Safari 打开下载的完整网页。')})

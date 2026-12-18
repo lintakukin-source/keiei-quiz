@@ -1,3 +1,6 @@
+const LOWFX=/Android|SamsungBrowser/i.test(navigator.userAgent)||(navigator.hardwareConcurrency||8)<=4||(navigator.deviceMemory||8)<=4
+if(LOWFX)document.documentElement.classList.add('lowfx')
+const PIXEL_RATIO=Math.min(window.devicePixelRatio||1,LOWFX?1.5:2)
 
 const el=id=>document.getElementById(id)
 const icons={
@@ -152,7 +155,7 @@ const lampPalette=[
 const ascentAngle=(i,t)=>.55+Math.min(3.5,Math.max(2,lampTotal(i)/16))*tau*t
 const postAt=(j,total)=>.02+.95*j/total
 const beaconMaterial=new T.ShaderMaterial({
- transparent:true,depthWrite:false,blending:T.AdditiveBlending,uniforms:{diam:{value:88},time:{value:0}},
+ transparent:true,depthWrite:false,blending:T.AdditiveBlending,uniforms:{diam:{value:LOWFX?60:88},time:{value:0}},
  vertexShader:'uniform float diam;uniform float time;attribute vec3 aCol;varying float vP;varying vec3 vC;void main(){vC=aCol;vP=fract(sin(dot(position.xy+position.z,vec2(12.9898,78.233)))*43758.5453)*6.2831;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);gl_PointSize=diam*(.93+.09*sin(time*2.2+vP));}',
  fragmentShader:'uniform float time;varying float vP;varying vec3 vC;void main(){vec2 q=gl_PointCoord-vec2(.5);float r=length(q)*2.;float ang=atan(q.y,q.x);float breath=.84+.16*sin(time*2.2+vP);float core=1.-smoothstep(.01,.20,r);float inner=pow(max(0.,1.-r),3.2);float outer=pow(max(0.,1.-r),1.35);float taper=smoothstep(1.,.06,r);float ray=(pow(abs(cos(ang*2.)),26.)+.55*pow(abs(sin(ang*2.)),38.))*taper*pow(max(0.,1.-r),1.15);vec3 col=mix(vC*.42,vC,outer);col=mix(col,mix(vC,vec3(1.),.55),clamp(inner+ray*.7,0.,1.));col=mix(col,mix(vC,vec3(1.),.92),clamp(core+ray*.55,0.,1.));float a=clamp((outer*.62+inner*.95+core+ray*1.05)*breath,0.,1.);gl_FragColor=vec4(col*1.25,a);}'
 })
@@ -559,8 +562,9 @@ let flying=false,visiting=false,visitRow=null
 function model(m,moon=false){
  let inner=false,labels=[]
  const scene=new T.Scene(),cam=new T.OrthographicCamera(-1,1,1,-1,.1,20)
- const renderer=new T.WebGLRenderer({alpha:true,antialias:true,powerPreference:'low-power'})
- renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap
+ const renderer=new T.WebGLRenderer({alpha:true,antialias:!LOWFX,powerPreference:'low-power'})
+ renderer.setPixelRatio(PIXEL_RATIO)
+ renderer.shadowMap.enabled=true;renderer.shadowMap.type=LOWFX?T.PCFShadowMap:T.PCFSoftShadowMap
  const c=renderer.domElement
  let hw=m?1.60:2.22,hh=m?1.60:1.48
  Object.assign(cam,{left:-hw,right:hw,top:hh,bottom:-hh});cam.position.z=6;cam.updateProjectionMatrix()
@@ -568,7 +572,7 @@ function model(m,moon=false){
  const globe=new T.Group();globe.rotation.order='XYZ'
  scene.add(globe,new T.HemisphereLight(0xfff5e2,0xf2dbce,1.52))
  const sun=new T.DirectionalLight(0xffebca,2.77);sun.position.set(-4,6,4)
- sun.castShadow=true;sun.shadow.mapSize.set(1024,1024)
+ sun.castShadow=true;sun.shadow.mapSize.set(LOWFX?512:1024,LOWFX?512:1024)
  Object.assign(sun.shadow.camera,{left:-1.7,right:1.7,top:1.7,bottom:-1.7,near:4,far:13})
  sun.shadow.camera.updateProjectionMatrix();sun.shadow.bias=-.0003;sun.shadow.normalBias=.007
  const rim=new T.DirectionalLight(0x9edfff,2.6);rim.position.set(2,2,-4);scene.add(sun,rim)
@@ -591,7 +595,7 @@ function model(m,moon=false){
  function draw(t){
  if(flying&&!dirty)return; if(!c.isConnected||inner===el('reader').hidden||!c.offsetWidth||inner&&el(stack.at(-1))?.contentDocument!==c.ownerDocument)return
  if(reduced&&!dirty&&!drag&&abs(inertia)<.001&&abs(satInertia)<.001)return
- if(t-lastT<33&&!drag&&!flying)return
+ if(t-lastT<(LOWFX?50:33)&&!drag&&!flying)return
  dirty=false;const dt=Math.min(50,t-lastT);lastT=t
  if(!drag&&!flying){
  globe.rotation.y+=inertia;inertia*=.9;satRotY+=satInertia;satInertia*=.9
@@ -726,13 +730,13 @@ function mountainView(host,i){
  [1.96,1.85,.57,.24,.134,.99,-.08,0x888776,0x447556,'#35697b','#ffe2b6']]
  const [H,R,exp,cap,rough,snow,lean,rock,grass,sky,haze]=profiles[i]
  host.style.background='radial-gradient(circle at 78% 18%,#fff3bf 0 5%,#ffe2a452 5.4%,transparent 21%),linear-gradient('+sky+','+haze+' 48%,#819cba 80%)'
- const ren=trekRenderer??=new T.WebGLRenderer({alpha:true,antialias:true,preserveDrawingBuffer:true})
+ const ren=trekRenderer??=new T.WebGLRenderer({alpha:true,antialias:!LOWFX,preserveDrawingBuffer:true});ren.setPixelRatio(PIXEL_RATIO)
  const canvas=ren.domElement;host.prepend(canvas);canvas.setAttribute('aria-label',subjects[i]+' · '+rangeName(i)+' 立体登山路线')
- ren.setSize(800,700,false);ren.shadowMap.enabled=true;ren.shadowMap.type=T.PCFSoftShadowMap
+ ren.setSize(800,700,false);ren.shadowMap.enabled=true;ren.shadowMap.type=LOWFX?T.PCFShadowMap:T.PCFSoftShadowMap
  const scene=new T.Scene(),camera=new T.OrthographicCamera(-2.19,2.19,1.916,-1.916,.1,40)
  scene.fog=new T.Fog(haze,9.9,16)
  const sun=new T.DirectionalLight(0xffdfaf,2.42)
- sun.position.set(5,7,2.3);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024)
+ sun.position.set(5,7,2.3);sun.castShadow=true;sun.shadow.mapSize.set(LOWFX?512:1024,LOWFX?512:1024)
  Object.assign(sun.shadow.camera,{left:-3,right:3,top:3,bottom:-3,near:1,far:17})
  sun.shadow.camera.updateProjectionMatrix();sun.shadow.bias=-.00035;sun.shadow.normalBias=.008
  const rim=new T.DirectionalLight(0xffe3bd,1.75);rim.position.set(1,3,-4)
@@ -1526,7 +1530,7 @@ window.__applyCloudSync=function(cloudStudy,cloudPrefs){
  else if(stack.at(-1)==='book'){const bd=el('book').contentDocument;const av=bd&&bd.getElementById('view-alps');if(av&&!av.classList.contains('hidden')&&study.tab)study.tab('alps')}
 }
 function loadFrame(id,source){return new Promise(resolve=>{el(id).onload=resolve;el(id).srcdoc=source.replace("</head>",()=>el("fonts").outerHTML+"</head>")})}
-Promise.all([fetch('planets-book.html?v=2026-12-18.41').then(r=>r.text()).then(t=>loadFrame('book',t)),fetch('planets-quiz.html?v=2026-12-18.41').then(r=>r.text()).then(t=>loadFrame('quiz',t))]).then(()=>{
+Promise.all([fetch('planets-book.html?v=2026-12-18.42').then(r=>r.text()).then(t=>loadFrame('book',t)),fetch('planets-quiz.html?v=2026-12-18.42').then(r=>r.text()).then(t=>loadFrame('quiz',t))]).then(()=>{
  study=el('book').contentWindow.study;forest=el('quiz').contentWindow.forest
  matchQuestions();refresh();requestAnimationFrame(animate);document.documentElement.classList.add('booted');bridge.ready()
 }).catch(e=>{console.error(e);bridge.fail();popup('载入失败','请用 Chrome 或 Safari 打开下载的完整网页。')})

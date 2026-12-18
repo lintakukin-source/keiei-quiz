@@ -192,6 +192,40 @@ function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor
 function qid(q){let h=0;const s=q.q;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))>>>0;return "q"+h}
 const systems={};QUESTIONS.forEach(q=>{const k=q.l1+"|"+q.l2;(systems[k]=systems[k]||[]).push(q)});
 if(!S.seen||typeof S.seen!=="object")S.seen={};
+/* ===== 刷题会话保留（v.44）=====
+   本轮状态存 localStorage（按账号隔离，游客也保留在本机），与版本号解耦：
+   版本更新自动刷新后仍可恢复；结构变化/题目对不上/超 7 天则安全丢弃。
+   结束本轮或完成一轮时清除，下次进入重新开始。 */
+let chosen=null,lastPlant="";
+const SESSION_KEY="keieiQuizSession.v1@"+(()=>{try{return parent.bridge.id}catch(e){return "local"}})();
+function persistSession(){try{if(!mode||!queue.length)return;
+localStorage.setItem(SESSION_KEY,JSON.stringify({v:1,mode:mode,reviewMode:!!reviewMode,
+queueIds:queue.map(qid),idx:idx,sessionRight:sessionRight,sessionTotal:sessionTotal,
+answered:!!answered,chosen:chosen,plant:lastPlant,ts:Date.now()}))}catch(e){}}
+function clearSession(){try{localStorage.removeItem(SESSION_KEY)}catch(e){}}
+function loadSession(){try{
+const s=JSON.parse(localStorage.getItem(SESSION_KEY)||"null");
+if(!s||s.v!==1||(s.mode!=="random"&&s.mode!=="target")||!Array.isArray(s.queueIds)
+||!s.queueIds.length||s.queueIds.length>3000)return null;
+if(Date.now()-(s.ts||0)>7*864e5)return null;
+const byId={};QUESTIONS.forEach(q=>{byId[qid(q)]=q});
+const qs=s.queueIds.map(id=>byId[id]);if(qs.some(q=>!q))return null;
+if(!Number.isInteger(s.idx)||s.idx<0||s.idx>=qs.length)return null;
+if(![s.sessionRight,s.sessionTotal].every(n=>Number.isInteger(n)&&n>=0))return null;
+return Object.assign({},s,{queue:qs})}catch(e){return null}}
+function resumeSession(kind){
+const want=kind==="random"?"random":kind==="target"?"target":null;if(!want)return false;
+if(mode===want&&queue.length){$("setup").style.display="none";$("quiz").style.display="";stats();return true}
+const s=loadSession();if(!s){clearSession();return false}
+if(s.mode!==want)return false; /* 另一种模式的未完本轮保留，等切回该模式再恢复 */
+mode=s.mode;reviewMode=!!s.reviewMode;queue=s.queue;idx=s.idx;
+sessionRight=s.sessionRight;sessionTotal=s.sessionTotal;
+chosen=(s.answered&&Number.isInteger(s.chosen))?s.chosen:null;lastPlant=s.plant||"";
+$("setup").style.display="none";$("quiz").style.display="";window.scrollTo(0,0);
+const savedChosen=chosen,savedPlant=lastPlant;show(true);
+if(savedChosen!==null){chosen=savedChosen;lastPlant=savedPlant;answered=true;renderBack(chosen,chosen===queue[idx].ans,lastPlant);addReviewBtn();stats()}
+persistSession();return true}
+
 function unseen(list){return list.filter(q=>!S.seen[qid(q)])}
 function plantProgOf(l1){return (S.plant&&S.plant.prog[l1])||0}
 /* count a first-time-correct answer toward planting; plant immediately at 5.
@@ -266,20 +300,20 @@ $("startTarget").onclick=()=>{const sel=new Set([...document.querySelectorAll(".
 if(!sel.size){$("targetMsg").style.display="block";return}
 const q2=poolQueue(QUESTIONS.filter(q=>sel.has(q.l1+"|"+q.l2)),"所选章节");if(!q2)return;oldClose();mode="target";queue=q2;start()};
 function start(){idx=0;sessionRight=0;sessionTotal=0;$("setup").style.display="none";$("quiz").style.display="";window.scrollTo(0,0);show(true)}
-$("quit").onclick=()=>{$("quiz").style.display="none";$("setup").style.display="";headStat();renderRange();renderRandomCard()};
+$("quit").onclick=()=>{clearSession();mode=null;queue=[];idx=0;chosen=null;lastPlant="";$("quiz").style.display="none";$("setup").style.display="";headStat();renderRange();renderRandomCard()};
 function stats(){let extra="";
 if(mode==="random"){extra=randomStatusHTML()}
 else{const q=queue[idx];if(q){const sys=systems[q.l1+"|"+q.l2];const doneN=sys.filter(x=>S.target.qCorrect[qid(x)]).length;
 const spName=(SPECIES[q.l1]||{}).name||"树",prog=plantProgOf(q.l1);
 extra=`<span>🌱 「<b>${q.l1}</b>」每答对 5 题种 1 棵${spName} · 种树进度 <b>${prog} / 5</b>，还差答对 <b>${5-prog}</b> 题 <span class="pbar"><i style="width:${prog*20}%"></i></span> · 本体系已答对 ${doneN} / ${sys.length}</span>`}}
 $("quizStats").innerHTML=`<span>模式 <b>${mode==="target"?"定向":"随机"}${reviewMode?" · 纯复习（不种树、不计分）":""}</b></span><span>进度 <b>${idx+1} / ${queue.length}</b></span><span>本轮正确 <b>${sessionRight} / ${sessionTotal}</b></span>${extra}`}
-function show(first){answered=false;$("plantMsg").textContent="";const q=queue[idx];stats();
+function show(first){answered=false;chosen=null;lastPlant="";$("plantMsg").textContent="";const q=queue[idx];stats();
 const card=$("card");card.classList.remove("flipped");
 if(!first){card.classList.remove("turning");void card.offsetWidth;card.classList.add("turning");sfxFlip()}
 $("faceFront").innerHTML=`<span class="tag">${q.l1}</span><span class="tag">${q.l2}</span>${q.type?`<span class="tag" style="background:#fdf0dc;border-color:#e8c48a;color:#9a5b13">${q.type}题</span>`:""}<div lang="ja" class="q">${q.q}</div>`+
 q.opts.map((o,i)=>`<button lang="ja" class="opt" data-i="${i}">${"ABCD"[i]}．${o}</button>`).join("");
-document.querySelectorAll(".opt").forEach(b=>b.onclick=()=>answer(+b.dataset.i));}
-function answer(i){if(answered)return;answered=true;const q=queue[idx];const ok=i===q.ans;
+document.querySelectorAll(".opt").forEach(b=>b.onclick=()=>answer(+b.dataset.i));persistSession()}
+function answer(i){if(answered)return;answered=true;chosen=i;const q=queue[idx];const ok=i===q.ans;
 S.seen[qid(q)]=1;save();
 sessionTotal++;if(ok)sessionRight++;if(!reviewMode){S.total++;if(ok)S.right++}
 const key=q.l1+"|"+q.l2+"|"+q.kp;
@@ -300,6 +334,8 @@ plant=(plant?plant+"<br>":"")+`🎉 「${q.l2}」整组 ${sys.length} 题全部�
 else{queue.push(q)} /* wrong question re-queued at end of session */
 }
 save();headStat();stats();sfxFlip();setTimeout(()=>{ok?sfxRight():sfxWrong();if(plant)setTimeout(sfxPlant,350)},420);
+lastPlant=plant;renderBack(i,ok,plant);persistSession()}
+function renderBack(i,ok,plant){const q=queue[idx];
 $("faceBack").innerHTML=`<div class="verdict ${ok?"ok":"ng"}">${ok?"⭕ 正解！":"❌ 不正解"}</div>
 <div lang="ja" class="q" style="font-size:17px">${q.q}</div>
 ${q.opts.map((o,j)=>`<button lang="ja" class="opt ${j===q.ans?"right":j===i?"wrong":""}" disabled>${"ABCD"[j]}．${o}</button>`).join("")}
@@ -308,7 +344,7 @@ ${plant?`<div class="plant">${plant}</div>`:""}
 ${!ok?`<div class="plant" style="color:#c65a3e">⛰️ 去山星复习对应卡片：${q.l1} ＞ ${q.l2} ＞ ${q.kp}${mode==="target"&&!reviewMode?"<br>这道错题会在本轮末尾重新出现，答对才计入种树进度。":""}</div>`:""}
 <div class="row"><button class="big" id="next" style="margin-top:6px">${idx+1<queue.length?"次の問題 →":"本轮完成"}</button></div>`;
 $("card").classList.add("flipped");
-$("next").onclick=()=>{if(idx+1<queue.length){idx++;show()}else{$("quit").click();alert(reviewMode?`纯复习完成：${sessionRight} / ${sessionTotal} 正确（不种树、不计分）。`:`本轮完成：${sessionRight} / ${sessionTotal} 正确。去「我的星球」看看你的星球吧 🌍`)}};}
+$("next").onclick=()=>{if(idx+1<queue.length){idx++;show()}else{clearSession();$("quit").click();alert(reviewMode?`纯复习完成：${sessionRight} / ${sessionTotal} 正确（不种树、不计分）。`:`本轮完成：${sessionRight} / ${sessionTotal} 正确。去「我的星球」看看你的星球吧 🌍`)}};}
 let wrongFilter="全部";
 const WRONG_SECTIONS=[["戦略","戦略"],["組織","組織"],["市場","市場"],["高階理論","高階"],["発展理論","発展"],["補足理論","補足"],["文献・統計","文献・統計"]];
 function renderWrong(){const w=Object.values(S.wrong);
@@ -347,10 +383,12 @@ const oldClose=closeTarget;
 window.forest.run=function(kind,qs){oldClose();
 const welcome=kind==='lobby'||kind==='moon';
 if(welcome)planetChoice=kind==='moon'?'r':'f'
+if((kind==='random'||kind==='target')&&resumeSession(kind)){planetChoice=kind==='random'?'r':'f';switchView('home');return}
 switchView(welcome?'forest':kind==='wrong'?'wrong':'home');$('quiz').style.display='none';
 $('setup').style.display=welcome||kind==='wrong'?'':'none';renderRandomCard();if(kind==='random')$('mRandom').click();else if(kind==='target')openTarget();else if(qs){reviewMode=false;mode='target';queue=shuffle(qs);start()}};
 
-const originalAnswer=answer;answer=function(i){originalAnswer(i);let id=parent.lookup(queue[idx]);if(id){const b=document.createElement('button');b.className='big';b.textContent='回山の惑星学习 ›';b.onclick=()=>parent.review(id);$('faceBack').append(b)}};
+function addReviewBtn(){try{let id=parent.lookup(queue[idx]);if(id&&!$('faceBack').querySelector('.reviewBtn')){const b=document.createElement('button');b.className='big reviewBtn';b.textContent='回山の惑星学习 ›';b.onclick=()=>parent.review(id);$('faceBack').append(b)}}catch(e){}}
+const originalAnswer=answer;answer=function(i){originalAnswer(i);addReviewBtn()};
 /* 错题：一行列表，点进详情（正解/解析/重练/学习知识卡） */
 
 /* 按钮轻点击音（选项已有翻卡+答对/答错音，不叠加） */

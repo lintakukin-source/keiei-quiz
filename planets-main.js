@@ -360,16 +360,71 @@ function landscape(m){
  box(j%2?'#ca8347':'#e4a960',j*.039,y,0,.037,.029,.147)
  for(let z of [-.073,.073]){if(j%2)box('#85482f',j*.039,y+.039,z,.018,.093,.019);box('#965532',j*.039,y+.085,z,.044,.017,.016,0,0,-j*.07)}
  }
- const used=[]
- const entries=[...forest.S.target.trees.map(t=>[Object.keys(forest.SPECIES).indexOf(t.l1),false,t.born]),].sort((a,b)=>a[2]-b[2])
- for(const [i,rand] of entries){
- for(let k=0;k<160;k++){
- const a=(rand?.91:[-1.12,.82,-.88,-.53,1.29,2.35,.38][i])+((rnd()-.5)*(k<22?.69:tau))
- const b=k<22?[.55,.49,-.27,1.02,-.39,-.55,-.82][i]+(rnd()-.5)*.4:Math.asin(2*rnd()-1)
- const v=vec(a,b)
- if(radius(v,0)<1.012||v.distanceTo(vec(H,L))<.35||used.some(u=>u.distanceTo(v)<(k<75?.18:k<130?.133:.088)))continue
- used.push(v);greenery(B,a,b,i,(k<75?.78:.54)+rnd()*.27);break
- }}
+ /* 种树布局（v.39 美学重做）：七板块各有固定林区，成片成林、林缘扩张。
+    确定性种子（树种+该树种序号），同一账号每次一致，新树不挪旧树；
+    避让河道/小屋/桥/石板路/篱笆，樱花枫树亲水靠河岸，老树大新树小。 */
+ const forestCenters=[[-1.18,.48],[.86,.48],[-.72,-.38],[1.45,.95],[1.26,-.38],[2.25,-.42],[.28,-.86]]
+ const forestShape=[[1.18,.82,.5],[1.05,.9,-.4],[1.12,.86,.9],[.95,.95,0],[1.15,.85,-.7],[1.1,.88,.3],[.9,1.05,.2]] // 椭圆拉伸x/y/朝向
+ const riverDist=v=>abs(v.x-.25*sin(v.y*4+v.z*2)-.09*cos(10*v.y)-.09)
+ const keepOut=[{v:vec(H,L),d:.40},{v:vec(Math.asin(river),0),d:.30}]
+ for(let j=0;j<15;j++)keepOut.push({v:vec(H+.012+.555*(j/14)**1.75,L-.154-j*.035),d:.17})
+ for(let j=0;j<9;j++)keepOut.push({v:vec(-.92+.054*j,.31-.053*sin(j*.38)),d:.15})
+ const used=[],forests=forestCenters.map(()=>[]),ordinals=forestCenters.map(()=>0)
+ const entries=[...forest.S.target.trees.map(t=>[Object.keys(forest.SPECIES).indexOf(t.l1),t.born])].sort((a,b)=>a[1]-b[1])
+ const density=entries.length>170?Math.max(.7,Math.sqrt(170/entries.length)):1
+ entries.forEach(([i],idx)=>{
+  if(i<0)return
+  const ord=ordinals[i]++
+  let ls=(987654321+Math.imul(i+1,99991)+Math.imul(ord+1,104729))>>>0
+  const lr=()=>{ls=(Math.imul(ls,1664525)+1013904223)>>>0;return ls/4294967296}
+  const C=vec(...forestCenters[i]),east=new V(0,1,0).cross(C).normalize(),north=C.clone().cross(east).normalize()
+  const [sx,sy,rot]=forestShape[i],cr=cos(rot),sr=sin(rot)
+  const ringR=Math.min(.95,.09*Math.sqrt(ord+1))
+  const toVec=(ox,oy)=>C.clone().addScaledVector(east,ox).addScaledVector(north,oy).normalize()
+  let best=null
+  for(let round=0;round<3&&!best;round++){
+   const minGap=[.084,.07,.056][round],minRad=[1.0135,1.0105,1.007][round],keepScale=[1,.88,.76][round]
+   for(let k=0;k<170;k++){
+    let ox,oy
+    const pick=lr()
+    if(ord>0&&pick<.55){ // 林缘扩张：长在同类已有树旁
+     const p=forests[i][Math.floor(lr()*forests[i].length)],ang=lr()*tau,gap=.125+lr()*.1
+     ox=p.ox+cos(ang)*gap;oy=p.oy+sin(ang)*gap
+    }else if(pick<.82){ // 黄金角螺旋：林子由内向外一圈圈长
+     const ang=ord*2.39996+i*1.7+(lr()-.5)*.9,r=ringR*(.85+lr()*.35)
+     ox=cos(ang)*r*sx;oy=sin(ang)*r*sy
+     const tx=ox*cr-oy*sr;oy=ox*sr+oy*cr;ox=tx
+    }else{ // 林区内补点，填疏漏
+     const ang=lr()*tau,r=ringR*Math.sqrt(lr())*1.15
+     ox=cos(ang)*r*sx;oy=sin(ang)*r*sy
+     const tx=ox*cr-oy*sr;oy=ox*sr+oy*cr;ox=tx
+    }
+    const v=toVec(ox,oy),rad=radius(v,0),riv=riverDist(v)
+    const shore=(i===1||i===2) // 樱花/枫亲水，可近河岸
+    if(rad<(shore?minRad-.003:minRad)||riv<(shore?.13:.2))continue
+    if(keepOut.some(o=>v.distanceTo(o.v)<o.d*keepScale))continue
+    let nearest=9,nearestSame=9,score=lr()*.04+(rad-1.01)*2.2
+    for(const u of used){
+     const d=v.distanceTo(u.v);if(d<minGap){nearest=-1;break}
+     if(d<nearest)nearest=d
+     if(u.i===i&&d<nearestSame)nearestSame=d
+     if(d<.26)score-=(.26-d)*(u.i===i?1.5:4.5) // 疏密有致，同类可近、异类避让
+    }
+    if(nearest<0)continue
+    const distC=Math.hypot(ox/sx,oy/sy)
+    score-=abs(distC-ringR)*1.15 // 贴合林子当前半径，不孤悬远处
+    if(ord>0)score-=abs(nearestSame-.165)*1.1+(nearestSame>.45?(nearestSame-.45)*2.4:0)
+    if(shore)score-=abs(riv-.31)*.85
+    if(i===6)score-=abs(riv-.4)*.45 // 竹林近水
+    if(!best||score>best.score)best={v,ox,oy,score}
+   }
+  }
+  if(!best)return
+  const a=Math.atan2(best.v.x,best.v.z),b=Math.asin(Math.max(-1,Math.min(1,best.v.y)))
+  used.push({v:best.v,i});forests[i].push(best)
+  const age=1.04-.24*ord/(ord+8)-.13*idx/(idx+25) // 老树大、新树小
+  greenery(B,a,b,i,Math.max(.48,Math.min(1.08,age*density*(.92+lr()*.16))))
+ })
  }else{
  anchor(-.26,.47,1.032,.25)
  ball('#927849',0,.002,0,.251,.02,.225)
@@ -412,10 +467,24 @@ function station(){
  ball('#cbb393',0,.0002,0,r,.002,r)
  }
  const trees=forest.S.rand.trees
+ const satUsed=[]
  for(let j=0;j<trees.length;j++){
- const a=j*2.39996+.48,b=Math.asin(((j*.36347+.43)%1)*1.85-.95)
- if(vec(a,b).distanceTo(vec(0,.77))<.55)anchor(a+2,b,.345);else anchor(a,b,.345)
- const sp=forest.LEVELS[trees[j].lv],size=Math.min(1,Math.sqrt(52/trees.length))*(0.82+trees[j].lv*0.17) // 等级越高树越大
+ /* 卫星种树（v.39）：沿赤道带均匀分布不堆叠，避让空间站，老树大新树小 */
+ let satBest=null
+ for(let k=0;k<90;k++){
+  const a=j*2.39996+.48+k*.53
+  const base=.62*(((j*.618034)%1)*2-1)
+  const b=Math.max(-.68,Math.min(.68,base+(k?sin(k*2.4)*.2:0)))
+  const v=vec(a,b)
+  if(v.distanceTo(vec(0,.77))<.46)continue
+  let nearest=9;for(const u of satUsed)nearest=Math.min(nearest,v.distanceTo(u))
+  if(nearest<.3&&k<70)continue
+  const score=Math.min(nearest,.75)-abs(abs(b)-.38)*.35-k*.001
+  if(!satBest||score>satBest.score)satBest={a,b,v,score}
+ }
+ const a=satBest?satBest.a:j*2.39996+.48,b=satBest?satBest.b:0
+ satUsed.push(vec(a,b));anchor(a,b,.345)
+ const sp=forest.LEVELS[trees[j].lv],size=Math.min(1,Math.sqrt(52/trees.length))*(0.82+trees[j].lv*0.17)*(1.1-.32*j/(j+14)) // 等级越高树越大，老树大新树小
  ball('#79472c',0,.021*size,0,.009*size,.028*size,.009*size)
  const lv=trees[j].lv
  if(lv===0){ // 雾铃芽:弯茎+垂铃花+暖光铃芯
@@ -587,7 +656,7 @@ function fallbackPlanet(node,k,home){
 function world(kind,visit){
  const m=kind==='y',s=forest.S,title=m?'山の惑星':'森の惑星'
  const group=document.createElement('div');group.className='world '+(m?'mount':'wood')
- group.innerHTML='<div class="art '+kind+'"></div><button class="label">'+title+'</button><div class="sub">'+(visit?visit.sub:(m?'插旗 '+routes.filter(r=>r.flag).length+' / 7 · 已学 '+study.state.learned.length+' 张':'森星 '+s.target.trees.length+' 棵 · 卫星 '+s.rand.trees.length+' 棵'))+'</div>'
+ group.innerHTML='<div class="art '+kind+'"></div><button class="label">'+title+'</button><div class="sub">'+(visit?visit.sub:(m?'插旗 '+routes.filter(r=>r.flag).length+' / 7 · 点灯 '+routes.reduce((n,r)=>n+r.lit,0)+' 盏':'森星 '+s.target.trees.length+' 棵 · 卫星 '+s.rand.trees.length+' 棵'))+'</div>'
  const art=group.firstChild
  try{(models[kind]??=model(m)).attach(art)}catch(e){fallbackPlanet(art,kind,!visit)}
  group.querySelector('.label').onclick=visit?null:()=>fly(m?'book':'target',art)
@@ -1131,7 +1200,7 @@ function garden(node,k){
  if(!m)node.querySelectorAll('[data-k]').forEach(b=>{b.classList.toggle('chosen',b.dataset.k===k);b.onclick=()=>garden(node,b.dataset.k)})
  const list=q('.planetList')
  if(m){
- q('.caption').textContent='插旗 '+routes.filter(r=>r.flag).length+' / 7 · 已学 '+study.state.learned.length+' 张'
+ q('.caption').textContent='插旗 '+routes.filter(r=>r.flag).length+' / 7 · 点灯 '+routes.reduce((n,r)=>n+r.lit,0)+' 盏'
  subjects.forEach((name,i)=>{
  const row=doc.createElement('button');row.className='zone';row.dataset.peak=i
  const r=routes[i]
@@ -1207,7 +1276,7 @@ function renderAccount(d,s){
  <div class="profileName" id="who"></div><div class="profileSig" id="bio"></div><button class="profileEdit" onclick="profile()">编辑资料</button></div>
  <div style="text-align:center;margin:15px auto"><button class="action" onclick="${visitor?"bridge.classic('login')":'bridge.logout()'}">${visitor?'邮箱登录 / 注册':'退出登录'}</button></div><div class="progressPair">
  <button class="mini" onclick="run('lobby')"><b>森の惑星</b><strong>${trees} <span>棵树</span></strong><small>答对 ${s.right} / ${s.total} 题</small></button>
- <button class="mini" onclick="learn('alps')"><b>山の惑星</b><strong>${flags} / 7 <span>插旗</span></strong><small>学完 ${study.state.learned.length} · 背完 ${study.state.mastered.length}</small></button>
+ <button class="mini" onclick="learn('alps')"><b>山の惑星</b><strong>${flags} / 7 <span>插旗</span></strong><small>点灯 ${routes.reduce((n,r)=>n+r.lit,0)} 盏</small></button>
  </div>
  <section class="port">
  <div class="transferPair"><button onclick="backup()">${accountSVG('<path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/>')}导出进度</button><button onclick="el('importer').click()">${accountSVG('<path d="M12 16V4M7 9l5-5 5 5M4 16v5h16v-5"/>')}导入进度</button></div>
@@ -1248,28 +1317,28 @@ async function readResults(files){
  if(v!==1||!p||typeof p.name!=='string'||!Number.isSafeInteger(q.right)||q.right<0||!Array.isArray(q.target.trees)||!Array.isArray(q.rand.trees)||!Array.isArray(b.mastered)||!Array.isArray(b.learned||[]))throw Error()
  const cards=new Set(study.cards.map(c=>c.id))
  const count=list=>new Set(list.filter(id=>cards.has(id))).size
- next.push({name:p.name.slice(0,18),avatar:p.avatar,scores:[[q.right,q.target.trees.length+q.rand.trees.length],[count(b.learned||[]),count(b.mastered)]]})
+ next.push({name:p.name.slice(0,18),avatar:p.avatar,scores:[[q.right,q.target.trees.length+q.rand.trees.length],mountainScore(b.learned,b.mastered)]})
  }
  }catch{popup('无法读取成绩','请选择本系统导出的双星进度 JSON 文件。');return}
  if(next.length){comparison=next;renderRank(el('detail'),forest.S)}
 }
+function mountainScore(learned,mastered){const subj=new Map(study.cards.map(c=>[c.id,c.subject])),done=subjects.map(()=>0),mast=subjects.map(()=>0),seen=new Set();for(const id of [...(learned||[]),...(mastered||[])]){if(seen.has(id)||!subj.has(id))continue;seen.add(id);done[subjects.indexOf(subj.get(id))]++}for(const id of new Set(mastered||[]))if(subj.has(id))mast[subjects.indexOf(subj.get(id))]++;return[done.reduce((n,d,i)=>n+Math.min(lampTotal(i),Math.floor(d/5)),0),mast.filter((d,i)=>d>=counts[i]).length]}
 function renderRank(d,s){
  loadCloud(d,s)
  const mountain=selectedPlanet===1,mode=sortModes[selectedPlanet]
- const metrics=mountain?['学完','背完']:['答对','种树']
- const player=mountain?[study.state.learned.length,study.state.mastered.length]:[s.right,s.target.trees.length+s.rand.trees.length]
- const units=mountain?['张','张']:['题','棵']
+ const metrics=mountain?['点灯','插旗']:['答对','种树']
+ const player=mountain?mountainScore(study.state.learned,study.state.mastered):[s.right,s.target.trees.length+s.rand.trees.length]
+ const units=mountain?['盏','面']:['题','棵']
  const qid=q=>{let h=0;for(let i=0;i<q.q.length;i++)h=(h*31+q.q.charCodeAt(i))>>>0;return 'q'+h}
- const cloudBoard=cloudRows&&cloudRows.length?cloudRows.map(r=>{const self=r.id===bridge.id;return{label:r.nickname||'学员',avatar:self?person.avatar:(r.avatar||r.avatar_url||'🌲'),score:mountain?(self?player:(()=>{const st=(r.progress&&r.progress.__study)||{};const valid=new Set(study.cards.map(c=>c.id));const cnt=a=>new Set((a||[]).filter(id=>valid.has(id))).size;return[cnt(st.learned),cnt(st.mastered)]})()):[Math.max(r.total_correct||0,self?player[0]:0),Math.max(r.trees||0,self?player[1]:0)],self,cloud:r}}):null
+ const cloudBoard=cloudRows&&cloudRows.length?cloudRows.map(r=>{const self=r.id===bridge.id;return{label:r.nickname||'学员',avatar:self?person.avatar:(r.avatar||r.avatar_url||'🌲'),score:mountain?(self?player:(()=>{const st=(r.progress&&r.progress.__study)||{};return mountainScore(st.learned,st.mastered)})()):[Math.max(r.total_correct||0,self?player[0]:0),Math.max(r.trees||0,self?player[1]:0)],self,cloud:r}}):null
  const rows=classBoard?[...(cloudBoard||[{label:person.name,avatar:person.avatar,score:player,self:true}]),...(cloudBoard&&!cloudBoard.some(r=>r.self)?[{label:person.name,avatar:person.avatar,score:player,self:true}]:[]),...comparison.map(p=>({label:p.name,avatar:p.avatar,score:p.scores[selectedPlanet],comp:p}))]:mountain?subjects.map((label,i)=>{
- const earned=study.cards.filter(c=>c.subject===label&&routes[i].done.has(c.id)).length
- return {label,info:rangeName(i),score:[earned,stats[i]],total:counts[i]}
+ return {label,info:rangeName(i),score:[routes[i].lit,routes[i].flag?1:0],total:[lampTotal(i),1]}
  }):Object.entries(forest.SPECIES).map(([label,sp])=>{
  const qs=forest.QUESTIONS.filter(q=>q.l1===label)
  return {label,info:sp.name,score:[qs.filter(q=>s.target.qCorrect[qid(q)]).length,s.target.trees.filter(t=>t.l1===label).length],total:qs.length}
  })
  if(!classBoard&&!mountain)rows.push({label:'随机刷题',info:'卫星',score:[s.rand.correct,s.rand.trees.length],total:s.rand.answered})
- rows.sort((a,b)=>b.score[mode]-a.score[mode])
+ rows.sort((a,b)=>b.score[mode]-a.score[mode]||b.score[1-mode]-a.score[1-mode])
  const tabs=(arr,n,kind)=>arr.map((v,i)=>'<button data-'+kind+'="'+i+'" aria-pressed="'+(i===n)+'">'+v+'</button>').join('')
  let place=0
  d.innerHTML=`<section class="boards"><h2>${icon('rank')}排行榜</h2>
@@ -1278,11 +1347,11 @@ function renderRank(d,s){
  <div class="boardHeader"><div class="boardScope"><button aria-pressed="true">同学榜</button></div><div class="metricTabs">${tabs(metrics.map(m=>''+m+'数'),mode,'sort')}</div></div>
  ${rows.map((r,i)=>{
  const score=r.score[mode]
- if(!i||score!==rows[i-1].score[mode])place=i+1
+ if(!i||score!==rows[i-1].score[mode]||r.score[1-mode]!==rows[i-1].score[1-mode])place=i+1
  if(classBoard)return '<div class="rankRow"><span class="rankNo '+(place<=3&&rows.length>1?'medal':'')+'" data-n="'+place+'">'+(rows.length>1?place:'–')+'</span><button class="student" aria-label="参观星球"><span class="badgeFace"></span><span class="studentName"></span>'+(r.self?'<small>我</small>':'')+'<small>🌍 看星球</small></button><div class="rankValue">'+score+' '+units[mode]+'</div></div>'
- return '<div class="rankRow"><span data-n="'+place+'" class="rankNo '+(place<=3&&score?'medal':'')+'">'+(score?place:'–')+'</span><div class="rankLabel">'+r.label+'<small>'+r.info+'</small></div><div class="rankValue">'+score+(mountain||!mode?' / '+r.total:'')+' '+units[mode]+'</div></div>'
+ return '<div class="rankRow"><span data-n="'+place+'" class="rankNo '+(place<=3&&score?'medal':'')+'">'+(score?place:'–')+'</span><div class="rankLabel">'+r.label+'<small>'+r.info+'</small></div><div class="rankValue">'+score+(mountain||!mode?' / '+(Array.isArray(r.total)?r.total[mode]:r.total):'')+' '+units[mode]+'</div></div>'
  }).join('')}
- ${classBoard?'':'<p class="rankNote">'+(mountain?'按各板块完成的卡片数排序':'定向题按答对的不同题目计数，随机题按答对次数计数')+'</p>'}</section>`
+ ${mountain?'<p class="rankNote">点灯数为主排序，插旗数为次排序 · 每学/背完 5 张卡点 1 盏灯，整峰背完插 1 面旗</p>':classBoard?'':'<p class="rankNote">定向题按答对的不同题目计数，随机题按答对次数计数</p>'}</section>`
  if(classBoard){
  d.querySelectorAll('.student').forEach((node,i)=>{node.querySelector('.studentName').textContent=rows[i].label;drawAvatar(node.querySelector('.badgeFace'),rows[i].avatar);node.onclick=()=>{visitRow=rows[i];go('visit')}})
  }
@@ -1294,8 +1363,8 @@ function renderVisit(d,s){
  visiting=true
  const r=visitRow||{label:person.name,avatar:person.avatar,self:true}
  const species=Object.keys(forest.SPECIES)
- let target=[],rand=[],correct=0,totalTrees=0,learned=null,mastered=null
- if(r.self){target=s.target.trees;rand=s.rand.trees;correct=s.right;totalTrees=target.length+rand.length;learned=study.state.learned.length;mastered=study.state.mastered.length}
+ let target=[],rand=[],correct=0,totalTrees=0,lit=null,flags=null
+ if(r.self){target=s.target.trees;rand=s.rand.trees;correct=s.right;totalTrees=target.length+rand.length;[lit,flags]=mountainScore(study.state.learned,study.state.mastered)}
  else if(r.cloud){
   const p=r.cloud.progress||{}
   const OLD_L1={'战略':'戦略','组织':'組織','市场':'市場','高阶理论':'高階理論','发展理论':'発展理論','文献阅读·统计学基础':'文献・統計'};
@@ -1304,26 +1373,27 @@ function renderVisit(d,s){
   correct=r.cloud.total_correct||0;totalTrees=Math.max(r.cloud.trees||0,target.length+rand.length)
   const vst=p.__study||{},validIds=new Set(study.cards.map(c=>c.id))
   const vdone=new Set([...(vst.learned||[]),...(vst.mastered||[])].filter(id=>validIds.has(id)))
-  learned=new Set((vst.learned||[]).filter(id=>validIds.has(id))).size
-  mastered=new Set((vst.mastered||[]).filter(id=>validIds.has(id))).size
+  [lit,flags]=mountainScore(vst.learned,vst.mastered)
+  const vmast=new Set((vst.mastered||[]).filter(id=>validIds.has(id)))
   r.__visitLit=subjects.map((name,i)=>Math.min(lampTotal(i),Math.floor(study.cards.filter(c=>c.subject===name&&vdone.has(c.id)).length/5)))
+  r.__visitFlag=subjects.map((name,i)=>study.cards.filter(c=>c.subject===name&&vmast.has(c.id)).length>=counts[i])
   for(let i=target.length+rand.length;i<totalTrees;i++)target.push({l1:species[i%species.length],born:i})
  }else if(r.comp){
-  correct=r.comp.scores[0][0];totalTrees=r.comp.scores[0][1];learned=r.comp.scores[1][0];mastered=r.comp.scores[1][1]
+  correct=r.comp.scores[0][0];totalTrees=r.comp.scores[0][1];lit=r.comp.scores[1][0];flags=r.comp.scores[1][1]
   for(let i=0;i<totalTrees;i++)target.push({l1:species[i%species.length],born:i})
  }
  d.innerHTML=`<section class="boards"><h2>${icon('rank')}参观星球</h2>
  <div class="myResult"><div class="badgeFace"></div><div class="rankUser"><strong></strong><small>只读参观 · 不影响你的进度</small></div><div class="rankTotals">种树 ${totalTrees} 棵<small>答对 ${correct} 题</small></div></div>
  <div id="visitWorlds"></div>
- ${learned==null?'':'<p class="rankNote">山星已学 '+learned+' 张 · 背完 '+mastered+' 张</p>'}
+ ${lit==null?'':'<p class="rankNote">山星点灯 '+lit+' 盏 · 插旗 '+flags+' 面</p>'}
  <div class="localCompare"><button class="action" id="visitBack">‹ 返回排行榜</button></div></section>`
  drawAvatar(d.querySelector('.badgeFace'),r.avatar);d.querySelector('.rankUser strong').textContent=r.label
  el('visitBack').onclick=()=>go('rank')
  const ownTarget=s.target.trees,ownRand=s.rand.trees,ownRoutes=routes.slice()
  s.target.trees=target;s.rand.trees=rand
- if(!r.self)for(let i=0;i<7;i++)routes[i]={...ownRoutes[i],lit:(r.__visitLit?r.__visitLit[i]:0),flag:(r.__visitLit?r.__visitLit[i]>=lampTotal(i):false)}
+ if(!r.self)for(let i=0;i<7;i++)routes[i]={...ownRoutes[i],lit:(r.__visitLit?r.__visitLit[i]:0),flag:(r.__visitFlag?r.__visitFlag[i]:false)}
  const box=el('visitWorlds')
- box.append(world('f',{sub:'森星 '+target.length+' 棵 · 卫星 '+rand.length+' 棵'}),world('y',{sub:learned==null?'':'已学 '+learned+' 张 · 背完 '+mastered+' 张'}))
+ box.append(world('f',{sub:'森星 '+target.length+' 棵 · 卫星 '+rand.length+' 棵'}),world('y',{sub:lit==null?'':'点灯 '+lit+' 盏 · 插旗 '+flags+' 面'}))
  s.target.trees=ownTarget;s.rand.trees=ownRand
  for(let i=0;i<7;i++)routes[i]=ownRoutes[i]
 }
@@ -1414,7 +1484,7 @@ window.__applyCloudSync=function(cloudStudy,cloudPrefs){
  else if(stack.at(-1)==='book'){const bd=el('book').contentDocument;const av=bd&&bd.getElementById('view-alps');if(av&&!av.classList.contains('hidden')&&study.tab)study.tab('alps')}
 }
 function loadFrame(id,source){return new Promise(resolve=>{el(id).onload=resolve;el(id).srcdoc=source.replace("</head>",()=>el("fonts").outerHTML+"</head>")})}
-Promise.all([fetch('planets-book.html?v=2026-12-18.38').then(r=>r.text()).then(t=>loadFrame('book',t)),fetch('planets-quiz.html?v=2026-12-18.38').then(r=>r.text()).then(t=>loadFrame('quiz',t))]).then(()=>{
+Promise.all([fetch('planets-book.html?v=2026-12-18.39').then(r=>r.text()).then(t=>loadFrame('book',t)),fetch('planets-quiz.html?v=2026-12-18.39').then(r=>r.text()).then(t=>loadFrame('quiz',t))]).then(()=>{
  study=el('book').contentWindow.study;forest=el('quiz').contentWindow.forest
  matchQuestions();refresh();requestAnimationFrame(animate);document.documentElement.classList.add('booted');bridge.ready()
 }).catch(e=>{console.error(e);bridge.fail();popup('载入失败','请用 Chrome 或 Safari 打开下载的完整网页。')})

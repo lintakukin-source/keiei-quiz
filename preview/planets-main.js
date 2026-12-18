@@ -1364,7 +1364,7 @@ async function readResults(files){
  }catch{popup('无法读取成绩','请选择本系统导出的双星进度 JSON 文件。');return}
  if(next.length){comparison=next;renderRank(el('detail'),forest.S)}
 }
-function mountainScore(learned,mastered){const subj=new Map(study.cards.map(c=>[c.id,c.subject])),done=subjects.map(()=>0),mast=subjects.map(()=>0),seen=new Set();for(const id of [...(learned||[]),...(mastered||[])]){if(seen.has(id)||!subj.has(id))continue;seen.add(id);done[subjects.indexOf(subj.get(id))]++}for(const id of new Set(mastered||[]))if(subj.has(id))mast[subjects.indexOf(subj.get(id))]++;return[done.reduce((n,d,i)=>n+Math.min(lampTotal(i),Math.floor(d/5)),0),mast.filter((d,i)=>d>=counts[i]).length]}
+function mountainScore(learned,mastered){const subj=new Map(study.cards.map(c=>[c.id,c.subject])),done=subjects.map(()=>0),mast=subjects.map(()=>0),seen=new Set();for(const id of [...(Array.isArray(learned)?learned:[]),...(Array.isArray(mastered)?mastered:[])]){if(seen.has(id)||!subj.has(id))continue;seen.add(id);done[subjects.indexOf(subj.get(id))]++}for(const id of new Set(Array.isArray(mastered)?mastered:[]))if(subj.has(id))mast[subjects.indexOf(subj.get(id))]++;return[done.reduce((n,d,i)=>n+Math.min(lampTotal(i),Math.floor(d/5)),0),mast.filter((d,i)=>d>=counts[i]).length]}
 function renderRank(d,s){
  loadCloud(d,s)
  const mountain=selectedPlanet===1,mode=sortModes[selectedPlanet]
@@ -1410,13 +1410,13 @@ function renderVisit(d,s){
  else if(r.cloud){
   const p=r.cloud.progress||{}
   const OLD_L1={'战略':'戦略','组织':'組織','市场':'市場','高阶理论':'高階理論','发展理论':'発展理論','文献阅读·统计学基础':'文献・統計'};
-  target=((p.target&&p.target.trees)||[]).map(x=>x&&({...x,l1:OLD_L1[x.l1]||x.l1})).filter(x=>x&&species.includes(x.l1)).map((x,i)=>({l1:x.l1,born:x.born||i}))
-  rand=((p.rand&&p.rand.trees)||[]).map(x=>({lv:Math.min(5,Math.max(0,x&&x.lv||0))}))
-  correct=r.cloud.total_correct||0;totalTrees=Math.max(r.cloud.trees||0,target.length+rand.length)
+  target=(Array.isArray(p.target&&p.target.trees)?p.target.trees:[]).map(x=>x&&({...x,l1:OLD_L1[x.l1]||x.l1})).filter(x=>x&&species.includes(x.l1)).map((x,i)=>({l1:x.l1,born:x.born||i}))
+  rand=(Array.isArray(p.rand&&p.rand.trees)?p.rand.trees:[]).map(x=>({lv:Math.min(5,Math.max(0,x&&x.lv||0))}))
+  correct=r.cloud.total_correct||0;totalTrees=Math.min(600,Math.max(r.cloud.trees||0,target.length+rand.length))
   const vst=p.__study||{},validIds=new Set(study.cards.map(c=>c.id))
-  const vdone=new Set([...(vst.learned||[]),...(vst.mastered||[])].filter(id=>validIds.has(id)))
-  [lit,flags]=mountainScore(vst.learned,vst.mastered)
-  const vmast=new Set((vst.mastered||[]).filter(id=>validIds.has(id)))
+  const vdone=new Set([...(Array.isArray(vst.learned)?vst.learned:[]),...(Array.isArray(vst.mastered)?vst.mastered:[])].filter(id=>validIds.has(id)))
+  ;[lit,flags]=mountainScore(vst.learned,vst.mastered)
+  const vmast=new Set((Array.isArray(vst.mastered)?vst.mastered:[]).filter(id=>validIds.has(id)))
   r.__visitLit=subjects.map((name,i)=>Math.min(lampTotal(i),Math.floor(study.cards.filter(c=>c.subject===name&&vdone.has(c.id)).length/5)))
   r.__visitFlag=subjects.map((name,i)=>study.cards.filter(c=>c.subject===name&&vmast.has(c.id)).length>=counts[i])
   for(let i=target.length+rand.length;i<totalTrees;i++)target.push({l1:species[i%species.length],born:i})
@@ -1526,7 +1526,7 @@ window.__applyCloudSync=function(cloudStudy,cloudPrefs){
  else if(stack.at(-1)==='book'){const bd=el('book').contentDocument;const av=bd&&bd.getElementById('view-alps');if(av&&!av.classList.contains('hidden')&&study.tab)study.tab('alps')}
 }
 function loadFrame(id,source){return new Promise(resolve=>{el(id).onload=resolve;el(id).srcdoc=source.replace("</head>",()=>el("fonts").outerHTML+"</head>")})}
-Promise.all([fetch('planets-book.html?v=2026-12-18.40').then(r=>r.text()).then(t=>loadFrame('book',t)),fetch('planets-quiz.html?v=2026-12-18.40').then(r=>r.text()).then(t=>loadFrame('quiz',t))]).then(()=>{
+Promise.all([fetch('planets-book.html?v=2026-12-18.41').then(r=>r.text()).then(t=>loadFrame('book',t)),fetch('planets-quiz.html?v=2026-12-18.41').then(r=>r.text()).then(t=>loadFrame('quiz',t))]).then(()=>{
  study=el('book').contentWindow.study;forest=el('quiz').contentWindow.forest
  matchQuestions();refresh();requestAnimationFrame(animate);document.documentElement.classList.add('booted');bridge.ready()
 }).catch(e=>{console.error(e);bridge.fail();popup('载入失败','请用 Chrome 或 Safari 打开下载的完整网页。')})

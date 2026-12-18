@@ -88,7 +88,7 @@ rows.map(r=>'<div class="mRow"><div class="mIco">'+r[0]+'</div><div><b>'+r[1]+"<
 document.getElementById("mRedeem").onclick=()=>{const r=redeem(document.getElementById("mCode").value);
 document.getElementById("mRedeemMsg").textContent=r.msg;if(r.ok)setTimeout(openMember,900)}}
 const MOMENTS="备考经营学挖到一个宝藏网站「経営の惑星」🌲刷题答对就种树，森林越学越茂盛；知识卡按框架整理好，背诵还有有声提问。战略、组织、市场免费学，排行榜还能和同学比进度。考经营学的同学可以试试，链接放评论区。";
-const XHS="文案灵感：+++。\n必须带标签：#经营学 #经营学大学院 #日本经营学 #日本经营学大学院 #日本考学 #日本大学院";
+const XHS="文案灵感：\u3010上瘾的点\u3011+\u3010功能\u3011+\u3010感想\u3011+\u3010推荐\u3011。\n必须带标签：#经营学 #经营学大学院 #日本经营学 #日本经营学大学院 #日本考学 #日本大学院";
 function openReferral(){overlay("<h3>免费得会员</h3><p style='text-align:center;color:#8fa6c4;font-size:12px'>分享你的真实体验，截图发开发者审核</p>"+
 '<div class="mCard"><div class="mHead"><b>📱 朋友圈</b><span class="mBadge">得1个月会员</span></div>'+
 '<div class="mCopy">'+esc(MOMENTS)+'</div><button class="mBtn" id="mCopyMoments">复制文案</button>'+

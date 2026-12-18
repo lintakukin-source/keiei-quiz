@@ -31,7 +31,7 @@
 .mLock .mHead b{color:#e8b64c}.mLock p{font-size:13px;color:#c7d5ea;line-height:1.7;margin:6px 0 10px}
 .mLock .cnt{font-size:11px;color:#8fa6c4}
 .mBanner{background:#2a2110;border:1px solid #e8b64c;color:#ffefcd;border-radius:12px;padding:10px 12px;font-size:13px;margin:12px auto;max-width:460px;text-align:center;font-family:system-ui}
-.mEntry{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px auto;max-width:460px;width:100%;box-sizing:border-box}
+.mEntry{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin:14px auto;max-width:460px;width:100%;box-sizing:border-box}
 .mEntry button{background:#10233f;color:#dbe6f5;border:1px solid #27456e;border-radius:14px;padding:14px 8px;font-size:15px;cursor:pointer;position:relative;min-height:56px;display:flex;align-items:center;justify-content:center;gap:6px;text-align:center;box-sizing:border-box}
 .mDot{position:absolute;top:-4px;right:-4px;background:#ff5c7a;color:#fff;border-radius:99px;font-size:10px;min-width:16px;height:16px;line-height:16px;padding:0 4px}
 .mMail{border-bottom:1px solid rgba(255,255,255,.08);padding:12px 2px;cursor:pointer}
@@ -55,3 +55,8 @@
 
 .mPrice.mPlan{cursor:pointer}
 .mPrice.sel{border:1.5px solid #e8b64c;background:#2a2110;box-shadow:0 0 0 1px #e8b64c inset}
+
+.mEntry button{font-size:14px;padding:14px 4px}
+#mActivityBtn{display:block;margin:10px 0 0 auto;background:linear-gradient(165deg,#2a2110,#10233f);color:#ffefcd;border:1.5px solid #e8b64c;border-radius:99px;padding:8px 20px;font-size:14px;font-weight:800;cursor:pointer;font-family:system-ui;box-shadow:0 4px 16px rgba(232,182,76,.25)}
+#news[hidden]+#mActivityBtn{display:none}
+.mGreyBadge{background:#3a4a63;color:#b9c7dd}

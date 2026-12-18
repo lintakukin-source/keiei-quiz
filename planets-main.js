@@ -467,24 +467,53 @@ function station(){
  ball('#cbb393',0,.0002,0,r,.002,r)
  }
  const trees=forest.S.rand.trees
- const satUsed=[]
+ /* 卫星种树（v.40 时代成林）：随机答对5题种1棵，树种按累计答对解锁六级、旧树保留出生树种。
+    排列按解锁时代成片：六个时代六片林区绕卫星分布如年轮地层，同树种聚成一簇、新时代在新区域成片，
+    不与旧树种混撒；避让空间站与异时代林心，疏密有致，老树大新树小，树冠随总量缩放不遮挡成坨。
+    确定性种子（时代+该时代序号），同一账号每次一致、新树不挪旧树，参观页同算法。 */
+ const eraCenters=[[-.55,.18],[.62,-.40],[1.78,.26],[2.92,-.28],[-2.28,.34],[-1.35,-.78]] // 雾铃芽→棱晶珊瑚→浮云伞菇→千年古树→樱花神木→世界树
+ const eraC=eraCenters.map(c=>vec(c[0],c[1])),stationV=vec(0,.77)
+ const satUsed=[],eraClusters=eraCenters.map(()=>[]),eraOrds=eraCenters.map(()=>0)
  for(let j=0;j<trees.length;j++){
- /* 卫星种树（v.39）：沿赤道带均匀分布不堆叠，避让空间站，老树大新树小 */
+ const lv0=Math.max(0,Math.min(5,trees[j].lv||0)),ord=eraOrds[lv0]++
+ let ls=(1357911+Math.imul(lv0+1,99991)+Math.imul(ord+1,104729))>>>0
+ const lr=()=>{ls=(Math.imul(ls,1664525)+1013904223)>>>0;return ls/4294967296}
+ const C=eraC[lv0],east=new V(0,1,0).cross(C).normalize(),north=C.clone().cross(east).normalize()
+ const ringR=Math.min(1.05,.105*Math.sqrt(ord+1)) // 林子随该时代树数由内向外扩张
  let satBest=null
- for(let k=0;k<90;k++){
-  const a=j*2.39996+.48+k*.53
-  const base=.62*(((j*.618034)%1)*2-1)
-  const b=Math.max(-.68,Math.min(.68,base+(k?sin(k*2.4)*.2:0)))
-  const v=vec(a,b)
-  if(v.distanceTo(vec(0,.77))<.46)continue
-  let nearest=9;for(const u of satUsed)nearest=Math.min(nearest,v.distanceTo(u))
-  if(nearest<.3&&k<70)continue
-  const score=Math.min(nearest,.75)-abs(abs(b)-.38)*.35-k*.001
-  if(!satBest||score>satBest.score)satBest={a,b,v,score}
+ for(let round=0;round<5&&!satBest;round++){
+  const minGap=[.17,.145,.12,.095,.07][round],coreKeep=[.42,.42,.38,.30,.22][round],stationKeep=[.52,.52,.48,.46,.42][round]
+  for(let k=0;k<130;k++){
+   let ox,oy;const pick=lr()
+   if(ord>0&&pick<.5){ // 林缘扩张：长在同树种已有树旁，成簇不混撒
+    const p=eraClusters[lv0][Math.floor(lr()*eraClusters[lv0].length)],ang=lr()*tau,gap=.16+lr()*.1
+    ox=p.ox+cos(ang)*gap;oy=p.oy+sin(ang)*gap
+   }else if(pick<.85){ // 黄金角螺旋：该时代林子一圈圈长
+    const ang=ord*2.39996+lv0*1.31+(lr()-.5)*.8,r=ringR*(.8+lr()*.4)
+    ox=cos(ang)*r;oy=sin(ang)*r*.88
+   }else{ // 林区内补点，填疏漏
+    const ang=lr()*tau,r=ringR*Math.sqrt(lr())*1.1
+    ox=cos(ang)*r;oy=sin(ang)*r*.88
+   }
+   const v=C.clone().addScaledVector(east,ox).addScaledVector(north,oy).normalize()
+   if(v.distanceTo(stationV)<stationKeep)continue // 避让空间站
+   if(eraC.some((c,o)=>o!==lv0&&v.distanceTo(c)<coreKeep))continue // 不侵入异时代林心
+   let nearestSame=9,score=lr()*.03,bad=false
+   for(const u of satUsed){
+    const d=v.distanceTo(u.v);if(d<minGap){bad=true;break}
+    if(u.lv===lv0&&d<nearestSame)nearestSame=d
+    if(d<.34)score-=(.34-d)*(u.lv===lv0?1.2:4) // 疏密有致，同类可近、异类强避让
+   }
+   if(bad)continue
+   score-=abs(Math.hypot(ox,oy/.88)-ringR)*1.2 // 贴合林子当前半径，不孤悬远处
+   if(ord>0)score-=abs(nearestSame-.21)*.9+(nearestSame>.42?(nearestSame-.42)*2:0)
+   if(!satBest||score>satBest.score)satBest={v,ox,oy,score}
+  }
  }
- const a=satBest?satBest.a:j*2.39996+.48,b=satBest?satBest.b:0
- satUsed.push(vec(a,b));anchor(a,b,.345)
- const sp=forest.LEVELS[trees[j].lv],size=Math.min(1,Math.sqrt(52/trees.length))*(0.82+trees[j].lv*0.17)*(1.1-.32*j/(j+14)) // 等级越高树越大，老树大新树小
+ if(!satBest)satBest={v:C.clone(),ox:0,oy:0,score:0}
+ satUsed.push({v:satBest.v,lv:lv0});eraClusters[lv0].push(satBest)
+ anchor(Math.atan2(satBest.v.x,satBest.v.z),Math.asin(Math.max(-1,Math.min(1,satBest.v.y))),.345)
+ const sp=forest.LEVELS[lv0],size=Math.min(1,Math.sqrt(46/Math.max(1,trees.length)))*(.78+lv0*.13)*(1.08-.3*ord/(ord+10)) // 等级越高树越大、老树大新树小，树冠随总量缩放
  ball('#79472c',0,.021*size,0,.009*size,.028*size,.009*size)
  const lv=trees[j].lv
  if(lv===0){ // 雾铃芽:弯茎+垂铃花+暖光铃芯
@@ -1484,7 +1513,7 @@ window.__applyCloudSync=function(cloudStudy,cloudPrefs){
  else if(stack.at(-1)==='book'){const bd=el('book').contentDocument;const av=bd&&bd.getElementById('view-alps');if(av&&!av.classList.contains('hidden')&&study.tab)study.tab('alps')}
 }
 function loadFrame(id,source){return new Promise(resolve=>{el(id).onload=resolve;el(id).srcdoc=source.replace("</head>",()=>el("fonts").outerHTML+"</head>")})}
-Promise.all([fetch('planets-book.html?v=2026-12-18.39').then(r=>r.text()).then(t=>loadFrame('book',t)),fetch('planets-quiz.html?v=2026-12-18.39').then(r=>r.text()).then(t=>loadFrame('quiz',t))]).then(()=>{
+Promise.all([fetch('planets-book.html?v=2026-12-18.40').then(r=>r.text()).then(t=>loadFrame('book',t)),fetch('planets-quiz.html?v=2026-12-18.40').then(r=>r.text()).then(t=>loadFrame('quiz',t))]).then(()=>{
  study=el('book').contentWindow.study;forest=el('quiz').contentWindow.forest
  matchQuestions();refresh();requestAnimationFrame(animate);document.documentElement.classList.add('booted');bridge.ready()
 }).catch(e=>{console.error(e);bridge.fail();popup('载入失败','请用 Chrome 或 Safari 打开下载的完整网页。')})

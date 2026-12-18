@@ -40,3 +40,15 @@
 .mBar{height:8px;background:#10233f;border-radius:99px;overflow:hidden;margin:4px 0 10px}
 .mBar i{display:block;height:100%;background:#e8b64c}
 .mTag{font-size:11px;color:#8fa6c4}
+.mTabs{display:flex;gap:8px;margin:10px 0 2px}
+.mTab{flex:1;background:#10233f;color:#dbe6f5;border:1px solid #27456e;border-radius:10px;padding:10px;font-weight:700;cursor:pointer}
+.mTab.on{background:#e8b64c;color:#3a2c10;border-color:#e8b64c}
+.mGrid4{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:6px;text-align:center;margin-top:12px}
+.mStat{background:#0c1d36;border:1px solid #27456e;border-radius:12px;padding:10px 2px}
+.mStat b{font-size:18px;color:#ffefcd;display:block}.mStat small{font-size:10px;color:#8fa6c4}
+.mLine{font-size:13px;color:#dbe6f5;line-height:1.9;margin-top:4px}
+.mWeak{border-top:1px solid rgba(255,255,255,.07);padding:8px 0;font-size:13px;color:#dbe6f5;line-height:1.7}
+.mBtn.mMini{width:auto;padding:3px 12px;font-size:12px;margin-top:4px}
+.mChip{background:#10233f;color:#dbe6f5;border:1px solid #27456e;border-radius:8px;padding:3px 10px;cursor:pointer;font-size:12px}
+.mChip.on{background:#e8b64c;color:#3a2c10;border-color:#e8b64c;font-weight:700}
+.mNum{width:56px;background:#071329;border:1px solid #27456e;border-radius:8px;color:#fff;padding:5px}

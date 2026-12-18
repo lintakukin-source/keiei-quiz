@@ -1242,7 +1242,7 @@ function profile(){
  }
 }
 const classBoard=true;let comparison=[],cloudRows=null,cloudAt=0,cloudLoading=false
-function loadCloud(d,s){if(cloudLoading||!bridge.leaderboard||Date.now()-cloudAt<30000)return;cloudLoading=true;bridge.leaderboard().then(r=>{cloudRows=r&&r.rows||[];cloudAt=Date.now();const rc=el('regCount');if(rc&&r&&r.count!=null)rc.textContent='已注册 '+r.count+' 人';if(d&&screenName==='rank')renderRank(d,s)}).catch(()=>{}).finally(()=>cloudLoading=false)}
+function loadCloud(d,s){if(cloudLoading||!bridge.leaderboard||Date.now()-cloudAt<30000)return;cloudLoading=true;bridge.leaderboard().then(r=>{cloudRows=r&&r.rows||[];window.__memberBoard=cloudRows.map(x=>Object.assign({},x,{self:x.id===bridge.id}));cloudAt=Date.now();const rc=el('regCount');if(rc&&r&&r.count!=null)rc.textContent='已注册 '+r.count+' 人';if(d&&screenName==='rank')renderRank(d,s)}).catch(()=>{}).finally(()=>cloudLoading=false)}
 async function readResults(files){
  const next=[]
  try{

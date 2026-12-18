@@ -1,0 +1,42 @@
+/* 経営の惑星 会员系统预版本（不上线） */
+.mOverlay{position:fixed;inset:0;z-index:99990;background:rgba(4,12,26,.72);overflow:auto;padding:18px 12px;box-sizing:border-box;font-family:system-ui;color:#fff}
+.mSheet{max-width:460px;margin:auto;background:#071329;border:1px solid #27456e;border-radius:18px;padding:18px;box-sizing:border-box;position:relative}
+.mSheet h3{text-align:center;margin:6px 0 12px;font-size:18px}
+.mClose{position:absolute;right:12px;top:10px;background:#10233f;color:#dbe6f5;border:1px solid #27456e;border-radius:99px;width:32px;height:32px;font-size:16px;cursor:pointer}
+.mCard{background:linear-gradient(165deg,#132a4a,#0c1d36);border:1px solid #2c4d7d;border-radius:18px;padding:16px;box-shadow:0 12px 32px rgba(0,0,0,.35);margin-top:12px}
+.mBadge{background:#e8b64c;color:#3a2c10;font-size:11px;font-weight:800;border-radius:99px;padding:3px 10px}
+.mRow{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.07)}
+.mRow:last-child{border-bottom:0;padding-bottom:2px}
+.mIco{width:38px;height:38px;flex:none;border-radius:12px;background:rgba(232,182,76,.14);display:grid;place-items:center;font-size:18px}
+.mRow b{color:#e8b64c;font-size:14px}
+.mRow div div{font-size:13px;color:#c7d5ea;line-height:1.6;margin-top:2px}
+.mPrices{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;text-align:center;margin-top:12px}
+.mPrice{background:#10233f;border:1px solid #27456e;border-radius:12px;padding:10px 4px;font-size:13px}
+.mPrice.hot{background:#2a2110;border:1.5px solid #e8b64c}
+.mPrice small{display:block;color:#8fa6c4;font-size:10px;margin-top:3px;line-height:1.5}
+.mPrice.hot small{color:#d8c9a3}
+.mGold{color:#ffefcd}.mStrike{text-decoration:line-through;color:#8fa6c4;font-size:11px}
+.mQr{width:150px;height:150px;margin:10px auto;border-radius:10px;display:block;background:#fff}
+.mBtn{background:#e8b64c;border:0;border-radius:10px;padding:10px 14px;font-weight:800;color:#3a2c10;cursor:pointer;width:100%}
+.mBtn.red{background:#ff5c7a;color:#fff}
+.mInput{flex:1;box-sizing:border-box;background:#071329;border:1px solid #27456e;border-radius:8px;color:#fff;padding:9px;min-width:0}
+.mFlex{display:flex;gap:6px}.mFlex .mBtn{width:auto}
+.mSmall{font-size:11px;color:#8fa6c4;margin-top:10px;line-height:1.7}
+.mCopy{background:#071329;border:1px solid #27456e;border-radius:12px;padding:12px;margin:12px 0;font-size:13px;line-height:1.8;color:#dbe6f5}
+.mHead{display:flex;align-items:center;justify-content:space-between}
+.mHead b{color:#ffefcd;font-size:15px}
+.mRedCard{background:linear-gradient(165deg,#2a1622,#0c1d36);border-color:#5d2c44}
+.mRedBadge{background:#ff5c7a;color:#fff}
+.mLock{background:linear-gradient(165deg,#132a4a,#0c1d36);border:1px solid #2c4d7d;border-radius:14px;padding:14px;margin:10px 0;color:#dbe6f5;font-family:system-ui}
+.mLock .mHead b{color:#e8b64c}.mLock p{font-size:13px;color:#c7d5ea;line-height:1.7;margin:6px 0 10px}
+.mLock .cnt{font-size:11px;color:#8fa6c4}
+.mBanner{background:#2a2110;border:1px solid #e8b64c;color:#ffefcd;border-radius:12px;padding:10px 12px;font-size:13px;margin:12px auto;max-width:460px;text-align:center;font-family:system-ui}
+.mEntry{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:14px auto;max-width:460px}
+.mEntry button{background:#10233f;color:#dbe6f5;border:1px solid #27456e;border-radius:12px;padding:10px 14px;font-size:14px;cursor:pointer;position:relative}
+.mDot{position:absolute;top:-4px;right:-4px;background:#ff5c7a;color:#fff;border-radius:99px;font-size:10px;min-width:16px;height:16px;line-height:16px;padding:0 4px}
+.mMail{border-bottom:1px solid rgba(255,255,255,.08);padding:12px 2px;cursor:pointer}
+.mMail b{font-size:14px}.mMail small{color:#8fa6c4;display:block;margin-top:3px;line-height:1.6}
+.mMail.unread b::before{content:"● ";color:#ff5c7a;font-size:10px}
+.mBar{height:8px;background:#10233f;border-radius:99px;overflow:hidden;margin:4px 0 10px}
+.mBar i{display:block;height:100%;background:#e8b64c}
+.mTag{font-size:11px;color:#8fa6c4}

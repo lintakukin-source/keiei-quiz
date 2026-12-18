@@ -198,13 +198,17 @@ if(!S.seen||typeof S.seen!=="object")S.seen={};
    结束本轮或完成一轮时清除，下次进入重新开始。 */
 let chosen=null,lastPlant="";
 const SESSION_KEY="keieiQuizSession.v1@"+(()=>{try{return parent.bridge.id}catch(e){return "local"}})();
+document.addEventListener("visibilitychange",()=>{if(document.hidden)persistSession()});
+window.addEventListener("pagehide",()=>persistSession());
 function persistSession(){try{if(!mode||!queue.length)return;
 localStorage.setItem(SESSION_KEY,JSON.stringify({v:1,mode:mode,reviewMode:!!reviewMode,
 queueIds:queue.map(qid),idx:idx,sessionRight:sessionRight,sessionTotal:sessionTotal,
 answered:!!answered,chosen:chosen,plant:lastPlant,ts:Date.now()}))}catch(e){}}
-function clearSession(){try{localStorage.removeItem(SESSION_KEY)}catch(e){}}
+let adoptedKey=null;
+function clearSession(){try{localStorage.removeItem(SESSION_KEY);if(adoptedKey)localStorage.removeItem(adoptedKey)}catch(e){}}
 function loadSession(){try{
-const s=JSON.parse(localStorage.getItem(SESSION_KEY)||"null");
+let s=JSON.parse(localStorage.getItem(SESSION_KEY)||"null");
+if(!s){let best=null;for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.indexOf("keieiQuizSession.v1@")===0){try{const v=JSON.parse(localStorage.getItem(k)||"null");if(v&&(!best||(v.ts||0)>(best.v.ts||0)))best={k:k,v:v}}catch(e){}}}if(best){s=best.v;adoptedKey=best.k}}
 if(!s||s.v!==1||(s.mode!=="random"&&s.mode!=="target")||!Array.isArray(s.queueIds)
 ||!s.queueIds.length||s.queueIds.length>3000)return null;
 if(Date.now()-(s.ts||0)>7*864e5)return null;
@@ -214,10 +218,11 @@ if(!Number.isInteger(s.idx)||s.idx<0||s.idx>=qs.length)return null;
 if(![s.sessionRight,s.sessionTotal].every(n=>Number.isInteger(n)&&n>=0))return null;
 return Object.assign({},s,{queue:qs})}catch(e){return null}}
 function resumeSession(kind){
-const want=kind==="random"?"random":kind==="target"?"target":null;if(!want)return false;
-if(mode===want&&queue.length){$("setup").style.display="none";$("quiz").style.display="";stats();return true}
+const want=kind==="random"?"random":kind==="target"?"target":null;
+if(mode&&queue.length&&(!want||mode===want)){$("setup").style.display="none";$("quiz").style.display="";stats();return true}
+if(mode&&queue.length&&want&&mode!==want)persistSession();
 const s=loadSession();if(!s){clearSession();return false}
-if(s.mode!==want)return false; /* 另一种模式的未完本轮保留，等切回该模式再恢复 */
+if(want&&s.mode!==want)return false; /* 另一种模式的未完本轮保留，等切回该模式再恢复 */
 mode=s.mode;reviewMode=!!s.reviewMode;queue=s.queue;idx=s.idx;
 sessionRight=s.sessionRight;sessionTotal=s.sessionTotal;
 chosen=(s.answered&&Number.isInteger(s.chosen))?s.chosen:null;lastPlant=s.plant||"";
@@ -283,7 +288,7 @@ $("startTarget").textContent=sel.length?`开始定向刷题（已选 ${sel.lengt
 if(sel.length)$("targetMsg").style.display="none"}
 function openTarget(){renderRange();$("targetMsg").style.display="none";$("targetModal").style.display=""}
 function closeTarget(){$("targetModal").style.display="none"}
-$("mTarget").onclick=openTarget;
+$("mTarget").onclick=()=>{if(resumeSession("target"))return;openTarget()};
 $("targetClose").onclick=closeTarget;
 $("targetCancel").onclick=closeTarget;
 $("targetModal").addEventListener("click",e=>{if(e.target===$("targetModal"))closeTarget()});
@@ -295,8 +300,8 @@ return `<span>随机答对 <b>${S.rand.correct}</b> · 下一棵还差答对 <b>
 function renderRandomCard(){
 $("randomCardStatus").textContent=`下一棵还差答对 ${5-S.plant.randProg} 题 · 未做 ${unseen(QUESTIONS).length} 题`}
 renderRandomCard();
-$("mRandom").onclick=()=>{const q2=poolQueue(QUESTIONS,"随机题库");if(!q2)return;mode="random";queue=q2;start()};
-$("startTarget").onclick=()=>{const sel=new Set([...document.querySelectorAll(".l2chk:checked")].map(x=>x.dataset.l1+"|"+x.dataset.l2));
+$("mRandom").onclick=()=>{if(resumeSession("random"))return;const q2=poolQueue(QUESTIONS,"随机题库");if(!q2)return;mode="random";queue=q2;start()};
+$("startTarget").onclick=()=>{if(resumeSession("target")){closeTarget();return}const sel=new Set([...document.querySelectorAll(".l2chk:checked")].map(x=>x.dataset.l1+"|"+x.dataset.l2));
 if(!sel.size){$("targetMsg").style.display="block";return}
 const q2=poolQueue(QUESTIONS.filter(q=>sel.has(q.l1+"|"+q.l2)),"所选章节");if(!q2)return;oldClose();mode="target";queue=q2;start()};
 function start(){idx=0;sessionRight=0;sessionTotal=0;$("setup").style.display="none";$("quiz").style.display="";window.scrollTo(0,0);show(true)}
@@ -383,7 +388,7 @@ const oldClose=closeTarget;
 window.forest.run=function(kind,qs){oldClose();
 const welcome=kind==='lobby'||kind==='moon';
 if(welcome)planetChoice=kind==='moon'?'r':'f'
-if((kind==='random'||kind==='target')&&resumeSession(kind)){planetChoice=kind==='random'?'r':'f';switchView('home');return}
+if(welcome||kind==='random'||kind==='target'){const s=loadSession();const want=kind==='random'?'random':kind==='target'?'target':(mode||(s?s.mode:null));if(want&&resumeSession(want)){planetChoice=want==='random'?'r':'f';switchView('home');return}}
 switchView(welcome?'forest':kind==='wrong'?'wrong':'home');$('quiz').style.display='none';
 $('setup').style.display=welcome||kind==='wrong'?'':'none';renderRandomCard();if(kind==='random')$('mRandom').click();else if(kind==='target')openTarget();else if(qs){reviewMode=false;mode='target';queue=shuffle(qs);start()}};
 

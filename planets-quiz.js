@@ -159,7 +159,7 @@ if(!st.plant.credited||typeof st.plant.credited!=="object")st.plant.credited={};
 st.plant.randProg=Math.max(0,Math.min(4,Math.floor(st.plant.randProg||0)));
 Object.keys(st.plant.prog).forEach(k=>{st.plant.prog[k]=Math.max(0,Math.min(4,Math.floor(st.plant.prog[k]||0)))});
 const qL1={};QUESTIONS.forEach(q=>{let h=0;for(let i=0;i<q.q.length;i++)h=(h*31+q.q.charCodeAt(i))>>>0;qL1["q"+h]=q.l1});
-Object.keys((st.target&&st.target.qCorrect)||{}).forEach(k=>{if(qL1[k])st.plant.credited[k]=qL1[k]});
+Object.keys((st.target&&st.target.qCorrect)||{}).forEach(k=>{if(qL1[k]&&!st.plant.credited[k])st.plant.credited[k]=qL1[k]});
 migrateBoardNames(st);
 /* retroactive planting (once): existing records earn floor(correct/5) trees.
    Only the shortfall is added — trees already planted under the old

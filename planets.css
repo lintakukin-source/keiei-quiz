@@ -120,3 +120,7 @@ html.lowfx .lampRays,html.lowfx .onlineDot,html.lowfx .art{animation:none!import
 html.lowfx nav{background:#071329}
 html.lowfx .art canvas{transform:translateZ(0);backface-visibility:hidden}
 html.lowfx #sky{background:linear-gradient(#051125,#0a172c)}
+
+.rankOpt{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:10px 0 14px;padding:11px 14px;border:1px solid #a6d2ed30;border-radius:16px;background:#152e46;font-size:14px;color:#dbe7f2}
+.rankOpt button{flex:0 0 auto;border-radius:24px;padding:7px 15px;font-size:13px;font-weight:700;color:#ffdc9c;border:1px solid #eac48888;background:#f2d09d22;cursor:pointer}
+.rankOpt button.off{background:#f2d09d;color:#5a3d10;border-color:#f2d09d}

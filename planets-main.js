@@ -1356,6 +1356,11 @@ async function readResults(files){
  if(next.length){comparison=next;renderRank(el('detail'),forest.S)}
 }
 function mountainScore(learned,mastered){const subj=new Map(study.cards.map(c=>[c.id,c.subject])),done=subjects.map(()=>0),mast=subjects.map(()=>0),seen=new Set();for(const id of [...(Array.isArray(learned)?learned:[]),...(Array.isArray(mastered)?mastered:[])]){if(seen.has(id)||!subj.has(id))continue;seen.add(id);done[subjects.indexOf(subj.get(id))]++}for(const id of new Set(Array.isArray(mastered)?mastered:[]))if(subj.has(id))mast[subjects.indexOf(subj.get(id))]++;return[done.reduce((n,d,i)=>n+Math.min(lampTotal(i),Math.floor(d/5)),0),mast.filter((d,i)=>d>=counts[i]).length]}
+function rankOptOut(){
+ if(visitor)return storage.getItem('rank-optout')==='1'
+ if(bridge.rankOptOut)return !!bridge.rankOptOut()
+ return storage.getItem('rank-optout')==='1'
+}
 function renderRank(d,s){
  loadCloud(d,s)
  const mountain=selectedPlanet===1,mode=sortModes[selectedPlanet]
@@ -1363,8 +1368,8 @@ function renderRank(d,s){
  const player=mountain?mountainScore(study.state.learned,study.state.mastered):[s.right,s.target.trees.length+s.rand.trees.length]
  const units=mountain?['盏','面']:['题','棵']
  const qid=q=>{let h=0;for(let i=0;i<q.q.length;i++)h=(h*31+q.q.charCodeAt(i))>>>0;return 'q'+h}
- const cloudBoard=cloudRows&&cloudRows.length?cloudRows.map(r=>{const self=r.id===bridge.id;return{label:r.nickname||'学员',avatar:self?person.avatar:(r.avatar||r.avatar_url||'🌲'),score:mountain?(self?player:(()=>{const st=(r.progress&&r.progress.__study)||{};return mountainScore(st.learned,st.mastered)})()):[Math.max(r.total_correct||0,self?player[0]:0),Math.max(r.trees||0,self?player[1]:0)],self,cloud:r}}):null
- const rows=classBoard?[...(cloudBoard||[{label:person.name,avatar:person.avatar,score:player,self:true}]),...(cloudBoard&&!cloudBoard.some(r=>r.self)?[{label:person.name,avatar:person.avatar,score:player,self:true}]:[]),...comparison.map(p=>({label:p.name,avatar:p.avatar,score:p.scores[selectedPlanet],comp:p}))]:mountain?subjects.map((label,i)=>{
+ const cloudBoard=cloudRows&&cloudRows.length?cloudRows.filter(r=>!r.optOut&&!(r.id===bridge.id&&rankOptOut())).map(r=>{const self=r.id===bridge.id;return{label:r.nickname||'学员',avatar:self?person.avatar:(r.avatar||r.avatar_url||'🌲'),score:mountain?(self?player:(()=>{const st=(r.progress&&r.progress.__study)||{};return mountainScore(st.learned,st.mastered)})()):[Math.max(r.total_correct||0,self?player[0]:0),Math.max(r.trees||0,self?player[1]:0)],self,cloud:r}}):null
+ const rows=classBoard?[...(cloudBoard||[{label:person.name,avatar:person.avatar,score:player,self:true}]),...(cloudBoard&&!rankOptOut()&&!cloudBoard.some(r=>r.self)?[{label:person.name,avatar:person.avatar,score:player,self:true}]:[]),...comparison.map(p=>({label:p.name,avatar:p.avatar,score:p.scores[selectedPlanet],comp:p}))]:mountain?subjects.map((label,i)=>{
  return {label,info:rangeName(i),score:[routes[i].lit,routes[i].flag?1:0],total:[lampTotal(i),1]}
  }):Object.entries(forest.SPECIES).map(([label,sp])=>{
  const qs=forest.QUESTIONS.filter(q=>q.l1===label)
@@ -1378,6 +1383,7 @@ function renderRank(d,s){
  <div class="planetTabs">${tabs(['森の惑星','山の惑星'],selectedPlanet,'board')}</div>
  <div class="myResult"><div class="badgeFace"></div><div class="rankUser"><strong></strong></div><div class="rankTotals">${metrics[mode]} ${player[mode]} ${units[mode]}<small>${metrics[1-mode]} ${player[1-mode]} ${units[1-mode]}</small></div></div>
  <div class="boardHeader"><div class="boardScope"><button aria-pressed="true">同学榜</button></div><div class="metricTabs">${tabs(metrics.map(m=>''+m+'数'),mode,'sort')}</div></div>
+ <div class="rankOpt"><span>${rankOptOut()?'🙈 你已退出排行榜，他人看不到你':'🏆 你正在参与排行榜'}</span><button id="rankOptBtn" class="${rankOptOut()?'off':''}">${rankOptOut()?'参与排行榜':'退出排行榜'}</button></div>
  ${rows.map((r,i)=>{
  const score=r.score[mode]
  if(!i||score!==rows[i-1].score[mode]||r.score[1-mode]!==rows[i-1].score[1-mode])place=i+1
@@ -1391,8 +1397,15 @@ function renderRank(d,s){
  drawAvatar(d.querySelector('.badgeFace'),person.avatar);d.querySelector('.rankUser strong').textContent=person.name
  d.querySelectorAll('[data-board]').forEach(b=>b.onclick=()=>{selectedPlanet=+b.dataset.board;renderRank(d,s)})
  d.querySelectorAll('[data-sort]').forEach(b=>b.onclick=()=>{sortModes[selectedPlanet]=+b.dataset.sort;renderRank(d,s)})
+ const optBtn=el('rankOptBtn');if(optBtn)optBtn.onclick=()=>{
+  const next=!rankOptOut()
+  if(visitor){try{storage.setItem('rank-optout',next?'1':'0')}catch(e){}}
+  else if(bridge.setRankOptOut)bridge.setRankOptOut(next)
+  cloudAt=0;renderRank(d,s)
+ }
 }
 function renderVisit(d,s){
+ if(visitRow&&visitRow.cloud&&visitRow.cloud.optOut&&!visitRow.self){go('rank');return}
  visiting=true
  const r=visitRow||{label:person.name,avatar:person.avatar,self:true}
  const species=Object.keys(forest.SPECIES)
@@ -1532,7 +1545,7 @@ window.__applyCloudSync=function(cloudStudy,cloudPrefs){
  else if(stack.at(-1)==='book'){const bd=el('book').contentDocument;const av=bd&&bd.getElementById('view-alps');if(av&&!av.classList.contains('hidden')&&study.tab)study.tab('alps')}
 }
 function loadFrame(id,source){return new Promise(resolve=>{el(id).onload=resolve;el(id).srcdoc=source.replace("</head>",()=>el("fonts").outerHTML+"</head>")})}
-Promise.all([fetch('planets-book.html?v=2026-12-18.51').then(r=>r.text()).then(t=>loadFrame('book',t)),fetch('planets-quiz.html?v=2026-12-18.51').then(r=>r.text()).then(t=>loadFrame('quiz',t))]).then(()=>{
+Promise.all([fetch('planets-book.html?v=2026-12-18.52').then(r=>r.text()).then(t=>loadFrame('book',t)),fetch('planets-quiz.html?v=2026-12-18.52').then(r=>r.text()).then(t=>loadFrame('quiz',t))]).then(()=>{
  study=el('book').contentWindow.study;forest=el('quiz').contentWindow.forest
  matchQuestions();refresh();requestAnimationFrame(animate);document.documentElement.classList.add('booted');bridge.ready()
 }).catch(e=>{console.error(e);bridge.fail();popup('载入失败','请用 Chrome 或 Safari 打开下载的完整网页。')})

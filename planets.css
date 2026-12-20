@@ -121,6 +121,8 @@ html.lowfx nav{background:#071329}
 html.lowfx .art canvas{transform:translateZ(0);backface-visibility:hidden}
 html.lowfx #sky{background:linear-gradient(#051125,#0a172c)}
 
-.rankOpt{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:10px 0 14px;padding:11px 14px;border:1px solid #a6d2ed30;border-radius:16px;background:#152e46;font-size:14px;color:#dbe7f2}
-.rankOpt button{flex:0 0 auto;border-radius:24px;padding:7px 15px;font-size:13px;font-weight:700;color:#ffdc9c;border:1px solid #eac48888;background:#f2d09d22;cursor:pointer}
-.rankOpt button.off{background:#f2d09d;color:#5a3d10;border-color:#f2d09d}
+.rankOptPill{display:inline-flex;align-items:center;gap:6px;margin-top:8px;padding:4px 11px 4px 8px;border-radius:999px;border:1px solid #eac48866;background:#f2d09d14;color:#ffdc9c;font-size:11.5px;font-weight:600;letter-spacing:.02em;cursor:pointer;font-family:inherit;line-height:1.5}
+.rankOptPill i{width:7px;height:7px;border-radius:50%;background:#7ee2a0;box-shadow:0 0 6px #7ee2a099;flex:none}
+.rankOptPill.off{border-color:#ffffff2b;background:#ffffff0d;color:#9fb2c6}
+.rankOptPill.off i{background:#64788e;box-shadow:none}
+.rankOptPill:active{transform:scale(.96)}

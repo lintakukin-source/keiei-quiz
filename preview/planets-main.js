@@ -1394,9 +1394,8 @@ function renderRank(d,s){
  let place=0
  d.innerHTML=`<section class="boards"><h2>${icon('rank')}排行榜</h2>
  <div class="planetTabs">${tabs(['森の惑星','山の惑星'],selectedPlanet,'board')}</div>
- <div class="myResult"><div class="badgeFace"></div><div class="rankUser"><strong></strong></div><div class="rankTotals">${metrics[mode]} ${player[mode]} ${units[mode]}<small>${metrics[1-mode]} ${player[1-mode]} ${units[1-mode]}</small></div></div>
+ <div class="myResult"><div class="badgeFace"></div><div class="rankUser"><strong></strong><button id="rankOptBtn" type="button" class="rankOptPill${rankOptOut()?' off':''}" aria-pressed="${!rankOptOut()}" title="${rankOptOut()?'点此重新参与排行榜':'点此退出排行榜，他人将看不到你'}"><i></i>${rankOptOut()?'已退出排行榜':'参与排行榜中'}</button></div><div class="rankTotals">${metrics[mode]} ${player[mode]} ${units[mode]}<small>${metrics[1-mode]} ${player[1-mode]} ${units[1-mode]}</small></div></div>
  <div class="boardHeader"><div class="boardScope"><button aria-pressed="true">同学榜</button></div><div class="metricTabs">${tabs(metrics.map(m=>''+m+'数'),mode,'sort')}</div></div>
- <div class="rankOpt"><span>${rankOptOut()?'🙈 你已退出排行榜，他人看不到你':'🏆 你正在参与排行榜'}</span><button id="rankOptBtn" class="${rankOptOut()?'off':''}">${rankOptOut()?'参与排行榜':'退出排行榜'}</button></div>
  ${rows.map((r,i)=>{
  const score=r.score[mode]
  if(!i||score!==rows[i-1].score[mode]||r.score[1-mode]!==rows[i-1].score[1-mode])place=i+1
@@ -1558,7 +1557,7 @@ window.__applyCloudSync=function(cloudStudy,cloudPrefs){
  else if(stack.at(-1)==='book'){const bd=el('book').contentDocument;const av=bd&&bd.getElementById('view-alps');if(av&&!av.classList.contains('hidden')&&study.tab)study.tab('alps')}
 }
 function loadFrame(id,source){return new Promise(resolve=>{el(id).onload=resolve;el(id).srcdoc=source.replace("</head>",()=>el("fonts").outerHTML+"</head>")})}
-Promise.all([fetch('planets-book.html?v=2026-12-18.52').then(r=>r.text()).then(t=>loadFrame('book',t)),fetch('planets-quiz.html?v=2026-12-18.52').then(r=>r.text()).then(t=>loadFrame('quiz',t))]).then(()=>{
+Promise.all([fetch('planets-book.html?v=2026-12-18.53').then(r=>r.text()).then(t=>loadFrame('book',t)),fetch('planets-quiz.html?v=2026-12-18.53').then(r=>r.text()).then(t=>loadFrame('quiz',t))]).then(()=>{
  study=el('book').contentWindow.study;forest=el('quiz').contentWindow.forest
  matchQuestions();refresh();requestAnimationFrame(animate);document.documentElement.classList.add('booted');bridge.ready()
 }).catch(e=>{console.error(e);bridge.fail();popup('载入失败','请用 Chrome 或 Safari 打开下载的完整网页。')})

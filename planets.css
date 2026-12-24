@@ -202,3 +202,6 @@ html.lowfx #sky{background:linear-gradient(#051125,#0a172c)}
 .bgOpt.bg-forest{background:linear-gradient(135deg,#b7d59b,#609475);color:#173d24}
 .bgOpt.bg-mountain{background:linear-gradient(135deg,#dcecf6,#9db8cc);color:#274b63}
 .bgOpt.on{border-color:#e8c37a;box-shadow:0 0 0 2px #e8c37a66}
+
+.eggCell{min-height:86px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.eggCell{min-height:104px;cursor:default}.eggCell .eggImg{width:52px;aspect-ratio:220/306}

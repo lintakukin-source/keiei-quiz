@@ -1467,20 +1467,10 @@ function loadEggs(cb){if(eggImgs)return cb&&cb();if(eggLoading)return;eggLoading
  fetch('planets-bh-eggs.json?v='+ (window.BUILD_VERSION||'')).then(r=>r.json()).then(d=>{eggImgs=d;eggLoading=false;cb&&cb()}).catch(()=>{eggLoading=false})}
 function bossDate(ts){if(!ts)return'';const d=new Date(ts);return d.getFullYear()+'/'+(d.getMonth()+1)+'/'+d.getDate()}
 function bossBagHTML(){const bag=bossBag();const owned=BOSS18_META.filter(m=>bag.eggs[m[0]]);
- const doing=BOSS18_META.filter(m=>!bag.eggs[m[0]]&&(bag.prog[m[0]]||0)>0).sort((a,b)=>(bag.prog[b[0]]||0)-(bag.prog[a[0]]||0));
- const recent=owned.slice().sort((a,b)=>(bag.eggs[b[0]]||0)-(bag.eggs[a[0]]||0))[0];
- const cells=BOSS18_META.map(m=>{const has=!!bag.eggs[m[0]],pct=bag.prog[m[0]]||0;
-  return '<button class="eggCell'+(has?' has':'')+'" onclick="bossEggTap(\''+m[0]+'\')" aria-label="'+m[1]+' ペットエッグ">'
-  +'<span class="eggImg" data-egg="'+m[0]+'"></span><b>'+m[1]+'</b>'
-  +'<small>'+(has?('討伐 '+bossDate(bag.eggs[m[0]])):(pct>0?('挑戦中 '+pct+'%'):'未討伐'))+'</small></button>'}).join('');
+ const cells=BOSS18_META.map(m=>{const has=!!bag.eggs[m[0]];
+  return '<div class="eggCell'+(has?' has':'')+'">'+(has?'<span class="eggImg" data-egg="'+m[0]+'"></span><b>'+m[1]+'</b>':'')+'</div>'}).join('');
  return '<section class="bossBag"><div class="bossBagHead"><h3>🎒 背包 · ペットエッグ</h3><span>'+owned.length+' / 18</span></div>'
- +'<div class="bossOverview"><div><strong>'+owned.length+'</strong><small>已讨伐 BOSS</small></div>'
- +'<div><strong>'+owned.length+'</strong><small>宠物蛋</small></div>'
- +'<div><strong>'+(doing.length?doing[0][1].replace('大学','')+' '+(bag.prog[doing[0][0]]||0)+'%':'—')+'</strong><small>进行中最高</small></div></div>'
- +(recent?'<p class="bossRecent">最近讨伐：'+recent[1]+' '+recent[2]+'（'+bossDate(bag.eggs[recent[0]])+'）· 蛋将来在家园孵化</p>':'<p class="bossRecent">讨伐 BOSS 三关全突破，宠物蛋会自动进背包。</p>')
- +(doing.length?'<div class="bossDoing">'+doing.slice(0,3).map(m=>'<a href="planets-blackhole.html#boss/'+m[0]+'" target="_top">'+m[1]+' '+(bag.prog[m[0]]||0)+'% ›</a>').join('')+'</div>':'')
- +'<div class="eggGrid">'+cells+'</div>'
- +'<a class="bossGo" href="planets-blackhole.html#boss" target="_top">去 BOSSブラックホール 讨伐 ›</a></section>'}
+ +'<div class="eggGrid">'+cells+'</div></section>'}
 function fillEggImgs(){loadEggs(()=>{document.querySelectorAll('[data-egg]').forEach(el=>{const src=eggImgs&&eggImgs[el.dataset.egg];if(src&&!el.firstChild){const img=document.createElement('img');img.alt='';img.src=src;el.append(img)}})})}
 function bossEggTap(key){const m=BOSS18_META.find(x=>x[0]===key);if(!m)return;const bag=bossBag();const has=!!bag.eggs[key];
  popup(m[1]+' · ペットエッグ','<div class="eggDetail'+(has?' has':'')+'"><span class="eggImg big" data-egg="'+key+'"></span>'

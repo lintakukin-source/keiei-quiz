@@ -1631,6 +1631,43 @@ function exercise(id){
  if(stack.at(-2)==='quiz'&&lookup(forest.question||{})===id){exitFrame();return}
  enter('quiz');forest.run('practice',qs)
 }
+
+/* ===== v.62 BOSSブラックホール jump: land on 山 cards / 森 quiz, return to Boss ===== */
+let bossJumpInfo=null;
+function bossReturnBar(){
+ let bar=document.getElementById('bossReturnBar');
+ if(!bossJumpInfo){if(bar)bar.remove();return}
+ if(!bar){bar=document.createElement('button');bar.id='bossReturnBar';
+  bar.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom));z-index:9999;background:linear-gradient(180deg,#f0d48a,#d9b45b);color:#12233f;border:none;border-radius:999px;padding:12px 22px;font-size:15px;font-weight:700;box-shadow:0 10px 26px rgba(0,0,0,.45);cursor:pointer;font-family:inherit;white-space:nowrap';
+  bar.onclick=()=>{const k=bossJumpInfo.schoolKey;try{sessionStorage.removeItem('keieiBossJump')}catch(e){}top.location.href='planets-blackhole.html#boss/'+k};
+  document.body.append(bar)}
+ bar.textContent='‹ '+bossJumpInfo.schoolName+' BOSSに戻る';
+}
+function handleBossJump(){
+ let j=null;try{j=JSON.parse(sessionStorage.getItem('keieiBossJump')||'null')}catch(e){}
+ if(!j||Date.now()-(j.ts||0)>3600e3)return;
+ bossJumpInfo=j;bossReturnBar();
+ if(j.type==='mcq'){
+  enter('quiz');
+  const doc=el('quiz').contentDocument;
+  const boxes=[...doc.querySelectorAll('.l2chk')];
+  let sel=boxes.filter(b=>b.dataset.l1===j.board&&b.dataset.l2===j.label);
+  if(!sel.length)sel=boxes.filter(b=>b.dataset.l1===j.board);
+  boxes.forEach(b=>{b.checked=sel.includes(b)});
+  const first=sel[0];if(first){first.dispatchEvent(new Event('change',{bubbles:true}));first.scrollIntoView({block:'center'})}
+  if(forest.run)forest.run('target');
+  return;
+ }
+ enter('book');
+ const ids=(j.cardIds&&j.cardIds.length)?j.cardIds:study.cards.filter(c=>c.subject===j.board&&(j.core||c.l2===j.label||c.title===j.label)).map(c=>c.id);
+ const doneSet=new Set(j.type==='recite'?(study.state.mastered||[]):[...(study.state.learned||[]),...(study.state.mastered||[])]);
+ const remaining=ids.filter(id=>!doneSet.has(id));
+ if(j.type==='recite'&&remaining.length){study.state.queue=[...new Set([...remaining,...(study.state.queue||[])])];if(bridge.saveStudy&&!visitor)bridge.saveStudy(study.state)}
+ const target=remaining[0]||ids[0];
+ if(target)study.openCard(target,j.type==='recite');
+ else study.subject(j.board);
+}
+
 function matchQuestions(){
  const norm=x=>x.normalize('NFKC').toLowerCase().replace(/[ 　・「」]/g,'')
 
@@ -1670,7 +1707,7 @@ window.__applyCloudSync=function(cloudStudy,cloudPrefs){
  else if(stack.at(-1)==='book'){const bd=el('book').contentDocument;const av=bd&&bd.getElementById('view-alps');if(av&&!av.classList.contains('hidden')&&study.tab)study.tab('alps')}
 }
 function loadFrame(id,source){return new Promise(resolve=>{el(id).onload=resolve;el(id).srcdoc=source.replace("</head>",()=>el("fonts").outerHTML+"</head>")})}
-Promise.all([fetch('planets-book.html?v=2026-12-18.61').then(r=>r.text()).then(t=>loadFrame('book',t)),fetch('planets-quiz.html?v=2026-12-18.61').then(r=>r.text()).then(t=>loadFrame('quiz',t))]).then(()=>{
+Promise.all([fetch('planets-book.html?v=2026-12-18.62').then(r=>r.text()).then(t=>loadFrame('book',t)),fetch('planets-quiz.html?v=2026-12-18.62').then(r=>r.text()).then(t=>loadFrame('quiz',t))]).then(()=>{
  study=el('book').contentWindow.study;forest=el('quiz').contentWindow.forest
- matchQuestions();refresh();requestAnimationFrame(animate);document.documentElement.classList.add('booted');bridge.ready()
+ matchQuestions();refresh();handleBossJump();requestAnimationFrame(animate);document.documentElement.classList.add('booted');bridge.ready()
 }).catch(e=>{console.error(e);bridge.fail();popup('载入失败','请用 Chrome 或 Safari 打开下载的完整网页。')})

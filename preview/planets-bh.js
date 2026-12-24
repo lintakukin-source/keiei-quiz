@@ -77,7 +77,7 @@ const BOSS_EXAMS=[{"t":"神戸大学 2027年度 A：経営組織・経営戦略"
 let DATA=null,IMGS={},imgsLoaded=false,T_ITEMS=null,BOSS_MEDIA=null;
 /* Split-file lazy data (v.57): fetched on first use, never on the universe home.
    A failed fetch is not cached; lazyRetry re-routes and re-fetches. */
-const BH_V='2026-12-18.69';
+const BH_V='2026-12-18.70';
 const LAZY_FILES={'lazy-data':['planets-bh-data.json'],'lazy-training':['planets-bh-training.json'],
  'lazy-media':['planets-bh-media.json'],
  'lazy-imgs':['planets-bh-imgs1.json','planets-bh-imgs2.json','planets-bh-imgs3.json']};
@@ -218,6 +218,7 @@ function bossMapRender(){
   });
 }
 function route(){
+  document.documentElement.className='';
   const h=location.hash||'#home';
   const m=h.match(/^#school\/([\w-]+)(?:\/(\d{4}))?$/);
   const bm=h.match(/^#boss\/([\w-]+)$/);
@@ -670,7 +671,7 @@ function gbRender(key){const mt=META.find(x=>x.key===key);if(!mt)return;const st
     pctx.clearRect(0,0,W,H);
     pctx.lineCap='round';
     parts.forEach(p=>{
-      p.th+=dt*p.sp*0.34/(p.r+0.30);            /* clockwise, inner faster */
+      p.th+=dt*p.sp*0.26/(p.r+0.30);/* stardust = vortex speed +10% */            /* clockwise, inner faster */
       p.r-=dt*p.sp*(0.030+0.10*(0.52-p.r));      /* sucked toward centre */
       if(p.r<0.165)spawn(p);
       const lx=Math.cos(p.th)*p.r,ly=Math.sin(p.th)*p.r*0.78;

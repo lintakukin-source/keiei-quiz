@@ -274,3 +274,21 @@ html.lowfx #sky{background:linear-gradient(#051125,#0a172c)}
 .consultScene{padding:10px 0 0}
 .consultBox3d{width:118px;height:82px}
 .consultHint{color:#93a9c4;font-size:12px;text-align:center;margin:8px 0 0}
+
+/* v.75 咨询箱聊天窗口 */
+.consultChat{display:flex;flex-direction:column;gap:8px;max-height:52vh;overflow-y:auto;padding:4px 2px 8px;scrollbar-width:thin}
+.consultRow2{display:flex}
+.consultRow2.mine{justify-content:flex-end}
+.consultRow2.theirs{justify-content:flex-start}
+.consultBubble{max-width:84%;padding:9px 13px 10px;border-radius:16px;background:#1d3a66;color:#e8f0fa;border-bottom-left-radius:5px}
+.consultRow2.mine .consultBubble{background:linear-gradient(160deg,#e8c37a,#c9a45c);color:#4a3200;border-bottom-left-radius:16px;border-bottom-right-radius:5px}
+.consultBubble b{font-size:11.5px;color:var(--gold)}
+.consultRow2.mine .consultBubble b{color:#7a5a1e}
+.consultBubble span{font-size:10.5px;opacity:.6;margin-left:7px}
+.consultBubble p{margin:3px 0 0;font-size:13.5px;line-height:1.65;word-break:break-word}
+.consultInput{display:flex;gap:8px;align-items:flex-end;margin-top:10px}
+.consultInput textarea{flex:1;border:1px solid #c9a45c88;border-radius:14px;background:#0d2142;color:#eef4fc;padding:11px 13px;font:14px/1.5 inherit;resize:none;outline:none;max-height:110px}
+.consultInput textarea:focus{border-color:#e8c37a}
+.consultSendBtn{flex:none;padding:11px 18px;border-radius:14px;background:linear-gradient(160deg,#e8c37a,#c9a45c);color:#4a3200;font-weight:700;font-size:14px;font-family:inherit}
+.consultSendBtn:disabled{opacity:.55}
+.consultChatName{text-align:center;color:var(--gold);font-weight:700;font-size:14px;margin:2px 0 6px}

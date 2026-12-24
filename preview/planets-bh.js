@@ -77,7 +77,7 @@ const BOSS_EXAMS=[{"t":"神戸大学 2027年度 A：経営組織・経営戦略"
 let DATA=null,IMGS={},imgsLoaded=false,T_ITEMS=null,BOSS_MEDIA=null;
 /* Split-file lazy data (v.57): fetched on first use, never on the universe home.
    A failed fetch is not cached; lazyRetry re-routes and re-fetches. */
-const BH_V='2026-12-18.60';
+const BH_V='2026-12-18.61';
 const LAZY_FILES={'lazy-data':['planets-bh-data.json'],'lazy-training':['planets-bh-training.json'],
  'lazy-media':['planets-bh-media.json'],
  'lazy-imgs':['planets-bh-imgs1.json','planets-bh-imgs2.json','planets-bh-imgs3.json']};
@@ -669,7 +669,7 @@ function exhibit(el,key,entrance,ready){
   if(disposed)return;
   fallbackModel=m;if(!m.field)throw Error('compatibility mode');scene=new THREE.Scene();
   renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
-  const canvas=renderer.domElement;canvas.style.touchAction='none';canvas.setAttribute('aria-label','ドラッグで回転・タップでアクション');el.append(canvas);
+  const canvas=renderer.domElement;canvas.style.touchAction='pan-y';el.append(canvas);
   renderer.setPixelRatio(Math.min(devicePixelRatio,1.8));
   const camera=new THREE.OrthographicCamera(-4,4,4,-4,.1,60);
   let rear=false;
@@ -693,24 +693,20 @@ function exhibit(el,key,entrance,ready){
   const dust=new THREE.Points(stars,new THREE.PointsMaterial({size:2.2,color:shade,transparent:true,opacity:.68}));scene.add(dust);
   function resize(){const w=el.clientWidth,h=el.clientHeight;if(!w||!h)return;renderer.setSize(w,h);const span=Math.max(5.95,5.55*h/w);camera.top=span/2;camera.bottom=-span/2;camera.right=span*w/h/2;camera.left=-camera.right;camera.updateProjectionMatrix()}
   ro=new ResizeObserver(resize);ro.observe(el);resize();
-  canvas.onpointerdown=e=>{touch=[e.clientX,e.clientY,angle,pitch];canvas.setPointerCapture(e.pointerId)};
-  canvas.onpointermove=e=>{if(touch){angle=Math.max(-.42,Math.min(.42,touch[2]+(e.clientX-touch[0])*.004));pitch=Math.max(-.18,Math.min(.18,touch[3]+(e.clientY-touch[1])*.006))}};
-  canvas.onpointerup=e=>{if(touch&&Math.hypot(e.clientX-touch[0],e.clientY-touch[1])<7)hit=performance.now();touch=null};
-  canvas.onpointercancel=()=>touch=null;
   const start=performance.now(),landing=entrance&&!reduced.matches?1050:0;
   function animate(now){
    if(disposed)return;
    frame=requestAnimationFrame(animate);
    if(document.hidden||(!entrance&&introKey))return;
    const calm=reduced.matches,t=(now-start)/1000,k=landing?Math.min(1,Math.max(0,t*1000/landing)):1;
-   const b=(1-k)**2,s=Math.sin(k*Math.PI),f=calm?0:Math.sin(Math.min(1,(now-hit)/780)*Math.PI);
-   const level=voice?voice():0;
+   const b=(1-k)**2,s=Math.sin(k*Math.PI),f=0;
+   const level=0;if(voice)voice();
    root.position.set(side*(mode===2?4*b:mode===1?1.6*b:0),[1.3*b+.85*s,4*b-.38*s,.82*s,.24*s][mode]+f*.35,0);
-   root.rotation.y=angle+side*b*[.28,.41,.24,.38][mode]+(calm?0:Math.sin(t*1.4)*.025)+f*.11;
-   pivot.rotation.x=pitch+.055*level+(mode===3?.14*s:0);
+   root.rotation.y=angle+side*b*[.28,.41,.24,.38][mode];
+   pivot.rotation.x=pitch+(mode===3?.14*s:0);
    pivot.rotation.z=side*s*[.08,.3,-.12,.04][mode];
-   root.scale.setScalar(1-.56*b);pivot.scale.y=1+(calm?0:Math.sin(t*2.1)*.006)+level*.012;
-   ring.scale.setScalar(.82+.44*s+.09*level+f*.2);ring.material.opacity=.38+.45*level;
+   root.scale.setScalar(1-.56*b);pivot.scale.y=1;
+   ring.scale.setScalar(.82+.44*s);ring.material.opacity=.38;
    dust.rotation.y=calm?0:side*(t*.12+2*b);dust.position.y=-b*4;dust.material.opacity=.32+.55*s;
    camera.position.set(0,3.2,13);camera.lookAt(0,2.5,0);renderer.render(scene,camera)
   }
@@ -754,7 +750,7 @@ function introOpen(key,ret){
  const btn=document.getElementById('intro-go');
  btn.onclick=()=>{introHide();go('#boss/'+key)};
  const c=document.createElement('div');c.id='intro-3d';ov.append(c);ov.classList.add('on','b3d','play');
- const sound=ctx?fetch('voices/'+key+'.mp3?v='+BH_V).then(r=>r.arrayBuffer()).then(a=>ctx.decodeAudioData(a)).catch(()=>null):Promise.resolve(null);
+ const sound=ctx?fetch('planets-bh-media.json?v='+BH_V).then(r=>r.json()).then(d=>{const uri=d[key]&&d[key].a;if(!uri)throw 0;const bin=atob(uri.split(',')[1]),buf=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)buf[i]=bin.charCodeAt(i);return ctx.decodeAudioData(buf.buffer)}).catch(()=>fetch('voices/'+key+'.mp3?v='+BH_V).then(r=>r.arrayBuffer()).then(a=>ctx.decodeAudioData(a)).catch(()=>null)):Promise.resolve(null);
  introStage=exhibit(c,key,true,async(ms,link)=>{
   const start=performance.now()+ms;
   const buf=await Promise.race([sound,new Promise(r=>setTimeout(()=>r(null),6000))]);if(token!==run)return;

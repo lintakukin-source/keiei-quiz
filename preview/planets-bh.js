@@ -77,7 +77,7 @@ const BOSS_EXAMS=[{"t":"神戸大学 2027年度 A：経営組織・経営戦略"
 let DATA=null,IMGS={},imgsLoaded=false,T_ITEMS=null,BOSS_MEDIA=null;
 /* Split-file lazy data (v.57): fetched on first use, never on the universe home.
    A failed fetch is not cached; lazyRetry re-routes and re-fetches. */
-const BH_V='2026-12-18.63';
+const BH_V='2026-12-18.64';
 const LAZY_FILES={'lazy-data':['planets-bh-data.json'],'lazy-training':['planets-bh-training.json'],
  'lazy-media':['planets-bh-media.json'],
  'lazy-imgs':['planets-bh-imgs1.json','planets-bh-imgs2.json','planets-bh-imgs3.json']};
@@ -356,7 +356,7 @@ function nestedBoardsHTML(units,renderUnit){
  return order.filter(b=>groups[b]).map(b=>{
   const us=groups[b];const cards=us.reduce((a,u)=>a+u.cards,0);
   const core=us.length===1&&us[0].core;
-  return '<details class="bgroup"'+(core?' open':'')+'><summary><span>'+tEsc(b)+'</span><small>'+cards+'枚'+(core?'':' · '+us.length+'分野')+'</small></summary>'
+  return '<details class="bgroup"><summary><span>'+tEsc(b)+'</span><small>'+cards+'枚'+(core?'':' · '+us.length+'分野')+'</small></summary>'
    +us.map(u=>renderUnit(u,core)).join('')+'</details>';
  }).join('');
 }
@@ -393,14 +393,14 @@ function bossRender(){
  const ksets=realStudySets();
  document.getElementById('boss-cards').innerHTML=BOSS_BOARDS.map((b,bi)=>{
   const bc=b.rows.reduce((a,r)=>a+r.cards,0);
-  return '<details class="bgroup"'+(bi<3?' open':'')+'><summary><span>'+tEsc(b.name)+'</span><small>'+tEsc(b.src)+'｜全'+bc+'枚</small></summary>'+b.rows.map((r,ri)=>{const uid=b.name+'|'+r.l2;const rr=unitReal({id:uid,cards:r.cards,mcq:r.mcq},ksets);
+  return '<details class="bgroup"><summary><span>'+tEsc(b.name)+'</span><small>'+tEsc(b.src)+'｜全'+bc+'枚</small></summary>'+b.rows.map((r,ri)=>{const uid=b.name+'|'+r.l2;const rr=unitReal({id:uid,cards:r.cards,mcq:r.mcq},ksets);
    return '<div class="brow"><span class="bl">'+tEsc(r.l2)+'</span><span class="bn">'+rr.learnN+'/'+r.cards+'枚</span>'
    +'<button class="donebtn'+(rr.learnDone?' on':'')+'" onclick="bossJump(\'kobe\',\'learn\',\''+uid+'\',\''+b.name+'\',\''+r.l2+'\')">'+(rr.learnDone?'学習済 ✓':'学習する')+'</button>'
    +'<button class="donebtn'+(rr.reciteDone?' on':'')+'" onclick="bossJump(\'kobe\',\'recite\',\''+uid+'\',\''+b.name+'\',\''+r.l2+'\')">'+(rr.reciteDone?'暗記済 ✓':'暗記する')+'</button></div>';}).join('')+'</details>';
  }).join('');
  document.getElementById('boss-mcq').innerHTML=BOSS_BOARDS.map((b,bi)=>{
   const bm=b.rows.reduce((a,r)=>a+r.mcq,0);
-  return '<details class="bgroup"'+(bi<3?' open':'')+'><summary><span>'+tEsc(b.name)+'</span><small>全'+bm+'問</small></summary>'+b.rows.map((r,ri)=>{const uid=b.name+'|'+r.l2;const rr=unitReal({id:uid,cards:r.cards,mcq:r.mcq},ksets);
+  return '<details class="bgroup"><summary><span>'+tEsc(b.name)+'</span><small>全'+bm+'問</small></summary>'+b.rows.map((r,ri)=>{const uid=b.name+'|'+r.l2;const rr=unitReal({id:uid,cards:r.cards,mcq:r.mcq},ksets);
    return '<div class="brow"><span class="bl">'+tEsc(r.l2)+'</span><span class="bn">'+Math.min(rr.mcqN,r.mcq)+'/'+r.mcq+'問</span>'
    +'<button class="donebtn'+(rr.mcqDone?' on':'')+'" '+(pr.c<1?'disabled':'')+' onclick="bossJump(\'kobe\',\'mcq\',\''+uid+'\',\''+b.name+'\',\''+r.l2+'\')">'+(rr.mcqDone?'全問完了 ✓':'解く')+'</button></div>';}).join('')+'</details>';
  }).join('');
@@ -482,7 +482,7 @@ function gbRender(key){const mt=META.find(x=>x.key===key);if(!mt)return;const st
   bossScene(key,b18.n,b18.q,b18.c):
   '<div class="boss-node" style="width:92px;height:92px;font-size:38px;margin:14px auto 4px">'+tEsc(mt.name[0])+'</div>';
  mountDetail('#gb-hero');
- document.getElementById('gb-fields').textContent='必須：戦略・組織・市場（全）'+(us.length>3?'＋'+us.slice(3).map(u=>u.board+'｜'+u.label).join('、'):'のみ')+'　全カード学習＋暗記';
+ document.getElementById('gb-fields').innerHTML='過去問の出題範囲から、以下の知識カードを集めました。<br>討伐に成功すると、BOSSのペットエッグがもらえます。';
  const sets=realStudySets();const cDone=us.every(u=>{const r=unitReal(u,sets);return r.learnDone&&r.reciteDone;}),mDone=us.every(u=>unitReal(u,sets).mcqDone);
  const oDone=Object.values(st.outlines).filter(v=>(v||'').trim().length>=60).length>=exN;
  const pct=gbPct(key);
@@ -674,8 +674,6 @@ function modelFor(key){
      const py=Math.min(1023,y*3+1);
      for(let x=0;x<256;x++){
       const o=(py*1536+ox+x*3+1)*4,r=px[o],g=px[o+1],b=px[o+2];
-      /* Backdrop is desaturated grey (sat<=~14, max<=~211); figure is
-         either saturated or brighter than the backdrop. */
       if(Math.max(r,g,b)-Math.min(r,g,b)>18||Math.max(r,g,b)>208)fg[y*256+x]=1;
       if(Math.max(r,g,b)-Math.min(r,g,b)<=26&&r>=b)m.bg[side][y*256+x]=1;
      }
@@ -742,8 +740,12 @@ function sculpt(m,key,rear=false){
    for(let h=0;h<dq.length;h++){const i=dq[h],x=i%w;
     for(const j of[x>0?i-1:-1,x<w-1?i+1:-1,i-w,i+w])
      if(j>=0&&j<N&&dist[j]<0){dist[j]=dist[i]+1;dq.push(j)}}
-   for(let i=0;i<N;i++)if(added[i]&&bg[i]&&(dist[i]>8||(i/w|0)>bottom-14)){filled[i]=0;added[i]=0}
+   for(let i=0;i<N;i++)if(added[i]&&bg[i]&&(dist[i]>5||(i/w|0)>bottom-20)){filled[i]=0;added[i]=0}
   }
+  if(m.bg){const bg=m.bg[+rear];
+   for(let pass=0;pass<2;pass++){const prev=Uint8Array.from(filled);
+    for(let i=0;i<N;i++){if(!prev[i]||!bg[i])continue;const x=i%w;
+     if(x===0||x===w-1||!prev[i-1]||!prev[i+1]||!prev[i-w]||!prev[i+w]){filled[i]=0;added[i]=0}}}}
   for(let pass=0;pass<3;pass++){
    const prev=Uint8Array.from(filled);
    for(let i=0;i<N;i++)if(added[i]&&filled[i]){
@@ -780,29 +782,53 @@ function sculpt(m,key,rear=false){
  geo.setIndex(indices);geo.computeVertexNormals();
  const tex=new THREE.Texture(m.img);tex.colorSpace=THREE.SRGBColorSpace;tex.needsUpdate=true;
  const mat=new THREE.MeshStandardMaterial({map:tex,roughness:.84,metalness:.04,emissive:0xffffff,emissiveMap:tex,emissiveIntensity:.54,toneMapped:false,side:THREE.DoubleSide});
+ /* Depth field includes a strip of warm-grey floor beside the base;
+    discard warm-grey fragments in the bottom band of the texture. */
+ mat.onBeforeCompile=sh=>{
+  sh.uniforms.minY={value:1-(bottom-46)*3/1024};
+  sh.fragmentShader='uniform float minY;\n'+sh.fragmentShader.replace(
+   '#include <map_fragment>',
+   `#include <map_fragment>
+    {vec3 s=pow(diffuseColor.rgb,vec3(.4545));float mx=max(s.r,max(s.g,s.b)),mn=min(s.r,min(s.g,s.b));
+     if(vMapUv.y<minY&&mx-mn<=40./255.&&s.r>=s.b-.02)discard;}`);
+ };
  const mesh=new THREE.Mesh(geo,mat);
  /* Cutout backing plate: same texture, backdrop pixels discarded in shader.
     Sits just behind the sculpted surface and fills any remaining torn holes
     (pale fur the depth field dropped) with the exact figure colours. */
  const maskData=new Uint8Array(N);
  for(let i=0;i<N;i++)if(a[i])maskData[i]=255;
- for(let pass=0;pass<1;pass++){
-  const prev=Uint8Array.from(maskData);
-  for(let i=0;i<N;i++)if(!maskData[i]){
-   const x=i%w;
-   if((x>0&&prev[i-1])||(x<w-1&&prev[i+1])||(i>=w&&prev[i-w])||(i<N-w&&prev[i+w]))maskData[i]=255;
-  }
- }
- const maskTex=new THREE.DataTexture(maskData,256,342,THREE.RedFormat);
+ /* Fill interior holes only: empty cells not reachable from the border are
+    torn speckles inside the figure; border-reachable empty stays backdrop,
+    so no grey/white halo grows around the silhouette. */
+ {const seen=new Uint8Array(N),q=[];
+  for(let i=0;i<N;i++){const x=i%w;if((x===0||x===w-1||i<w||i>=N-w)&&!maskData[i]){seen[i]=1;q.push(i)}}
+  while(q.length){const i=q.pop(),x=i%w;
+   for(const j of[x>0?i-1:-1,x<w-1?i+1:-1,i-w,i+w])
+    if(j>=0&&j<N&&!seen[j]&&!maskData[j]){seen[j]=1;q.push(j)}}
+  for(let i=0;i<N;i++)if(!maskData[i]&&!seen[i]&&(i/w|0)<=bottom+1){
+   const comp=[i];seen[i]=1;let big=false;
+   for(let h=0;h<comp.length;h++){const j=comp[h],x=j%w;
+    for(const k of[x>0?j-1:-1,x<w-1?j+1:-1,j-w,j+w])
+     if(k>=0&&k<N&&!seen[k]&&!maskData[k]){seen[k]=1;comp.push(k);if(comp.length>500)big=true}}
+   if(!big)for(const j of comp)maskData[j]=255;}}
+ const mask2=new Uint8Array(N*2);
+ for(let i=0;i<N;i++)mask2[i*2]=maskData[i];
+ {let cur=Uint8Array.from(maskData);
+  for(let pass=0;pass<1;pass++){const prev=Uint8Array.from(cur);
+   for(let i=0;i<N;i++){if(!prev[i])continue;const x=i%w;
+    if(x===0||x===w-1||!prev[i-1]||!prev[i+1]||!prev[i-w]||!prev[i+w])cur[i]=0}}
+  for(let i=0;i<N;i++)mask2[i*2+1]=cur[i];}
+ const maskTex=new THREE.DataTexture(mask2,256,342,THREE.RGFormat);
  maskTex.flipY=true;maskTex.magFilter=THREE.NearestFilter;maskTex.minFilter=THREE.NearestFilter;maskTex.needsUpdate=true;
  const plateMat=new THREE.ShaderMaterial({
-  uniforms:{map:{value:tex},mask:{value:maskTex},off:{value:rear?.5:0},minY:{value:1-(bottom-4)*3/1024}},
+  uniforms:{map:{value:tex},mask:{value:maskTex},off:{value:rear?.5:0},minY:{value:1-(bottom-24)*3/1024}},
   vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
   fragmentShader:'uniform sampler2D map;uniform sampler2D mask;uniform float off;uniform float minY;varying vec2 vUv;'+
-   'void main(){if(vUv.y<minY||texture2D(mask,vUv).r<.5)discard;vec4 c=texture2D(map,vec2(off+vUv.x*.5,vUv.y));'+
+   'void main(){vec2 mk=texture2D(mask,vUv).rg;if(vUv.y<minY||mk.r<.5)discard;vec4 c=texture2D(map,vec2(off+vUv.x*.5,vUv.y));'+
    'vec3 s=pow(c.rgb,vec3(.4545));float mx=max(s.r,max(s.g,s.b)),mn=min(s.r,min(s.g,s.b));'+
    /* backdrop is warm desaturated grey; pale fur is cooler or brighter */
-   'if(mx-mn<=26./255.&&s.r>=s.b)discard;gl_FragColor=vec4(c.rgb,1.);}',
+   'if(mk.g<.5&&mx-mn<=40./255.&&s.r>=s.b-.02)discard;gl_FragColor=vec4(c.rgb,1.);}',
   side:THREE.DoubleSide});
  const plate=new THREE.Mesh(new THREE.PlaneGeometry(256*step,342*step),plateMat);
  plate.position.set((127.5-center)*step,(bottom-170.5)*step,-.5);
@@ -853,11 +879,11 @@ function exhibit(el,key,entrance,ready){
    const calm=reduced.matches,t=(now-start)/1000,k=landing?Math.min(1,Math.max(0,t*1000/landing)):1;
    const b=(1-k)**2,s=Math.sin(k*Math.PI),f=0;
    const level=0;if(voice)voice();
-   root.position.set(side*(mode===2?4*b:mode===1?1.6*b:0),[1.3*b+.85*s,4*b-.38*s,.82*s,.24*s][mode]+f*.35,0);
-   root.rotation.y=angle+side*b*[.28,.41,.24,.38][mode];
-   pivot.rotation.x=pitch+(mode===3?.14*s:0);
-   pivot.rotation.z=side*s*[.08,.3,-.12,.04][mode];
-   root.scale.setScalar(1-.56*b);pivot.scale.y=1;
+   root.position.set(0,-.55*b,0);
+   root.rotation.y=angle;
+   pivot.rotation.x=pitch;
+   pivot.rotation.z=0;
+   root.scale.setScalar(1);pivot.scale.y=1;
    ring.scale.setScalar(.82+.44*s);ring.material.opacity=.38;
    dust.rotation.y=calm?0:side*(t*.12+2*b);dust.position.y=-b*4;dust.material.opacity=.32+.55*s;
    camera.position.set(0,3.2,13);camera.lookAt(0,2.5,0);renderer.render(scene,camera)

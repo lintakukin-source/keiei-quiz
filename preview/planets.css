@@ -261,3 +261,16 @@ html.lowfx #sky{background:linear-gradient(#051125,#0a172c)}
 .consultRow small{font-size:11px;opacity:.6}
 .consultDot{display:inline-block;min-width:17px;height:17px;padding:0 4px;border-radius:9px;background:#d84a4a;color:#fff;font-size:11px;font-style:normal;line-height:17px;text-align:center}
 .consultBack{color:var(--gold);font-size:14px;padding:8px 2px;font-family:inherit}
+
+/* v.73 咨询箱: 信箱图标+小字致信+写信/看信分区 */
+#consultBtn{display:inline-flex;align-items:center;justify-content:center;color:var(--gold)}
+#consultBtn svg{display:block}
+.consultLetter{font-size:12.5px;line-height:1.7;padding:12px 14px 6px;border-radius:12px}
+.consultLetter p{margin:0 0 6px}
+.consultTabs{display:flex;gap:8px;margin:14px 0 4px}
+.consultTab{flex:1;padding:10px;border-radius:11px;background:#13294d;color:#c7d6e8;font:700 14px inherit;position:relative}
+.consultTab.on{background:linear-gradient(160deg,#e8c37a,#c9a45c);color:#4a3200}
+.consultTab .consultDot{margin-left:5px;vertical-align:1px}
+.consultScene{padding:10px 0 0}
+.consultBox3d{width:118px;height:82px}
+.consultHint{color:#93a9c4;font-size:12px;text-align:center;margin:8px 0 0}

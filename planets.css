@@ -230,3 +230,34 @@ html.lowfx #sky{background:linear-gradient(#051125,#0a172c)}
 
 .bagTabs button:focus,.bgPrev:focus{outline:none}
 .bagTabs button:focus-visible,.bgPrev:focus-visible{outline:2px solid #e8c37a;outline-offset:2px}
+
+/* v.72 咨询箱 */
+#consultBtn{position:relative;font-size:19px;color:var(--gold)}
+#consultBadge{position:absolute;top:-4px;right:-4px;min-width:17px;height:17px;padding:0 4px;border-radius:9px;background:#d84a4a;color:#fff;font-size:11px;font-weight:700;line-height:17px;text-align:center}
+.consultLetter{background:linear-gradient(165deg,#fff8e8,#f7ead0);color:#4a3a22;border-radius:14px;padding:16px 18px 10px;font-size:14.5px;line-height:1.85;box-shadow:inset 0 0 0 1px #d9bd8a,0 8px 20px #0006}
+.consultLetter p{margin:0 0 9px}
+.consultSign{text-align:right;color:#8a6a35}
+.consultScene{perspective:520px;display:flex;justify-content:center;padding:20px 0 6px}
+.consultBox3d{position:relative;width:150px;height:104px;transform:rotateX(14deg) rotateY(-16deg);transform-style:preserve-3d;animation:consultFloat 3.6s ease-in-out infinite}
+@keyframes consultFloat{0%,100%{transform:rotateX(14deg) rotateY(-16deg) translateY(0)}50%{transform:rotateX(11deg) rotateY(-11deg) translateY(-6px)}}
+.consultBoxFace{position:absolute;inset:26px 0 0;border-radius:12px;background:linear-gradient(160deg,#1d3a66,#0d1f3a);border:1.5px solid #c9a45c;color:#f2d09d;display:flex;align-items:center;justify-content:center;font-size:17px;letter-spacing:.35em;box-shadow:0 18px 30px #0009,inset 0 1px 0 #ffe9b855}
+.consultSlot{position:absolute;left:18px;right:18px;top:38px;height:7px;border-radius:4px;background:#041124;box-shadow:inset 0 2px 4px #000,0 1px 0 #e8c37a66;z-index:2}
+.consultPaperMini{position:absolute;left:50%;top:-6px;width:64px;height:46px;margin-left:-32px;background:#fff8e8;color:#c9a45c;border-radius:5px;display:flex;align-items:center;justify-content:center;font-size:22px;transform:rotate(-4deg);box-shadow:0 6px 14px #0007}
+.consultPaper{background:repeating-linear-gradient(#fff8e8,#fff8e8 27px,#ecd9ae 28px);border-radius:12px;padding:12px;box-shadow:inset 0 0 0 1px #d9bd8a;margin-top:12px}
+.consultPaper textarea{width:100%;border:0;background:transparent;resize:vertical;font:15px/28px inherit;color:#4a3a22;outline:none}
+.consultSend{display:block;width:100%;margin-top:10px;padding:12px;border-radius:12px;background:linear-gradient(160deg,#e8c37a,#c9a45c);color:#4a3200;font-weight:700;font-size:15px;font-family:inherit}
+.consultSend:disabled{opacity:.55}
+.consultEmpty{color:#c7d6e8;text-align:center;padding:14px 4px}
+.consultThread{display:flex;flex-direction:column;gap:9px;margin-top:14px;max-height:300px;overflow:auto}
+.consultMsg{max-width:86%;padding:10px 13px;border-radius:14px;background:#1d3a66;align-self:flex-start}
+.consultMsg.dev{background:#f7ead0;color:#4a3a22;align-self:flex-end}
+.consultMsg b{font-size:12.5px;color:var(--gold)}
+.consultMsg.dev b{color:#8a6a35}
+.consultMsg span{font-size:11px;opacity:.65;margin-left:7px}
+.consultMsg p{margin:4px 0 0;font-size:14.5px;line-height:1.65;word-break:break-word}
+.consultList{display:flex;flex-direction:column;gap:8px;margin-top:14px}
+.consultRow{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:11px 14px;border-radius:13px;background:#1d3a66;color:inherit;text-align:left;font-family:inherit;width:100%}
+.consultRow span{font-size:13px;color:#c7d6e8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.consultRow small{font-size:11px;opacity:.6}
+.consultDot{display:inline-block;min-width:17px;height:17px;padding:0 4px;border-radius:9px;background:#d84a4a;color:#fff;font-size:11px;font-style:normal;line-height:17px;text-align:center}
+.consultBack{color:var(--gold);font-size:14px;padding:8px 2px;font-family:inherit}

@@ -77,7 +77,7 @@ const BOSS_EXAMS=[{"t":"神戸大学 2027年度 A：経営組織・経営戦略"
 let DATA=null,IMGS={},imgsLoaded=false,T_ITEMS=null,BOSS_MEDIA=null;
 /* Split-file lazy data (v.57): fetched on first use, never on the universe home.
    A failed fetch is not cached; lazyRetry re-routes and re-fetches. */
-const BH_V='2026-12-18.59';
+const BH_V='2026-12-18.60';
 const LAZY_FILES={'lazy-data':['planets-bh-data.json'],'lazy-training':['planets-bh-training.json'],
  'lazy-media':['planets-bh-media.json'],
  'lazy-imgs':['planets-bh-imgs1.json','planets-bh-imgs2.json','planets-bh-imgs3.json']};
@@ -619,7 +619,7 @@ function modelFor(key){
  if(gallery.has(key))return gallery.get(key);
  const p=fetch('models/'+key+'.json?v='+BH_V).then(r=>{if(!r.ok)throw Error('model');return r.json()}).then(async m=>{
   const buf=Uint8Array.from(atob(m.data),c=>c.charCodeAt(0));
-  m.field=new Uint8Array(await new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer());
+  if(typeof DecompressionStream==='function'&&typeof THREE!=='undefined'&&typeof WebGLRenderingContext!=='undefined')m.field=new Uint8Array(await new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer());
   m.img=new Image();m.img.src='data:image/webp;base64,'+m.tex;await m.img.decode();
   delete m.data;delete m.tex;return m;
  }).catch(e=>{gallery.delete(key);throw e});
@@ -660,14 +660,14 @@ function sculpt(m,key,rear=false){
 let introStage,detailStage,run=0;
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 function exhibit(el,key,entrance,ready){
- let disposed=false,frame,renderer,scene,ro,mesh,angle=0,pitch=0,touch,hit=-5000,voice;
+ let fallbackModel,disposed=false,frame,renderer,scene,ro,mesh,angle=0,pitch=0,touch,hit=-5000,voice;
  const mode=['tokyo','sophia','meiji','hosei','tohoku'].includes(key)?1:['kyoto','hokkaido','kobe','ritsumeikan'].includes(key)?2:['yokohama','keio','doshisha','waseda','chuo'].includes(key)?3:0;
  const side=['kyoto','yokohama','kobe','meiji','chuo','osaka','waseda'].includes(key)?-1:1;
  el.setAttribute('aria-busy','true');
  function end(){el.querySelector(".back-view")?.remove();disposed=true;cancelAnimationFrame(frame);ro?.disconnect();if(scene)scene.traverse(o=>{o.geometry?.dispose();o.material?.map?.dispose();o.material?.dispose()});if(renderer){renderer.dispose();renderer.forceContextLoss();renderer.domElement.remove()}}
  modelFor(key).then(m=>{
   if(disposed)return;
-  scene=new THREE.Scene();
+  fallbackModel=m;if(!m.field)throw Error('compatibility mode');scene=new THREE.Scene();
   renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
   const canvas=renderer.domElement;canvas.style.touchAction='none';canvas.setAttribute('aria-label','ドラッグで回転・タップでアクション');el.append(canvas);
   renderer.setPixelRatio(Math.min(devicePixelRatio,1.8));
@@ -715,7 +715,19 @@ function exhibit(el,key,entrance,ready){
    camera.position.set(0,3.2,13);camera.lookAt(0,2.5,0);renderer.render(scene,camera)
   }
   animate(start);el.removeAttribute('aria-busy');ready?.(landing,x=>voice=x);
- }).catch(e=>{if(disposed)return;console.warn('model unavailable',key,e);end();el.removeAttribute('aria-busy');el.innerHTML='<img class="model-fallback" alt="" src="'+mediaImg(key)+'">';ready?.(0,()=>{})});
+ }).catch(e=>{if(disposed)return;console.warn('model unavailable',key,e);end();el.removeAttribute('aria-busy');el.replaceChildren();
+    const photo=document.createElement('img');photo.alt=BOSS18[key].n;
+    if(fallbackModel){
+      const crop=document.createElement('div');crop.style.cssText='height:100%;max-width:100%;aspect-ratio:3/4;overflow:hidden;margin:auto;border-radius:18px;position:relative';
+      photo.src=fallbackModel.img.src;photo.style.cssText='position:absolute;top:0;left:0;width:200%;max-width:none;height:100%;object-fit:fill;border:0;border-radius:0';
+      crop.append(photo);el.append(crop);
+      if(!entrance){
+        const flip=document.createElement('button');flip.className='back-view';flip.textContent='背面を見る';
+        flip.onclick=()=>{const rear=flip.textContent==='背面を見る';photo.style.left=rear?'-100%':'0';flip.textContent=rear?'正面に戻す':'背面を見る'};
+        el.append(flip);
+      }
+    }else{photo.className='model-fallback';photo.src=mediaImg(key);el.append(photo)}
+    ready?.(0,()=>{})});
  return end
 }
 function mountDetail(scope){

@@ -126,3 +126,32 @@ html.lowfx #sky{background:linear-gradient(#051125,#0a172c)}
 .rankOptPill.off{border-color:#ffffff2b;background:#ffffff0d;color:#9fb2c6}
 .rankOptPill.off i{background:#64788e;box-shadow:none}
 .rankOptPill:active{transform:scale(.96)}
+
+/* v.57 BOSSブラックホール入口：比森/山星球小一圈，旋涡顺时针往中心收、洞心不动 */
+.bhworld{text-align:center;min-width:0}
+.bhart{display:block;position:relative;aspect-ratio:1;filter:drop-shadow(0 18px 28px rgba(0,0,0,.55))}
+.bhart:active{transform:scale(.98)}
+.bh-frame{display:block;width:100%;height:100%;position:relative;border-radius:50%;overflow:hidden;pointer-events:none;-webkit-mask:radial-gradient(circle,#000 66%,transparent 74%);mask:radial-gradient(circle,#000 66%,transparent 74%)}
+.bh-frame img{width:100%;height:100%;object-fit:cover;display:block}
+.bh-frame canvas{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
+#bh-home-gl{opacity:0;transition:opacity .6s}
+.bh-frame.gl-on #bh-home-gl{opacity:1}
+.bh-frame.gl-on img{visibility:hidden}
+.bhlabel{display:block;color:inherit;text-decoration:none;font-size:19px;white-space:nowrap}
+@media(min-aspect-ratio:9/10){
+#worlds .world:not(.bhworld){width:min(29vw,44svh,360px)}
+#worlds .wood{margin-left:2%}
+#worlds .bhworld{width:min(14vw,21svh,175px);flex:none;align-self:center}
+}
+@media(max-aspect-ratio:9/10){
+#worlds .world:first-child{left:7%;top:0;width:min(56vw,calc((100svh - 300px)/2))}
+#worlds .mount{right:4%;bottom:1%;width:min(57vw,calc((100svh - 300px)/2))}
+#worlds .bhworld{position:absolute;right:5%;top:33%;width:min(29vw,116px)}
+.bhlabel{font-size:13.5px}
+.bhworld .sub{font-size:11px}
+}
+@media(max-aspect-ratio:9/10) and (max-height:770px){
+#worlds .world:first-child,#worlds .mount{width:min(52vw,calc(50svh - 150px))}
+#worlds .bhworld{top:31%;width:min(28vw,110px)}
+}
+@media(prefers-reduced-motion:reduce){.bhart{filter:none}}

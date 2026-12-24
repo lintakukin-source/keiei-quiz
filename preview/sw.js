@@ -1,6 +1,6 @@
 /* 経営の惑星 service worker — network-first so home-screen launches always get the latest version.
    Cache is only an offline fallback, never the primary source for app code. */
-var CACHE = 'keiei-planet-preview-v2026-12-18.68';
+var CACHE = 'keiei-planet-preview-v2026-12-18.69';
 self.addEventListener('install', function (e) { self.skipWaiting(); });
 self.addEventListener('activate', function (e) {
   e.waitUntil(

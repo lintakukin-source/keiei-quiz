@@ -1393,6 +1393,7 @@ function initBlackholeVortex(){
   window.addEventListener('resize',resize);
 }
 
+try{if(sessionStorage.getItem('keieiOpenMe')){sessionStorage.removeItem('keieiOpenMe');setTimeout(()=>go('me'),60)}}catch(e){}
 function go(name,origin){
  if(visitor&&(name==='rank'||name==='me')){bridge.classic('login');return}
  const rect=origin?.getBoundingClientRect()
@@ -1413,7 +1414,7 @@ function go(name,origin){
  el('status').textContent=home?(visitor?'游客 · 临时体验':(models.y?'拖动旋转 · 点击进入':'点击星球进入')):''
  scrollTo(0,0)
 }
-let person={avatar:'🦊',name:'我的学习',bio:''},selectedPlanet=0,sortModes=[0,0]
+let person={avatar:'🦊',name:'我的学习',bio:''},selectedPlanet=0,sortModes=[0,0,0]
 try{person=JSON.parse(storage.getItem('planet-profile'))||person}catch{}
 const cloudCard=bridge.profile()
 if(cloudCard.name&&!['学员','我的学习','游客'].includes(cloudCard.name)){person.name=cloudCard.name;person.bio=cloudCard.bio;if(cloudCard.avatar)person.avatar=cloudCard.avatar}
@@ -1429,6 +1430,44 @@ function profileArt(){
  const trees=[0,26,57,88,120,501,537,560,606,633].map((x,i)=>'<path transform="translate('+x+' '+(155-abs(310-x)*.14)+') scale('+(1+cos(i*4)*.38)+')" fill="'+(i%2?'#77ad76':'#619b72')+'" d="M0 0v-26h-17l11-22h-8l12-20h-6L3 -93l13 25h-6l12 20h-9l11 22H6V0Z"/>').join('')
  return '<svg viewBox="0 0 640 160" preserveAspectRatio="none" class="fieldArt" aria-hidden="true"><circle cx="540" cy="41" r="27" fill="#f8d498"/><path fill="#aacdb4" d="M300 160L435 55 471 83 530 18 640 129V160Z"/><path fill="#fffdf1" d="M496 55L530 18 565 53 546 46 538 55 519 44Z"/><path fill="#b7d59b" d="M0 59Q94 64 168 126T475 125L640 69V160H0Z"/>'+trees+'<path fill="#86b786" d="M0 94Q72 105 145 146T387 153Q526 95 640 108V160H0Z"/><path fill="#609475" d="M0 118Q71 115 165 160H0ZM427 160Q565 106 640 131V160Z"/></svg>'
 }
+
+/* ===== v.69 BOSS讨伐背包: eggs live in 【我的】, cloud via __prefs.boss ===== */
+const BOSS18_META=[['tokyo','東京大学','淡青大鸦王'],['kyoto','京都大学','樟叶大狐王'],['hitotsubashi','一橋大学','商神大狸王'],['osaka','大阪大学','待兼山大鳄王'],['tohoku','東北大学','萩花美女Boss'],['nagoya','名古屋大学','黄金ふりゃあ王'],['kyushu','九州大学','玄海松扇亀王'],['hokkaido','北海道大学','延齢氷角鹿王'],['kobe','神戸大学','菊水ポートボア'],['yokohama','横浜国立大学','横浜港の提督'],['waseda','早稲田大学','ワセダベア博士王'],['keio','慶應義塾大学','ユニコン王'],['sophia','上智大学','ソフィアン鷹王'],['meiji','明治大学','めいじろう枭皇'],['doshisha','同志社大学','紫紺の執事'],['ritsumeikan','立命館大学','立命黑豹王'],['chuo','中央大学','中央鼠王'],['hosei','法政大学','法政地球兔王']];
+function bossBagMergeInto(bag,src){if(!src||typeof src!=='object')return bag;
+ const eg=src.eggs||{};Object.keys(eg).forEach(k=>{if(BOSS18_META.some(m=>m[0]===k)){const t=+eg[k]||0;if(!bag.eggs[k]||(t&&t<bag.eggs[k]))bag.eggs[k]=t||Date.now()}});
+ const pr=src.prog||{};Object.keys(pr).forEach(k=>{if(BOSS18_META.some(m=>m[0]===k))bag.prog[k]=Math.max(bag.prog[k]||0,Math.min(100,+pr[k]||0))});
+ return bag}
+function bossBag(){const bag={eggs:{},prog:{}};
+ try{bossBagMergeInto(bag,JSON.parse(localStorage.getItem('keieiBossBag')||'null'))}catch(e){}
+ try{const p=bridge.progress&&bridge.progress();bossBagMergeInto(bag,p&&p.__prefs&&p.__prefs.boss)}catch(e){}
+ BOSS18_META.forEach(m=>{if(bag.eggs[m[0]])bag.prog[m[0]]=100});
+ return bag}
+let eggImgs=null,eggLoading=false;
+function loadEggs(cb){if(eggImgs)return cb&&cb();if(eggLoading)return;eggLoading=true;
+ fetch('planets-bh-eggs.json?v='+ (window.BUILD_VERSION||'')).then(r=>r.json()).then(d=>{eggImgs=d;eggLoading=false;cb&&cb()}).catch(()=>{eggLoading=false})}
+function bossDate(ts){if(!ts)return'';const d=new Date(ts);return d.getFullYear()+'/'+(d.getMonth()+1)+'/'+d.getDate()}
+function bossBagHTML(){const bag=bossBag();const owned=BOSS18_META.filter(m=>bag.eggs[m[0]]);
+ const doing=BOSS18_META.filter(m=>!bag.eggs[m[0]]&&(bag.prog[m[0]]||0)>0).sort((a,b)=>(bag.prog[b[0]]||0)-(bag.prog[a[0]]||0));
+ const recent=owned.slice().sort((a,b)=>(bag.eggs[b[0]]||0)-(bag.eggs[a[0]]||0))[0];
+ const cells=BOSS18_META.map(m=>{const has=!!bag.eggs[m[0]],pct=bag.prog[m[0]]||0;
+  return '<button class="eggCell'+(has?' has':'')+'" onclick="bossEggTap(\''+m[0]+'\')" aria-label="'+m[1]+' ペットエッグ">'
+  +'<span class="eggImg" data-egg="'+m[0]+'"></span><b>'+m[1]+'</b>'
+  +'<small>'+(has?('討伐 '+bossDate(bag.eggs[m[0]])):(pct>0?('挑戦中 '+pct+'%'):'未討伐'))+'</small></button>'}).join('');
+ return '<section class="bossBag"><div class="bossBagHead"><h3>🎒 背包 · ペットエッグ</h3><span>'+owned.length+' / 18</span></div>'
+ +'<div class="bossOverview"><div><strong>'+owned.length+'</strong><small>已讨伐 BOSS</small></div>'
+ +'<div><strong>'+owned.length+'</strong><small>宠物蛋</small></div>'
+ +'<div><strong>'+(doing.length?doing[0][1].replace('大学','')+' '+(bag.prog[doing[0][0]]||0)+'%':'—')+'</strong><small>进行中最高</small></div></div>'
+ +(recent?'<p class="bossRecent">最近讨伐：'+recent[1]+' '+recent[2]+'（'+bossDate(bag.eggs[recent[0]])+'）· 蛋将来在家园孵化</p>':'<p class="bossRecent">讨伐 BOSS 三关全突破，宠物蛋会自动进背包。</p>')
+ +(doing.length?'<div class="bossDoing">'+doing.slice(0,3).map(m=>'<a href="planets-blackhole.html#boss/'+m[0]+'" target="_top">'+m[1]+' '+(bag.prog[m[0]]||0)+'% ›</a>').join('')+'</div>':'')
+ +'<div class="eggGrid">'+cells+'</div>'
+ +'<a class="bossGo" href="planets-blackhole.html#boss" target="_top">去 BOSSブラックホール 讨伐 ›</a></section>'}
+function fillEggImgs(){loadEggs(()=>{document.querySelectorAll('[data-egg]').forEach(el=>{const src=eggImgs&&eggImgs[el.dataset.egg];if(src&&!el.firstChild){const img=document.createElement('img');img.alt='';img.src=src;el.append(img)}})})}
+function bossEggTap(key){const m=BOSS18_META.find(x=>x[0]===key);if(!m)return;const bag=bossBag();const has=!!bag.eggs[key];
+ popup(m[1]+' · ペットエッグ','<div class="eggDetail'+(has?' has':'')+'"><span class="eggImg big" data-egg="'+key+'"></span>'
+ +'<p><b>'+m[2]+'</b></p><p>'+(has?('討伐成功 '+bossDate(bag.eggs[key])+' · 已在背包，将来在家园孵化。'):('还没有讨伐成功。当前进度 '+(bag.prog[key]||0)+'% ，三关全突破后宠物蛋进背包。'))+'</p>'
+ +'<a class="bossGo" href="planets-blackhole.html#boss/'+key+'" target="_top">'+(has?'再看 BOSS ›':'去讨伐 ›')+'</a></div>');
+ fillEggImgs()}
+
 function renderAccount(d,s){
  try{const qid=q=>{let h=0;for(let i=0;i<q.q.length;i++)h=(h*31+q.q.charCodeAt(i))>>>0;return 'q'+h};
 window.__memberStats=subjects.map(sec=>{const qs=forest.QUESTIONS.filter(q=>q.l1===sec);
@@ -1453,8 +1492,10 @@ window.__memberMastery={total:Object.keys(sysMap).length,done:Object.values(sysM
  <button class="mini" onclick="run('lobby')"><b>森の惑星</b><strong>${trees} <span>棵树</span></strong><small>答对 ${s.right} / ${s.total} 题</small></button>
  <button class="mini" onclick="learn('alps')"><b>山の惑星</b><strong>${flags} / 7 <span>插旗</span></strong><small>点灯 ${routes.reduce((n,r)=>n+r.lit,0)} 盏</small></button>
  </div>
+ ${bossBagHTML()}
 </section>`
- drawAvatar(d.querySelector('.profileAvatar'),person.avatar)
+ fillEggImgs()
+  drawAvatar(d.querySelector('.profileAvatar'),person.avatar)
  el('who').textContent=person.name+(window.MemberSys&&MemberSys.isMember()?' 👑':'');el('bio').textContent=person.bio||'还没有签名'
 }
 function profile(){
@@ -1502,12 +1543,13 @@ function rankOptOut(){
 }
 function renderRank(d,s){
  loadCloud(d,s)
- const mountain=selectedPlanet===1,mode=sortModes[selectedPlanet]
- const metrics=mountain?['点灯','插旗']:['答对','种树']
- const player=mountain?mountainScore(study.state.learned,study.state.mastered):[s.right,s.target.trees.length+s.rand.trees.length]
- const units=mountain?['盏','面']:['题','棵']
+ const mountain=selectedPlanet===1,bossBoard=selectedPlanet===2,mode=sortModes[selectedPlanet]
+ const metrics=bossBoard?['讨伐','宠物蛋']:mountain?['点灯','插旗']:['答对','种树']
+ const bag=bossBoard?bossBag():null,eggN=bag?Object.keys(bag.eggs).length:0
+ const player=bossBoard?[eggN,eggN]:mountain?mountainScore(study.state.learned,study.state.mastered):[s.right,s.target.trees.length+s.rand.trees.length]
+ const units=bossBoard?['校','个']:mountain?['盏','面']:['题','棵']
  const qid=q=>{let h=0;for(let i=0;i<q.q.length;i++)h=(h*31+q.q.charCodeAt(i))>>>0;return 'q'+h}
- const cloudBoard=cloudRows&&cloudRows.length?cloudRows.filter(r=>!r.optOut&&!(r.id===bridge.id&&rankOptOut())).map(r=>{const self=r.id===bridge.id;return{label:r.nickname||'学员',avatar:self?person.avatar:(r.avatar||r.avatar_url||'🌲'),score:mountain?(self?player:(()=>{const st=(r.progress&&r.progress.__study)||{};return mountainScore(st.learned,st.mastered)})()):[Math.max(r.total_correct||0,self?player[0]:0),Math.max(r.trees||0,self?player[1]:0)],self,cloud:r}}):null
+ const cloudBoard=cloudRows&&cloudRows.length?cloudRows.filter(r=>!r.optOut&&!(r.id===bridge.id&&rankOptOut())).map(r=>{const self=r.id===bridge.id;return{label:r.nickname||'学员',avatar:self?person.avatar:(r.avatar||r.avatar_url||'🌲'),score:bossBoard?(self?player:(()=>{const eg=((r.progress&&r.progress.__prefs&&r.progress.__prefs.boss&&r.progress.__prefs.boss.eggs)||{});const n=BOSS18_META.filter(m=>eg[m[0]]).length;return[n,n]})()):mountain?(self?player:(()=>{const st=(r.progress&&r.progress.__study)||{};return mountainScore(st.learned,st.mastered)})()):[Math.max(r.total_correct||0,self?player[0]:0),Math.max(r.trees||0,self?player[1]:0)],self,cloud:r}}):null
  const rows=classBoard?[...(cloudBoard||[{label:person.name,avatar:person.avatar,score:player,self:true}]),...(cloudBoard&&!rankOptOut()&&!cloudBoard.some(r=>r.self)?[{label:person.name,avatar:person.avatar,score:player,self:true}]:[]),...comparison.map(p=>({label:p.name,avatar:p.avatar,score:p.scores[selectedPlanet],comp:p}))]:mountain?subjects.map((label,i)=>{
  return {label,info:rangeName(i),score:[routes[i].lit,routes[i].flag?1:0],total:[lampTotal(i),1]}
  }):Object.entries(forest.SPECIES).map(([label,sp])=>{
@@ -1519,7 +1561,7 @@ function renderRank(d,s){
  const tabs=(arr,n,kind)=>arr.map((v,i)=>'<button data-'+kind+'="'+i+'" aria-pressed="'+(i===n)+'">'+v+'</button>').join('')
  let place=0
  d.innerHTML=`<section class="boards"><h2>${icon('rank')}排行榜</h2>
- <div class="planetTabs">${tabs(['森の惑星','山の惑星'],selectedPlanet,'board')}</div>
+ <div class="planetTabs">${tabs(['森の惑星','山の惑星','BOSS討伐'],selectedPlanet,'board')}</div>
  <div class="myResult"><div class="badgeFace"></div><div class="rankUser"><strong></strong><button id="rankOptBtn" type="button" class="rankOptPill${rankOptOut()?' off':''}" aria-pressed="${!rankOptOut()}" title="${rankOptOut()?'点此重新参与排行榜':'点此退出排行榜，他人将看不到你'}"><i></i>${rankOptOut()?'已退出排行榜':'参与排行榜中'}</button></div><div class="rankTotals">${metrics[mode]} ${player[mode]} ${units[mode]}<small>${metrics[1-mode]} ${player[1-mode]} ${units[1-mode]}</small></div></div>
  <div class="boardHeader"><div class="boardScope"><button aria-pressed="true">同学榜</button></div><div class="metricTabs">${tabs(metrics.map(m=>''+m+'数'),mode,'sort')}</div></div>
  ${rows.map((r,i)=>{
@@ -1528,7 +1570,7 @@ function renderRank(d,s){
  if(classBoard)return '<div class="rankRow"><span class="rankNo '+(place<=3&&rows.length>1?'medal':'')+'" data-n="'+place+'">'+(rows.length>1?place:'–')+'</span><button class="student" aria-label="参观星球"><span class="badgeFace"></span><span class="studentName"></span>'+(r.self?'<small>我</small>':'')+'<small>🌍 看星球</small></button><div class="rankValue">'+score+' '+units[mode]+'</div></div>'
  return '<div class="rankRow"><span data-n="'+place+'" class="rankNo '+(place<=3&&score?'medal':'')+'">'+(score?place:'–')+'</span><div class="rankLabel">'+r.label+'<small>'+r.info+'</small></div><div class="rankValue">'+score+(mountain||!mode?' / '+(Array.isArray(r.total)?r.total[mode]:r.total):'')+' '+units[mode]+'</div></div>'
  }).join('')}
- ${mountain?'<p class="rankNote">点灯数为主排序，插旗数为次排序 · 每学/背完 5 张卡点 1 盏灯，整峰背完插 1 面旗</p>':classBoard?'':'<p class="rankNote">定向题按答对的不同题目计数，随机题按答对次数计数</p>'}</section>`
+ ${bossBoard?'<p class="rankNote">讨伐一校得一枚宠物蛋，进「我的」背包 · 三关全突破才算讨伐成功</p>':mountain?'<p class="rankNote">点灯数为主排序，插旗数为次排序 · 每学/背完 5 张卡点 1 盏灯，整峰背完插 1 面旗</p>':classBoard?'':'<p class="rankNote">定向题按答对的不同题目计数，随机题按答对次数计数</p>'}</section>`
  if(classBoard){
  d.querySelectorAll('.student').forEach((node,i)=>{node.querySelector('.studentName').textContent=rows[i].label;drawAvatar(node.querySelector('.badgeFace'),rows[i].avatar);node.onclick=()=>{visitRow=rows[i];go('visit')}})
  }
@@ -1720,7 +1762,7 @@ window.__applyCloudSync=function(cloudStudy,cloudPrefs){
  else if(stack.at(-1)==='book'){const bd=el('book').contentDocument;const av=bd&&bd.getElementById('view-alps');if(av&&!av.classList.contains('hidden')&&study.tab)study.tab('alps')}
 }
 function loadFrame(id,source){return new Promise(resolve=>{el(id).onload=resolve;el(id).srcdoc=source.replace("</head>",()=>el("fonts").outerHTML+"</head>")})}
-Promise.all([fetch('planets-book.html?v=2026-12-18.68').then(r=>r.text()).then(t=>loadFrame('book',t)),fetch('planets-quiz.html?v=2026-12-18.68').then(r=>r.text()).then(t=>loadFrame('quiz',t))]).then(()=>{
+Promise.all([fetch('planets-book.html?v=2026-12-18.69').then(r=>r.text()).then(t=>loadFrame('book',t)),fetch('planets-quiz.html?v=2026-12-18.69').then(r=>r.text()).then(t=>loadFrame('quiz',t))]).then(()=>{
  study=el('book').contentWindow.study;forest=el('quiz').contentWindow.forest
  matchQuestions();refresh();handleBossJump();requestAnimationFrame(animate);document.documentElement.classList.add('booted');bridge.ready()
 }).catch(e=>{console.error(e);bridge.fail();popup('载入失败','请用 Chrome 或 Safari 打开下载的完整网页。')})

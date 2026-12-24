@@ -1466,11 +1466,13 @@ let eggImgs=null,eggLoading=false;
 function loadEggs(cb){if(eggImgs)return cb&&cb();if(eggLoading)return;eggLoading=true;
  fetch('planets-bh-eggs.json?v='+ (window.BUILD_VERSION||'')).then(r=>r.json()).then(d=>{eggImgs=d;eggLoading=false;cb&&cb()}).catch(()=>{eggLoading=false})}
 function bossDate(ts){if(!ts)return'';const d=new Date(ts);return d.getFullYear()+'/'+(d.getMonth()+1)+'/'+d.getDate()}
-function bossBagHTML(){const bag=bossBag();const owned=BOSS18_META.filter(m=>bag.eggs[m[0]]);
+function bossBagHTML(){const bag=bossBag();const owned=BOSS18_META.filter(m=>bag.eggs[m[0]]).length;
+ return '<button class="bagEntry" onclick="bossBagOpen()"><span>🎒 背包 · ペットエッグ</span><b>'+owned+' / 18 ›</b></button>'}
+function bossBagOpen(){const bag=bossBag();const owned=BOSS18_META.filter(m=>bag.eggs[m[0]]).length;
  const cells=BOSS18_META.map(m=>{const has=!!bag.eggs[m[0]];
   return '<div class="eggCell'+(has?' has':'')+'">'+(has?'<span class="eggImg" data-egg="'+m[0]+'"></span><b>'+m[1]+'</b>':'')+'</div>'}).join('');
- return '<section class="bossBag"><div class="bossBagHead"><h3>🎒 背包 · ペットエッグ</h3><span>'+owned.length+' / 18</span></div>'
- +'<div class="eggGrid">'+cells+'</div></section>'}
+ popup('🎒 背包 · ペットエッグ','<p class="bagCount">'+owned+' / 18</p><div class="eggGrid">'+cells+'</div>');
+ fillEggImgs()}
 function fillEggImgs(){loadEggs(()=>{document.querySelectorAll('[data-egg]').forEach(el=>{const src=eggImgs&&eggImgs[el.dataset.egg];if(src&&!el.firstChild){const img=document.createElement('img');img.alt='';img.src=src;el.append(img)}})})}
 function bossEggTap(key){const m=BOSS18_META.find(x=>x[0]===key);if(!m)return;const bag=bossBag();const has=!!bag.eggs[key];
  popup(m[1]+' · ペットエッグ','<div class="eggDetail'+(has?' has':'')+'"><span class="eggImg big" data-egg="'+key+'"></span>'

@@ -77,7 +77,7 @@ const BOSS_EXAMS=[{"t":"神戸大学 2027年度 A：経営組織・経営戦略"
 let DATA=null,IMGS={},imgsLoaded=false,T_ITEMS=null,BOSS_MEDIA=null;
 /* Split-file lazy data (v.57): fetched on first use, never on the universe home.
    A failed fetch is not cached; lazyRetry re-routes and re-fetches. */
-const BH_V='2026-12-18.64';
+const BH_V='2026-12-18.65';
 const LAZY_FILES={'lazy-data':['planets-bh-data.json'],'lazy-training':['planets-bh-training.json'],
  'lazy-media':['planets-bh-media.json'],
  'lazy-imgs':['planets-bh-imgs1.json','planets-bh-imgs2.json','planets-bh-imgs3.json']};
@@ -250,11 +250,13 @@ function render(){
   const ylab=!d.year?'':(d.school==='東京大学'?d.year+'年':d.year+'年度');
   const sep=(group!==lastGroup&&(ylab||d.period))?`<div class="period-sep">${ylab}${d.period?'　'+esc(d.period):''}</div>`:'';
   lastGroup=group;
+  let prevStem=false;
   const qs=d.questions.map(q=>{
    const imgs=(q.images||[]).filter(k=>IMGS[k]);
    const img=imgs.map(k=>`<figure><img src="${IMGS[k]}" loading="lazy" decoding="async" alt="${esc(d.title)}" onclick="zoom('${k}')"></figure>`).join('');
    const txt=q.text?`<div class="text">${hl(q.text)}</div>`:'';
-   const lab=t=>t.replace(/^((?:【[^】]{1,12}】|第[0-9０-９]+問|問題\s*(?:[IVX]+|[0-9０-９]+|[A-Z])(?:（[^）]{1,16}）)?|設問\s*[0-9０-９]+|問\s*[0-9０-９]+(?:[-－][0-9０-９]+)?|[IVX]{1,4}(?:（[^）]{1,16}）)?)(?:[．\.、：:]\s*)?)/,'<span class="qhead">$1</span>');const txt2=q.text?`<div class="text">${lab(hl(q.text))}</div>`:'';return q.stem?`<div class="stem">${txt2}${img}</div>`:q.head?`<div class="head">${txt2}${img}</div>`:`<div class="q">${txt2}${img}</div>`;
+   const MAJ=/^\s*(?:【[^】]{1,12}】|第[0-9０-９]+問|問題\s*(?:[IVX]+|[0-9０-９]+|[A-Z])|設問\s*[0-9０-９]+|問\s*[0-9０-９]+|[IVX]{1,4}[．\.、：:]|[0-9０-９]+[．\.、]|[A-Z][．\.、])/;
+   const lab=t=>t.replace(/^((?:【[^】]{1,12}】|第[0-9０-９]+問|問題\s*(?:[IVX]+|[0-9０-９]+|[A-Z])(?:（[^）]{1,16}）)?|設問\s*[0-9０-９]+|問\s*[0-9０-９]+(?:[-－][0-9０-９]+)?|[IVX]{1,4}(?:（[^）]{1,16}）)?|[0-9０-９]+|[A-Z])(?:[．\.、：:]\s*)?)/,'<span class="qhead">$1</span>');const txt2=q.text?`<div class="text">${lab(hl(q.text))}</div>`:'';const isHead=q.head||(!q.stem&&!prevStem&&MAJ.test(q.text||''));prevStem=!!q.stem;return q.stem?`<div class="stem">${txt2}${img}</div>`:isHead?`<div class="head">${txt2}${img}</div>`:`<div class="q">${txt2}${img}</div>`;
   }).join('');
   const qn2=d.questions.reduce((x,q)=>x+q.n,0);return sep+`<article class="card"><div class="title">${esc(d.title)}</div><div class="meta">全${qn2}問</div>${qs}</article>`;
  }).join('')||'<div class="empty">該当なし</div>';
@@ -315,7 +317,6 @@ function tRenderPage(){
   +'<div class="meta">'+(T_SCHOOL_KEY[it.school]?'<a class="schoollink" href="#school/'+T_SCHOOL_KEY[it.school]+(it.year?'/'+it.year:'')+'">'+tEsc(it.school)+'</a>':tEsc(it.school))+' '+(it.year||'')+'年度'+tEsc(it.period||'')+' '+tEsc(it.branch)+'</div>'
   +'<div class="qtext">'+tEsc(it.text)+'</div></div>';
  }).join('');
- document.getElementById('t-pagerTop').innerHTML=tPagerHTML();
  document.getElementById('t-pagerBottom').innerHTML=tPagerHTML();
  window.scrollTo(0,0);
 }
@@ -482,7 +483,7 @@ function gbRender(key){const mt=META.find(x=>x.key===key);if(!mt)return;const st
   bossScene(key,b18.n,b18.q,b18.c):
   '<div class="boss-node" style="width:92px;height:92px;font-size:38px;margin:14px auto 4px">'+tEsc(mt.name[0])+'</div>';
  mountDetail('#gb-hero');
- document.getElementById('gb-fields').innerHTML='過去問の出題範囲から、以下の知識カードを集めました。<br>討伐に成功すると、BOSSのペットエッグがもらえます。';
+ document.getElementById('gb-fields').innerHTML='<span>過去問の出題範囲から、以下の知識カードを集めました。</span><span class="egg">討伐に成功すると、BOSSのペットエッグがもらえます。</span>';
  const sets=realStudySets();const cDone=us.every(u=>{const r=unitReal(u,sets);return r.learnDone&&r.reciteDone;}),mDone=us.every(u=>unitReal(u,sets).mcqDone);
  const oDone=Object.values(st.outlines).filter(v=>(v||'').trim().length>=60).length>=exN;
  const pct=gbPct(key);

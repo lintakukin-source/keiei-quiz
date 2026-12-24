@@ -77,7 +77,7 @@ const BOSS_EXAMS=[{"t":"神戸大学 2027年度 A：経営組織・経営戦略"
 let DATA=null,IMGS={},imgsLoaded=false,T_ITEMS=null,BOSS_MEDIA=null;
 /* Split-file lazy data (v.57): fetched on first use, never on the universe home.
    A failed fetch is not cached; lazyRetry re-routes and re-fetches. */
-const BH_V='2026-12-18.67';
+const BH_V='2026-12-18.68';
 const LAZY_FILES={'lazy-data':['planets-bh-data.json'],'lazy-training':['planets-bh-training.json'],
  'lazy-media':['planets-bh-media.json'],
  'lazy-imgs':['planets-bh-imgs1.json','planets-bh-imgs2.json','planets-bh-imgs3.json']};
@@ -144,17 +144,17 @@ function introCtxGet(){
 let bhSfxGain=null,bhLastTick=0;
 function bhSfxCtx(){const ac=introCtxGet();if(!ac)return null;if(!bhSfxGain){bhSfxGain=ac.createGain();bhSfxGain.gain.value=.9;bhSfxGain.connect(ac.destination);}return ac;}
 function bhTone(f0,f1,delay,dur,type,vol){const ac=bhSfxCtx();if(!ac)return;const t=ac.currentTime+delay,o=ac.createOscillator(),g=ac.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f0,t);if(f1&&f1!==f0)o.frequency.exponentialRampToValueAtTime(f1,t+dur);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.015);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g);g.connect(bhSfxGain);o.start(t);o.stop(t+dur+.05);}
-function bhTick(){const now=performance.now();if(now-bhLastTick<90)return;bhLastTick=now;bhTone(660,520,0,.07,'sine',.04);}
+function bhTick(){const now=performance.now();if(now-bhLastTick<90)return;bhLastTick=now;bhTone(660,520,0,.09,'sine',.10);}
 function bhWhoosh(){const ac=bhSfxCtx();if(!ac)return;const t=ac.currentTime,dur=.95;
  const len=Math.floor(ac.sampleRate*dur),buf=ac.createBuffer(1,len,ac.sampleRate),d=buf.getChannelData(0);let lp=0;
  for(let i=0;i<len;i++){lp=lp*.82+(Math.random()*2-1)*.18;d[i]=lp*2.2;}
  const src=ac.createBufferSource();src.buffer=buf;
  const bp=ac.createBiquadFilter();bp.type='bandpass';bp.Q.value=1.1;
  bp.frequency.setValueAtTime(280,t);bp.frequency.exponentialRampToValueAtTime(2600,t+dur*.62);bp.frequency.exponentialRampToValueAtTime(520,t+dur);
- const g=ac.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.13,t+dur*.45);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+ const g=ac.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.24,t+dur*.45);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
  src.connect(bp);bp.connect(g);g.connect(bhSfxGain);src.start(t);src.stop(t+dur);
- bhTone(170,760,0,dur*.8,'sine',.024);bhTone(880,880,.82,.5,'sine',.04);bhTone(1318.5,1318.5,.95,.6,'sine',.035);}
-function bhSummit(){[523.3,659.3,784].forEach((f,i)=>bhTone(f,f,i*.09,.55,'triangle',.055));}
+ bhTone(170,760,0,dur*.8,'sine',.05);bhTone(880,880,.82,.5,'sine',.09);bhTone(1318.5,1318.5,.95,.6,'sine',.08);}
+function bhSummit(){[523.3,659.3,784].forEach((f,i)=>bhTone(f,f,i*.09,.55,'triangle',.11));}
 document.addEventListener('pointerdown',e=>{
  const t=e.target;if(!t.closest)return;
  if(t.closest('.blackhole,.boss-intro-btn,.bs-replay')){bhWhoosh();return;}
@@ -574,7 +574,7 @@ function gbRender(key){const mt=META.find(x=>x.key===key);if(!mt)return;const st
    ' float ca=0.95106;float sa=-0.30902;',
    ' vec2 e=vec2(p.x*ca-p.y*sa,(p.x*sa+p.y*ca)*1.28);',
    ' float r=length(e);float th=atan(e.y,e.x);',
-   ' float ph=fract(uTime/6.5);',
+   ' float ph=fract(uTime/3.4);',
    ' vec3 a=flowSample(r,th,ph);',
    ' vec3 b=flowSample(r,th,fract(ph+0.5));',
    ' float w=1.0-abs(2.0*ph-1.0);',

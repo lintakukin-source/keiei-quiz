@@ -77,7 +77,7 @@ const BOSS_EXAMS=[{"t":"神戸大学 2027年度 A：経営組織・経営戦略"
 let DATA=null,IMGS={},imgsLoaded=false,T_ITEMS=null,BOSS_MEDIA=null;
 /* Split-file lazy data (v.57): fetched on first use, never on the universe home.
    A failed fetch is not cached; lazyRetry re-routes and re-fetches. */
-const BH_V='2026-12-18.62';
+const BH_V='2026-12-18.63';
 const LAZY_FILES={'lazy-data':['planets-bh-data.json'],'lazy-training':['planets-bh-training.json'],
  'lazy-media':['planets-bh-media.json'],
  'lazy-imgs':['planets-bh-imgs1.json','planets-bh-imgs2.json','planets-bh-imgs3.json']};
@@ -660,6 +660,29 @@ function modelFor(key){
   const buf=Uint8Array.from(atob(m.data),c=>c.charCodeAt(0));
   if(typeof DecompressionStream==='function'&&typeof THREE!=='undefined'&&typeof WebGLRenderingContext!=='undefined')m.field=new Uint8Array(await new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer());
   m.img=new Image();m.img.src='data:image/webp;base64,'+m.tex;await m.img.decode();
+  /* Foreground mask from the texture itself: the depth field drops pale fur /
+     white cloth (close to the grey backdrop), leaving torn holes. Recompute
+     which grid cells are really figure so sculpt() can fill those cells. */
+  try{
+   const cv=document.createElement('canvas');cv.width=1536;cv.height=1024;
+   const cx2=cv.getContext('2d',{willReadFrequently:true});cx2.drawImage(m.img,0,0,1536,1024);
+   const px=cx2.getImageData(0,0,1536,1024).data;
+   m.bg=[0,1].map(()=>new Uint8Array(342*256));
+   m.fg=[0,1].map(side=>{
+    const fg=new Uint8Array(342*256),ox=side*768;
+    for(let y=0;y<342;y++){
+     const py=Math.min(1023,y*3+1);
+     for(let x=0;x<256;x++){
+      const o=(py*1536+ox+x*3+1)*4,r=px[o],g=px[o+1],b=px[o+2];
+      /* Backdrop is desaturated grey (sat<=~14, max<=~211); figure is
+         either saturated or brighter than the backdrop. */
+      if(Math.max(r,g,b)-Math.min(r,g,b)>18||Math.max(r,g,b)>208)fg[y*256+x]=1;
+      if(Math.max(r,g,b)-Math.min(r,g,b)<=26&&r>=b)m.bg[side][y*256+x]=1;
+     }
+    }
+    return fg;
+   });
+  }catch(e){m.fg=null;m.bg=null}
   delete m.data;delete m.tex;return m;
  }).catch(e=>{gallery.delete(key);throw e});
  if(gallery.size>=3)gallery.delete(gallery.keys().next().value);
@@ -668,7 +691,70 @@ function modelFor(key){
 function sculpt(m,key,rear=false){
  const [height,bottom,center]=m.bounds[+rear],len=m.field.length/2;
 
- const pos=[],uv=[],indices=[],a=m.field.subarray(rear?len:0,rear?len*2:len),w=256,N=a.length,id=new Int32Array(N).fill(-1);
+ const pos=[],uv=[],indices=[],w=256;
+ let a=m.field.subarray(rear?len:0,rear?len*2:len);
+ const N=a.length,id=new Int32Array(N).fill(-1);
+ /* Fill torn holes: cells the texture says are figure but the depth field
+    dropped. BFS out from occupied cells through foreground, depth diffused
+    from neighbours, then smoothed. Thin 1-cell fringes are pruned so no
+    grey halo grows around the silhouette. */
+ if(m.fg){
+  const fg=m.fg[+rear],filled=new Uint8Array(a),added=new Uint8Array(N);
+  const queue=new Int32Array(N);let qh=0,qt=0;
+  for(let i=0;i<N;i++)if(filled[i])queue[qt++]=i;
+  while(qh<qt){
+   const i=queue[qh++],x=i%w;
+   const nb=[x>0?i-1:-1,x<w-1?i+1:-1,i-w,i+w];
+   for(const j of nb){
+    if(j<0||j>=N||filled[j]||!fg[j]||(j/w|0)>bottom+1)continue;
+    filled[j]=filled[i];added[j]=1;queue[qt++]=j;
+   }
+  }
+  for(let i=0;i<N;i++)if(added[i]){
+   const x=i%w;let c=0;
+   if(x>0&&filled[i-1])c++;if(x<w-1&&filled[i+1])c++;
+   if(i>=w&&filled[i-w])c++;if(i<N-w&&filled[i+w])c++;
+   if(c<2){filled[i]=0;added[i]=0}
+  }
+  /* Morphological closing: pale fur sits near the fg threshold, so the fill
+     comes out speckled. Empty cells mostly surrounded by figure are figure. */
+  for(let pass=0;pass<24;pass++){
+   let changed=0;
+   for(let i=0;i<N;i++)if(!filled[i]&&(i/w|0)<=bottom+1){
+    const x=i%w;
+    const L=x>0?filled[i-1]:0,R=x<w-1?filled[i+1]:0,U=i>=w?filled[i-w]:0,D=i<N-w?filled[i+w]:0;
+    /* Opposite-side neighbours = interior hole, not a concave backdrop pocket */
+    if((L&&R)||(U&&D)){const v=[L,R,U,D].filter(Boolean);filled[i]=Math.max(1,Math.round(v.reduce((p,q)=>p+q,0)/v.length));added[i]=1;changed++}
+   }
+   if(!changed)break;
+  }
+  /* Prune backdrop/floor leak: warm-grey added cells connected to the border.
+     Interior pale fur is also warm grey but never border-connected. */
+  if(m.bg){
+   const bg=m.bg[+rear],leak=new Uint8Array(N),q=[];
+   for(let i=0;i<N;i++){const x=i%w;if((x===0||x===w-1||i<w||i>=N-w)&&added[i]&&bg[i]){leak[i]=1;q.push(i)}}
+   while(q.length){const i=q.pop(),x=i%w;
+    for(const j of[x>0?i-1:-1,x<w-1?i+1:-1,i-w,i+w])
+     if(j>=0&&j<N&&!leak[j]&&added[j]&&bg[j]){leak[j]=1;q.push(j)}}
+   for(let i=0;i<N;i++)if(leak[i]){filled[i]=0;added[i]=0}
+   const dist=new Int16Array(N).fill(-1),dq=[];
+   for(let i=0;i<N;i++)if(a[i]){dist[i]=0;dq.push(i)}
+   for(let h=0;h<dq.length;h++){const i=dq[h],x=i%w;
+    for(const j of[x>0?i-1:-1,x<w-1?i+1:-1,i-w,i+w])
+     if(j>=0&&j<N&&dist[j]<0){dist[j]=dist[i]+1;dq.push(j)}}
+   for(let i=0;i<N;i++)if(added[i]&&bg[i]&&(dist[i]>8||(i/w|0)>bottom-14)){filled[i]=0;added[i]=0}
+  }
+  for(let pass=0;pass<3;pass++){
+   const prev=Uint8Array.from(filled);
+   for(let i=0;i<N;i++)if(added[i]&&filled[i]){
+    const x=i%w;let s=0,c=0;
+    if(x>0&&prev[i-1]){s+=prev[i-1];c++}if(x<w-1&&prev[i+1]){s+=prev[i+1];c++}
+    if(i>=w&&prev[i-w]){s+=prev[i-w];c++}if(i<N-w&&prev[i+w]){s+=prev[i+w];c++}
+    if(c)filled[i]=Math.max(1,Math.round(s/c));
+   }
+  }
+  a=filled;
+ }
  const step=5/height,wing=['tokyo','sophia','meiji','tohoku','hosei'].includes(key);
  for(let i=w;i<N-w;i++){
   if(!a[i])continue;
@@ -684,6 +770,7 @@ function sculpt(m,key,rear=false){
  }
  function tri(x,y,z){indices.push(x,y,z,x+1,z+1,y+1)}
  for(let i=w;i<N-w;i++){
+  if(i%w===w-1)continue;
   let x=id[i],y=id[i+1],z=id[i+w],q=id[i+w+1];
   if(x>=0&&q>=0){if(y>=0)tri(x,q,y);if(z>=0)tri(x,z,q)}
   else if(y>=0&&z>=0){if(x>=0)tri(x,z,y);if(q>=0)tri(y,z,q)}
@@ -692,9 +779,35 @@ function sculpt(m,key,rear=false){
  geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));geo.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));
  geo.setIndex(indices);geo.computeVertexNormals();
  const tex=new THREE.Texture(m.img);tex.colorSpace=THREE.SRGBColorSpace;tex.needsUpdate=true;
- const mat=new THREE.MeshStandardMaterial({map:tex,roughness:.84,metalness:.04,emissive:0xffffff,emissiveMap:tex,emissiveIntensity:.54,toneMapped:false});
+ const mat=new THREE.MeshStandardMaterial({map:tex,roughness:.84,metalness:.04,emissive:0xffffff,emissiveMap:tex,emissiveIntensity:.54,toneMapped:false,side:THREE.DoubleSide});
  const mesh=new THREE.Mesh(geo,mat);
- return mesh;
+ /* Cutout backing plate: same texture, backdrop pixels discarded in shader.
+    Sits just behind the sculpted surface and fills any remaining torn holes
+    (pale fur the depth field dropped) with the exact figure colours. */
+ const maskData=new Uint8Array(N);
+ for(let i=0;i<N;i++)if(a[i])maskData[i]=255;
+ for(let pass=0;pass<1;pass++){
+  const prev=Uint8Array.from(maskData);
+  for(let i=0;i<N;i++)if(!maskData[i]){
+   const x=i%w;
+   if((x>0&&prev[i-1])||(x<w-1&&prev[i+1])||(i>=w&&prev[i-w])||(i<N-w&&prev[i+w]))maskData[i]=255;
+  }
+ }
+ const maskTex=new THREE.DataTexture(maskData,256,342,THREE.RedFormat);
+ maskTex.flipY=true;maskTex.magFilter=THREE.NearestFilter;maskTex.minFilter=THREE.NearestFilter;maskTex.needsUpdate=true;
+ const plateMat=new THREE.ShaderMaterial({
+  uniforms:{map:{value:tex},mask:{value:maskTex},off:{value:rear?.5:0},minY:{value:1-(bottom-4)*3/1024}},
+  vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+  fragmentShader:'uniform sampler2D map;uniform sampler2D mask;uniform float off;uniform float minY;varying vec2 vUv;'+
+   'void main(){if(vUv.y<minY||texture2D(mask,vUv).r<.5)discard;vec4 c=texture2D(map,vec2(off+vUv.x*.5,vUv.y));'+
+   'vec3 s=pow(c.rgb,vec3(.4545));float mx=max(s.r,max(s.g,s.b)),mn=min(s.r,min(s.g,s.b));'+
+   /* backdrop is warm desaturated grey; pale fur is cooler or brighter */
+   'if(mx-mn<=26./255.&&s.r>=s.b)discard;gl_FragColor=vec4(c.rgb,1.);}',
+  side:THREE.DoubleSide});
+ const plate=new THREE.Mesh(new THREE.PlaneGeometry(256*step,342*step),plateMat);
+ plate.position.set((127.5-center)*step,(bottom-170.5)*step,-.5);
+ const group=new THREE.Group();group.add(plate);group.add(mesh);
+ return group;
 }
 let introStage,detailStage,run=0;
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
@@ -715,7 +828,7 @@ function exhibit(el,key,entrance,ready){
   if(!entrance){
    const flip=document.createElement('button');flip.className='back-view';flip.textContent='背面を見る';
    flip.onclick=()=>{rear=!rear;angle=pitch=0;const next=sculpt(m,key,rear);next.position.y=-2.45;
-    pivot.remove(mesh);mesh.geometry.dispose();mesh.material.map.dispose();mesh.material.dispose();pivot.add(next);mesh=next;
+    pivot.remove(mesh);mesh.traverse(o=>{o.geometry?.dispose();o.material?.map?.dispose();o.material?.uniforms?.map?.value?.dispose();o.material?.uniforms?.mask?.value?.dispose();o.material?.dispose()});pivot.add(next);mesh=next;
     flip.textContent=rear?'正面に戻す':'背面を見る'};
    el.append(flip);
   }
@@ -730,7 +843,7 @@ function exhibit(el,key,entrance,ready){
   for(let i=0;i<90;i++){let t=i*2.4,r=2.6+.43*Math.sin(42*i);xyz.push(Math.cos(t)*r,i%17*.33,Math.sin(t)*r)}
   stars.setAttribute('position',new THREE.Float32BufferAttribute(xyz,3));
   const dust=new THREE.Points(stars,new THREE.PointsMaterial({size:2.2,color:shade,transparent:true,opacity:.68}));scene.add(dust);
-  function resize(){const w=el.clientWidth,h=el.clientHeight;if(!w||!h)return;renderer.setSize(w,h);const span=Math.max(5.95,5.55*h/w);camera.top=span/2;camera.bottom=-span/2;camera.right=span*w/h/2;camera.left=-camera.right;camera.updateProjectionMatrix()}
+  function resize(){const w=el.clientWidth,h=el.clientHeight;if(!w||!h)return;renderer.setSize(w,h);const span=Math.max(6.6,6.2*h/w);camera.top=span/2;camera.bottom=-span/2;camera.right=span*w/h/2;camera.left=-camera.right;camera.updateProjectionMatrix()}
   ro=new ResizeObserver(resize);ro.observe(el);resize();
   const start=performance.now(),landing=entrance&&!reduced.matches?1050:0;
   function animate(now){

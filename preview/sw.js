@@ -1,6 +1,6 @@
 /* 経営の惑星 service worker — network-first so home-screen launches always get the latest version.
    Cache is only an offline fallback, never the primary source for app code. */
-var CACHE = 'keiei-planet-preview-v22';
+var CACHE = 'keiei-planet-preview-v23';
 self.addEventListener('install', function (e) { self.skipWaiting(); });
 self.addEventListener('activate', function (e) {
   e.waitUntil(
@@ -13,8 +13,8 @@ self.addEventListener('activate', function (e) {
 function isFreshFirst(url) {
   return url.pathname.endsWith('/') ||
     /\.(html|json|webmanifest)$/.test(url.pathname) ||
-    /(planets-main|planets-quiz|planets-book|planets-member)\.(js|css)$/.test(url.pathname) ||
-    /planets\.css$/.test(url.pathname);
+    /(planets-main|planets-quiz|planets-book|planets-member|planets-bh)\.(js|css)$/.test(url.pathname) ||
+    /planets(-bh)?\.css$/.test(url.pathname);
 }
 self.addEventListener('fetch', function (e) {
   var req = e.request;

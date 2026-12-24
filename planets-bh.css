@@ -1,0 +1,371 @@
+
+:root{--navy:#0a1730;--navy2:#122c55;--gold:#d9b45b;--gold2:#f0d48a;--cream:#fdf8ea;--ink:#22304a;--mut:#b9c6de}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;background:radial-gradient(900px 500px at 50% -80px,#23457f,var(--navy) 62%) fixed;color:#f3ead2;min-height:100vh}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;background-image:radial-gradient(1.5px 1.5px at 12% 22%,#fff9,transparent),radial-gradient(1px 1px at 82% 14%,#fffc,transparent),radial-gradient(1.2px 1.2px at 68% 38%,#fff7,transparent),radial-gradient(1px 1px at 28% 64%,#fff6,transparent),radial-gradient(1.4px 1.4px at 92% 72%,#fff8,transparent)}
+header{padding:34px 18px 6px;text-align:center;position:relative}
+.planet{width:88px;height:88px;margin:0 auto 14px;border-radius:50%;background:radial-gradient(circle at 32% 28%,#a8c8f2,#3a6db3 45%,#1a3a6b 78%);box-shadow:0 16px 32px rgba(0,0,0,.5),inset -12px -14px 24px rgba(0,0,0,.4),inset 8px 10px 18px rgba(255,255,255,.25);position:relative}
+.planet:before{content:"";position:absolute;left:16px;top:22px;width:20px;height:14px;border-radius:50%;background:#7fc98a;box-shadow:26px 18px 0 -3px #5fae72,8px 34px 0 -5px #8fd49a}
+.planet:after{content:"";position:absolute;left:-20px;right:-20px;top:40px;height:16px;border:4px solid var(--gold);border-top-color:transparent;border-radius:50%;transform:rotate(-12deg);box-shadow:0 3px 6px rgba(0,0,0,.3)}
+h1{margin:0;font-size:30px;letter-spacing:.14em;font-family:"Hiragino Mincho ProN","Yu Mincho",serif}h1 span{color:var(--gold)}
+.stats{display:flex;gap:8px;justify-content:center;margin-top:14px;flex-wrap:wrap}
+.stats span{border:1px solid rgba(217,180,91,.5);border-radius:999px;padding:5px 14px;font-size:12px;color:var(--gold2);background:rgba(16,35,74,.6)}
+.schools{display:block;padding:0;max-width:860px;margin:0 auto;position:relative;border:1px solid rgba(217,180,91,.35);border-radius:18px;overflow:hidden;background:rgba(16,35,74,.55);box-shadow:0 10px 24px rgba(0,0,0,.35)}
+.schools button{display:flex;align-items:center;gap:12px;width:100%;padding:16px 18px;border:none;border-bottom:1px solid rgba(217,180,91,.18);background:transparent;color:#f3ead2;font-size:16px;font-family:inherit;cursor:pointer;line-height:1.4;text-align:left;transition:background .15s}
+.schools button:last-child{border-bottom:none}
+.schools button:hover,.schools button:active{background:rgba(217,180,91,.12)}
+.schools button .sname{flex:1;font-family:"Hiragino Mincho ProN","Yu Mincho",serif;letter-spacing:.04em}
+.schools button small{font-size:12.5px;color:var(--mut);white-space:nowrap}
+.schools button .chev{color:var(--gold);font-size:18px;line-height:1}
+.bar{position:sticky;top:0;z-index:5;background:rgba(10,23,48,.88);backdrop-filter:blur(10px);padding:12px 14px 8px;border-bottom:1px solid rgba(217,180,91,.3)}
+.bar .wrap{max-width:860px;margin:0 auto}
+.search{position:relative}
+.search input{width:100%;padding:13px 42px 13px 18px;border-radius:999px;border:1px solid rgba(217,180,91,.55);background:#10234a;color:#fff;font-size:16px;outline:none}
+.search input:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(217,180,91,.25)}
+.search button{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:32px;height:32px;border-radius:50%;border:none;background:rgba(217,180,91,.25);color:var(--gold2);font-size:16px;cursor:pointer;display:none}
+.years{display:flex;gap:18px;overflow-x:auto;padding:11px 4px 3px;scrollbar-width:none}
+.years::-webkit-scrollbar{display:none}
+.years button{flex:0 0 auto;padding:2px 0 5px;border:none;border-bottom:2px solid transparent;color:var(--mut);background:transparent;font-size:13.5px;cursor:pointer;font-family:inherit}
+.years button.on{color:var(--gold2);font-weight:700;border-bottom-color:var(--gold)}
+main{max-width:860px;margin:0 auto;padding:18px 14px 70px;position:relative}
+.count{color:var(--gold2);font-size:14px;line-height:1.7;margin:2px 2px 16px;text-align:center;letter-spacing:.03em}
+.card{background:linear-gradient(180deg,#fffdf4,var(--cream) 30%,#f6ecd2);color:var(--ink);border-radius:22px;padding:20px 20px 16px;margin-bottom:18px;box-shadow:0 14px 30px rgba(0,0,0,.4),inset 0 1px 0 #fff;border-left:6px solid var(--gold)}
+.title{font-weight:700;font-size:18px;line-height:1.6;color:var(--navy2);font-family:"Hiragino Mincho ProN","Yu Mincho",serif}
+.meta{font-size:12px;color:#8a7a4a;margin-top:3px}
+.q{padding:14px 0 6px}
+.qhead{font-weight:700;color:var(--navy2)} .head{padding:16px 0 2px;margin-top:14px;border-top:2px solid var(--gold)} .head .text{font-weight:700;color:var(--navy2)} .stem+.head{border-top:none} .stem{padding:14px 16px 12px;margin-top:14px;background:rgba(217,180,91,.14);border-left:3px solid var(--gold);border-radius:0 12px 12px 0}
+.q+.q{border-top:1px dashed #dcc98f;margin-top:10px}
+.stem+.q{padding-top:16px}
+.q+.stem{margin-top:20px}
+.stem+.stem{margin-top:10px}
+.text{white-space:pre-wrap;line-height:1.95;font-size:15.5px;font-family:"Hiragino Mincho ProN","Yu Mincho",serif}
+figure{margin:12px 0 4px}
+.card img{width:100%;border-radius:14px;cursor:zoom-in;border:1px solid #d8c690;background:#fff;box-shadow:0 6px 16px rgba(60,45,10,.18);display:block}
+#modal{display:none;position:fixed;inset:0;background:rgba(4,10,24,.96);z-index:20;overflow:auto;padding:56px 14px 24px}
+#modal img{width:100%;max-width:1000px;display:block;margin:0 auto;border-radius:10px;cursor:zoom-in}
+#modal img.zoomed{width:220%;max-width:none;cursor:zoom-out}
+mark{background:rgba(217,180,91,.55);color:inherit;border-radius:3px;padding:0 1px}
+#modal button{position:fixed;top:14px;right:14px;width:44px;height:44px;border-radius:50%;border:none;background:var(--gold);font-size:22px;cursor:pointer;color:#12233f}
+.period-sep{display:flex;align-items:center;gap:14px;margin:30px 2px 18px;color:var(--gold2);font-size:15px;font-weight:700;letter-spacing:.14em}
+.period-sep:before,.period-sep:after{content:"";flex:1;border-top:1px solid rgba(217,180,91,.55)}
+.empty{text-align:center;color:var(--mut);padding:60px 0;line-height:2}
+#top{position:fixed;right:16px;bottom:20px;width:48px;height:48px;border-radius:50%;border:1px solid var(--gold);background:rgba(16,35,74,.92);color:var(--gold2);font-size:20px;cursor:pointer;display:none;z-index:6;box-shadow:0 8px 18px rgba(0,0,0,.45)}
+@media(max-width:520px){h1{font-size:25px}.card{padding:17px 16px 13px;border-radius:19px}.title{font-size:16.5px}.text{font-size:15px}.schools button{font-size:15px;padding:15px 16px}}
+
+.entry{display:grid;gap:18px;max-width:640px;margin:30px auto 0;padding:0 16px;position:relative}
+.entry a{position:relative;display:block;text-decoration:none;border-radius:26px;padding:30px 30px 26px;color:#f3ead2;border:1px solid rgba(217,180,91,.55);background:linear-gradient(160deg,rgba(35,64,120,.95),rgba(13,30,64,.95));box-shadow:0 16px 34px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.2);transition:transform .15s;overflow:hidden}
+.entry a:before{content:"";position:absolute;right:-46px;top:-46px;width:150px;height:150px;border-radius:50%;border:1px solid rgba(217,180,91,.35);box-shadow:0 0 0 22px rgba(217,180,91,.06),0 0 0 48px rgba(217,180,91,.04)}
+.entry a:active{transform:scale(.98)}
+.entry .kick{display:flex;align-items:center;gap:12px;font-size:11px;letter-spacing:.28em;color:var(--gold2);margin-bottom:10px}
+.entry .kick:before{content:"";width:28px;height:1px;background:linear-gradient(90deg,var(--gold),transparent);flex:none}
+.entry .et{font-size:27px;font-weight:700;font-family:"Hiragino Mincho ProN","Yu Mincho",serif;letter-spacing:.08em;line-height:1.35}
+.entry .et span{color:var(--gold)}
+.entry .ed{margin-top:9px;font-size:13.5px;line-height:1.7;color:var(--mut)}
+.entry .em{display:flex;align-items:center;gap:10px;margin-top:16px;font-size:12.5px;color:var(--gold2)}
+.entry .em:after{content:"→";margin-left:auto;width:34px;height:34px;border-radius:50%;border:1px solid rgba(217,180,91,.65);display:flex;align-items:center;justify-content:center;font-size:16px;color:var(--gold2);background:rgba(217,180,91,.12)}
+@media(max-width:520px){.entry a{padding:26px 22px 22px}.entry .et{font-size:24px}}
+.nav{max-width:860px;margin:0 auto;padding:18px 16px 0;position:relative;display:flex;align-items:center;gap:12px}
+.back{border:1px solid rgba(217,180,91,.55);background:rgba(16,35,74,.7);color:var(--gold2);border-radius:999px;padding:8px 18px;font-size:14px;font-family:inherit;cursor:pointer}
+.crumb{color:var(--mut);font-size:13px}.cross{margin-left:auto;border:1px solid rgba(217,180,91,.55);color:var(--gold2);text-decoration:none;border-radius:999px;padding:8px 16px;font-size:13.5px;background:rgba(16,35,74,.7);white-space:nowrap}
+.sec{max-width:860px;margin:0 auto;padding:8px 16px;position:relative}
+.sec h2{font-family:"Hiragino Mincho ProN","Yu Mincho",serif;font-size:19px;letter-spacing:.1em;margin:28px 2px 12px;color:#f3ead2}
+.sec h2 span{color:var(--gold)}
+.sec .schools{padding:0}
+.hidden{display:none!important}
+#view-training header{padding:26px 18px 6px;text-align:center}#view-training h1{margin:0;font-size:25px;letter-spacing:.08em}#view-training h1 span{color:#d9b45b}
+#view-training .sub{color:#b9c6de;font-size:13px;margin-top:6px;line-height:1.7}
+#view-training main{max-width:860px;margin:0 auto;padding:14px}
+#view-training h2{font-size:17px;color:#d9b45b;margin:24px 0 8px}
+#view-training h3{font-size:14px;color:#e8d9ae;margin:14px 0 6px;font-weight:600}
+#view-training .sys{display:flex;flex-direction:column;background:rgba(16,35,74,.55);border:1px solid rgba(217,180,91,.45);border-radius:14px;overflow:hidden}
+#view-training .sys button{display:flex;justify-content:space-between;align-items:center;width:100%;padding:13px 16px;border:none;border-bottom:1px solid rgba(217,180,91,.25);background:transparent;color:#e8d9ae;font-size:15px;font-family:inherit;cursor:pointer;text-align:left}#view-training .sys button:last-child{border-bottom:none}#view-training .sys button:active{background:rgba(217,180,91,.15)}
+#view-training .sys button small{color:#b9c6de;white-space:nowrap;margin-left:12px}#view-training .sys button small::after{content:' ›';color:#d9b45b;font-size:16px}
+#view-training .card{background:#f7efdb;color:#22304a;border-radius:18px;padding:20px;margin-top:14px;line-height:1.8}
+#view-training .meta{font-size:12px;color:#8a6d2f;letter-spacing:.05em}
+#view-training .qtext{white-space:pre-wrap;font-size:15px;margin-top:6px}
+#view-training .card img{max-width:100%;border-radius:10px;margin-top:10px}
+#view-training .row{display:flex;gap:10px;margin:14px 0}
+#view-training .row button{flex:1;padding:14px;border-radius:14px;border:1px solid rgba(217,180,91,.7);background:rgba(16,35,74,.8);color:#e8d9ae;font-size:16px;font-family:inherit;cursor:pointer}
+#view-training .hidden{display:none}
+#view-training .qnum{display:inline-block;background:#22304a;color:#f0d48a;border-radius:999px;padding:2px 12px;font-size:12px;letter-spacing:.08em;margin-bottom:8px}
+#view-training .outline{margin-top:16px;border-top:1px dashed rgba(138,109,47,.45);padding-top:12px}
+#view-training .outline label{display:block;font-size:13px;color:#8a6d2f;letter-spacing:.06em;margin-bottom:8px}
+#view-training .outline textarea{width:100%;min-height:220px;resize:vertical;border:1px solid rgba(138,109,47,.5);border-radius:12px;background:#fffdf4;color:#22304a;font-family:inherit;font-size:16px;line-height:1.9;padding:14px 16px;outline:none}
+#view-training .outline textarea:focus{border-color:#b98f2e;box-shadow:0 0 0 3px rgba(217,180,91,.35)}
+#view-training .outline textarea::placeholder{color:#b3a888}
+#view-training .pager{display:flex;align-items:center;gap:10px;margin:16px 0}
+#view-training .pager button{flex:1;padding:14px;border-radius:14px;border:1px solid rgba(217,180,91,.7);background:rgba(16,35,74,.8);color:#e8d9ae;font-size:16px;font-family:inherit;cursor:pointer}
+#view-training .pager button:disabled{opacity:.35;cursor:default}
+#view-training .pager .pinfo{color:#b9c6de;font-size:14px;white-space:nowrap;text-align:center;min-width:118px}
+@media(max-width:560px){
+ .bh-wrap{padding:24px 14px 44px}.bh-title{font-size:25px}.blackhole{width:min(88vw,400px)}
+ .boss-map{padding:4px 12px 60px}.boss-sec h2{font-size:17px;margin:22px 2px 10px}
+ .boss-main{display:flex;flex-direction:column;gap:1px;min-width:0}
+ .intro-stage{padding:64px 14px 24px;justify-content:flex-start;overflow-y:auto}
+ .intro-ring{top:34%}#view-training .outline textarea{min-height:190px}#view-training .pager .pinfo{min-width:92px;font-size:13px}}
+#view-training .schoollink{color:#8a6d2f;text-decoration:underline;text-underline-offset:3px}#view-training .backlink{color:#f0d48a;text-decoration:none;border:1px solid rgba(217,180,91,.55);border-radius:999px;padding:8px 18px;font-size:14px;display:inline-block}
+
+/* BOSS black hole + map */
+.bh-wrap{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:36px 18px 60px;text-align:center;position:relative;overflow:hidden}
+.bh-kick{letter-spacing:.34em;font-size:11px;color:var(--gold2);margin-bottom:18px}
+.bh-title{font-family:"Hiragino Mincho ProN","Yu Mincho",serif;font-size:30px;letter-spacing:.16em;margin:0 0 8px}
+.bh-title span{color:var(--gold)}
+.blackhole{position:relative;width:min(94vw,470px);margin:8px auto 2px;display:block;text-decoration:none;-webkit-tap-highlight-color:transparent;filter:drop-shadow(0 24px 34px rgba(0,0,0,.55))}
+.blackhole svg{width:100%;height:auto;display:block;overflow:visible}.bh-img{width:100%;height:auto;display:block;border-radius:50%;animation:bhpulse 5s ease-in-out infinite;box-shadow:0 0 70px rgba(90,140,220,.35)}@keyframes bhrotate{from{transform:scale(1.18) rotate(0deg)}to{transform:scale(1.18) rotate(360deg)}}
+.bh-disk-back{transform-origin:215px 150px;animation:bhsway 7s ease-in-out infinite}
+.bh-papers{transform-origin:215px 150px;animation:bhspin2 16s linear infinite}
+.bh-glow{animation:bhpulse 3.6s ease-in-out infinite}
+@keyframes bhsway{0%,100%{transform:rotate(-1.2deg)}50%{transform:rotate(1.2deg)}}
+@keyframes bhspin2{to{transform:rotate(360deg)}}
+@keyframes bhpulse{0%,100%{opacity:.55}50%{opacity:.95}}
+.blackhole:active{transform:scale(.98)}
+@media (prefers-reduced-motion:reduce){.bh-disk-back,.bh-papers,.bh-glow{animation:none}}
+.bh-label{font-family:"Hiragino Mincho ProN","Yu Mincho",serif;font-size:26px;letter-spacing:.22em;color:#fff}
+.bh-label span{color:var(--gold)}
+.bh-sub{color:var(--mut);font-size:13px;letter-spacing:.18em;margin-top:10px}
+.boss-map{max-width:860px;margin:0 auto;padding:8px 16px 70px;position:relative}
+.boss-sec h2{font-family:"Hiragino Mincho ProN","Yu Mincho",serif;font-size:19px;letter-spacing:.1em;margin:28px 2px 12px}
+.boss-list{border:1px solid rgba(217,180,91,.35);border-radius:18px;overflow:hidden;background:rgba(16,35,74,.55)}
+.boss-row{display:flex;align-items:center;gap:14px;width:100%;padding:15px 18px;border:none;border-bottom:1px solid rgba(217,180,91,.18);background:transparent;color:#f3ead2;font-family:inherit;text-align:left;cursor:pointer}
+.boss-row:last-child{border-bottom:none}
+.boss-row:disabled{opacity:.5;cursor:default}
+.boss-node{flex:none;width:38px;height:38px;border-radius:50%;border:1px solid var(--gold);display:flex;align-items:center;justify-content:center;color:var(--gold2);font-family:"Hiragino Mincho ProN",serif;background:radial-gradient(circle at 35% 30%,#2a4d8f,#0a1730 72%)}
+.boss-main{flex:1;min-width:0}
+.boss-name{font-family:"Hiragino Mincho ProN","Yu Mincho",serif;font-size:16px;letter-spacing:.04em}
+.boss-fields{font-size:12px;color:var(--mut);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.boss-prog{flex:none;text-align:right;font-size:12.5px;color:var(--gold2)}
+.boss-bar{width:76px;height:5px;border-radius:99px;background:rgba(255,255,255,.14);margin-top:6px;overflow:hidden}
+.boss-bar i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),#f0d48a);border-radius:99px}
+.stage{max-width:860px;margin:0 auto;padding:10px 16px 70px;position:relative}
+.stage-head{text-align:center;padding:18px 0 8px}
+.stage-head h1{font-size:26px}
+.route{display:flex;align-items:center;gap:0;margin:22px 0 8px}
+.route .node{flex:1;text-align:center;position:relative;font-size:12.5px;color:var(--mut);letter-spacing:.02em;white-space:nowrap}
+.route .node:before{content:"";display:block;width:34px;height:34px;margin:0 auto 7px;border-radius:50%;border:1px solid rgba(217,180,91,.6);background:#10234a;position:relative;z-index:1}
+.route .node:after{content:"";position:absolute;top:17px;left:-50%;width:100%;border-top:1px solid rgba(217,180,91,.4)}
+.route .node:first-child:after{display:none}
+.route .node.on{color:var(--gold2)}
+.route .node.on:before{background:radial-gradient(circle at 35% 30%,#f0d48a,#b98f2e);box-shadow:0 0 18px rgba(217,180,91,.6)}
+.route .node.done:before{background:var(--gold)}
+.bigbar{height:10px;border-radius:99px;background:rgba(255,255,255,.13);overflow:hidden;margin:14px 0 4px}
+.bigbar i{display:block;height:100%;background:linear-gradient(90deg,#b98f2e,var(--gold2));transition:width .4s}
+.pct{text-align:right;color:var(--gold2);font-size:13px}
+.quest{background:linear-gradient(180deg,#fffdf4,var(--cream) 30%,#f6ecd2);color:var(--ink);border-radius:22px;padding:20px;margin:18px 0;box-shadow:0 14px 30px rgba(0,0,0,.4);border-left:6px solid var(--gold)}
+.quest.locked{opacity:.45;filter:grayscale(.4)}
+.quest h2{margin:0 0 4px;font-size:19px;color:var(--navy2);font-family:"Hiragino Mincho ProN","Yu Mincho",serif;letter-spacing:.06em}
+.quest .qsub{font-size:12.5px;color:#8a7a4a;margin-bottom:12px}
+.kcard{border:1px solid #dcc98f;border-radius:14px;padding:14px 16px;margin:10px 0;background:#fffdf4}
+.kcard b{color:var(--navy2)}
+.kcard p{margin:7px 0 10px;line-height:1.85;font-size:14.5px}
+.donebtn,.optbtn{border:1px solid #b98f2e;background:#fff;color:#7a5c14;border-radius:999px;padding:8px 18px;font-family:inherit;font-size:13.5px;cursor:pointer}
+.donebtn.on{background:var(--gold);color:#12233f;font-weight:700}
+.mcq{margin:16px 0}
+.mcq p{line-height:1.85;font-size:15px}
+.opts{display:grid;gap:8px;margin-top:8px}
+.optbtn{text-align:left;border-radius:12px;padding:11px 14px;color:var(--ink);font-size:14.5px;line-height:1.6}
+.optbtn.right{background:#dcebd2;border-color:#6d9a57;font-weight:700}
+.optbtn.wrong{background:#f3d9d4;border-color:#b5654d}
+.quest textarea{width:100%;min-height:200px;resize:vertical;border:1px solid rgba(138,109,47,.5);border-radius:12px;background:#fffdf4;color:var(--ink);font-family:inherit;font-size:16px;line-height:1.9;padding:14px 16px;outline:none}
+.cert{text-align:center;border:2px solid var(--gold);border-radius:24px;padding:34px 22px;margin:22px 0;background:radial-gradient(420px 220px at 50% 0,rgba(217,180,91,.28),transparent),linear-gradient(170deg,#16294f,#0a1730);box-shadow:0 18px 40px rgba(0,0,0,.5)}
+.cert .medal{width:86px;height:86px;margin:0 auto 14px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:34px;color:#12233f;background:radial-gradient(circle at 35% 30%,#fff3cf,var(--gold) 62%,#a37c22);box-shadow:0 0 34px rgba(217,180,91,.65)}
+.cert h2{font-family:"Hiragino Mincho ProN","Yu Mincho",serif;letter-spacing:.18em;margin:0 0 8px;color:#fff}
+.cert p{color:var(--mut);line-height:1.9;font-size:13.5px;margin:4px 0}
+.monster{text-align:center;margin:6px 0 2px}
+.monster svg{width:min(62vw,250px);height:auto;filter:drop-shadow(0 16px 22px rgba(0,0,0,.45))}
+.monster .mname{font-family:"Hiragino Mincho ProN","Yu Mincho",serif;font-size:19px;letter-spacing:.1em;color:#fff}
+.monster .mname span{color:var(--gold)}
+.monster .mform{font-size:12px;color:var(--mut);letter-spacing:.24em;margin-top:4px}
+.bboard{margin:18px 0 6px;font-family:"Hiragino Mincho ProN","Yu Mincho",serif;font-size:16px;color:var(--gold2)}.bboard small{font-size:11.5px;color:var(--mut);margin-left:8px}.brow{display:flex;align-items:center;gap:7px;padding:9px 2px;border-bottom:1px solid rgba(217,180,91,.15);flex-wrap:nowrap}.brow .bl{flex:1;min-width:0;font-size:13.5px;line-height:1.45}.brow .bn{white-space:nowrap}.brow .donebtn{flex:none;padding:7px 12px;font-size:12.5px}.brow .bn{font-size:12px;color:var(--mut)}.exam{margin:16px 0}.exam h3{font-size:14px;color:var(--gold2);margin:0 0 6px}.exam .text{white-space:pre-wrap;font-size:13px;line-height:1.7}.exam textarea{width:100%;min-height:74px;box-sizing:border-box}
+@media(max-width:520px){.boss-fields{white-space:normal}.boss-bar{width:54px}.route .node{font-size:11px}}
+#view-training .outline{display:none}
+
+/* ===== BLACKHOLE SYSTEM v2 ===== */
+.bh-chips{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:18px}
+.bh-chips span{border:1px solid rgba(217,180,91,.5);border-radius:999px;padding:6px 14px;font-size:12px;letter-spacing:.14em;color:#e8d9ae}
+.bh-continue{margin-top:16px;display:inline-block;color:#0a1730;background:linear-gradient(180deg,#f0d48a,#d9b45b);border-radius:999px;padding:11px 26px;font-weight:700;text-decoration:none;font-size:14px;letter-spacing:.08em}
+.atlas-strip{max-width:860px;margin:14px auto 0;padding:0 16px}
+.atlas-strip a{display:flex;justify-content:space-between;align-items:center;border:1px solid rgba(217,180,91,.4);border-radius:16px;padding:15px 18px;color:#f3ead2;text-decoration:none;background:rgba(16,35,74,.55)}
+.boss-thumb{flex:none;width:52px;height:52px;border-radius:50%;object-fit:cover;object-position:78% 30%;border:2px solid rgba(217,180,91,.7)}
+.boss-intro-btn{flex:none;border:1px solid rgba(217,180,91,.7);background:rgba(217,180,91,.14);color:#f0d48a;border-radius:999px;padding:7px 13px;font-size:12px;cursor:pointer;font-family:inherit}
+.boss-hero{max-width:560px;margin:0 auto;text-align:center;padding:6px 16px 0}
+.boss-hero img{width:min(78vw,340px);aspect-ratio:8/9;object-fit:cover;object-position:center 22%;border-radius:24px;border:1px solid rgba(217,180,91,.55);box-shadow:0 24px 50px rgba(0,0,0,.55);cursor:pointer}
+.boss-line{font-family:"Hiragino Mincho ProN","Yu Mincho",serif;color:#f0d48a;letter-spacing:.1em;margin:14px 0 4px;font-size:16px}
+#intro-overlay{position:fixed;inset:0;z-index:99;background:radial-gradient(120% 90% at 50% 0%,#16305e 0%,#08142c 55%,#040a1a 100%);display:none;overflow:hidden;text-align:center}
+#intro-overlay.on{display:block}
+.intro-rays{position:absolute;left:50%;top:42%;width:150vmax;height:150vmax;transform:translate(-50%,-50%);background:repeating-conic-gradient(from 0deg,rgba(217,180,91,.10) 0 6deg,transparent 6deg 14deg);border-radius:50%;animation:rays 26s linear infinite}
+@keyframes rays{to{transform:translate(-50%,-50%) rotate(360deg)}}
+.intro-flash{position:absolute;inset:0;background:#fff8e6;opacity:0;pointer-events:none}
+#intro-overlay.play .intro-flash{animation:flash .7s ease-out}
+@keyframes flash{0%{opacity:0}18%{opacity:.95}100%{opacity:0}}
+.intro-stage{position:relative;height:100%;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px 18px 34px;perspective:1100px}
+.intro-ring{position:absolute;left:50%;top:56%;width:min(76vw,380px);height:64px;transform:translate(-50%,-50%) rotateX(72deg);border:3px solid rgba(240,212,138,.85);border-radius:50%;box-shadow:0 0 34px rgba(217,180,91,.75),inset 0 0 24px rgba(217,180,91,.5);animation:ringpulse 1.6s ease-in-out infinite}
+@keyframes ringpulse{50%{transform:translate(-50%,-50%) rotateX(72deg) scale(1.07)}}
+.intro-boss{flex:none;width:min(74vw,350px);aspect-ratio:8/9;object-fit:cover;object-position:center 22%;border-radius:26px;box-shadow:0 34px 70px rgba(0,0,0,.65);transform-style:preserve-3d;opacity:1;background:#122c55}
+#intro-overlay.play .intro-boss{animation:enter 1.5s ease-out forwards}
+@keyframes enter{0%{opacity:0;transform:translateY(120px) rotateY(-130deg) scale(.55)}55%{opacity:1;transform:translateY(-16px) rotateY(14deg) scale(1.05)}75%{transform:translateY(6px) rotateY(-5deg) scale(.99)}100%{opacity:1;transform:translateY(0) rotateY(0) scale(1)}}
+@keyframes idle{0%,100%{transform:translateY(0) rotateY(-4deg)}50%{transform:translateY(-12px) rotateY(4deg)}}
+.intro-particle{position:absolute;border-radius:50%;pointer-events:none;animation:fall linear infinite}
+@keyframes fall{to{transform:translateY(108vh) rotate(320deg)}}
+.intro-school{font-family:"Hiragino Mincho ProN","Yu Mincho",serif;font-size:30px;letter-spacing:.18em;color:#f0d48a;margin-top:20px;opacity:0}
+.intro-name{font-size:15px;letter-spacing:.3em;color:#fff;margin-top:6px;opacity:0}
+.intro-quote{font-family:"Hiragino Mincho ProN","Yu Mincho",serif;font-size:17px;color:#f3ead2;margin-top:12px;opacity:0;line-height:1.7}
+#intro-overlay.play .intro-school{animation:rise .8s ease 1.5s forwards}
+#intro-overlay.play .intro-name{animation:rise .8s ease 1.75s forwards}
+#intro-overlay.play .intro-quote{animation:rise .8s ease 2s forwards}
+@keyframes rise{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:none}}
+.intro-btns{position:absolute;top:16px;left:16px;right:16px;display:flex;justify-content:space-between;z-index:3}
+.intro-btns button,.intro-go{border:1px solid rgba(217,180,91,.7);background:rgba(8,20,44,.7);color:#f0d48a;border-radius:999px;padding:9px 18px;font-family:inherit;cursor:pointer}
+.intro-go{margin-top:20px;background:linear-gradient(180deg,#f0d48a,#d9b45b);color:#0a1730;font-weight:700;border:none;padding:13px 34px;font-size:15px;opacity:0}
+#intro-overlay.play .intro-go{animation:rise .8s ease 2.3s forwards}
+
+.boss-main{display:flex;flex-direction:column;gap:2px}
+.boss-name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.boss-sub{font-size:12px;color:var(--gold2);letter-spacing:.06em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.boss-fields{font-size:11px;color:var(--mut);white-space:normal;line-height:1.4;overflow-wrap:anywhere}
+.boss-prog{flex:none;text-align:right;font-size:12px;color:var(--gold2)}
+@media(max-width:560px){
+ .boss-row{gap:10px;padding:12px 12px}
+ .boss-thumb{width:44px;height:44px}
+ .boss-name{font-size:15px}
+ .boss-intro-btn{padding:6px 10px;font-size:11.5px;white-space:nowrap}
+ .boss-bar{display:none}
+ .chev{display:none}
+ .intro-boss{width:min(80vw,340px)}
+ .intro-school{font-size:25px}
+ .intro-quote{font-size:15px;padding:0 8px}
+}
+
+.blackhole{overflow:visible}
+.blackhole:before,.blackhole:after{content:"";position:absolute;inset:1%;border-radius:50%;pointer-events:none;z-index:2;filter:blur(7px);
+ -webkit-mask:radial-gradient(circle,transparent 30%,#000 48%,#000 72%,transparent 90%);
+ mask:radial-gradient(circle,transparent 30%,#000 48%,#000 72%,transparent 90%)}
+.blackhole:before{background:repeating-conic-gradient(from 0deg,rgba(240,212,138,.55) 0 3deg,transparent 3deg 26deg,rgba(127,212,255,.4) 26deg 29deg,transparent 29deg 52deg);
+ animation:vortexIn 5.2s linear infinite}
+.blackhole:after{background:repeating-conic-gradient(from 18deg,rgba(255,255,255,.5) 0 2deg,transparent 2deg 34deg,rgba(217,180,91,.45) 34deg 37deg,transparent 37deg 68deg);
+ animation:vortexIn 5.2s linear -2.6s infinite}
+@keyframes vortexIn{0%{transform:rotate(0deg) scale(1.14);opacity:0}
+ 22%{opacity:.85}72%{opacity:.75}
+ 100%{transform:rotate(310deg) scale(.3);opacity:0}}
+.intro-wrap{display:flex;justify-content:center;animation:idle 3.6s ease-in-out 1.5s infinite}
+
+/* BH 3D clay dynamic (2026-12-24) */
+.blackhole{cursor:pointer;touch-action:manipulation;z-index:3;-webkit-user-select:none;user-select:none}
+.blackhole:before,.blackhole:after{display:none!important}
+.bh-canvas{display:none}.bh-frame{display:block;width:100%;aspect-ratio:1/1;border-radius:50%;overflow:hidden;pointer-events:none;-webkit-mask:radial-gradient(circle,#000 66%,transparent 74%);mask:radial-gradient(circle,#000 66%,transparent 74%)}.bh-frame img{width:100%;height:100%;object-fit:cover;display:block}
+.bh-label,.bh-sub{cursor:pointer;touch-action:manipulation;position:relative;z-index:3}
+.bh-continue{touch-action:manipulation}
+@media(max-width:560px){.nav{flex-wrap:nowrap;gap:8px;padding:12px}.nav .back,.nav .cross{white-space:nowrap;font-size:12px;padding:8px 12px}.nav .crumb{white-space:nowrap;font-size:13px;overflow:hidden;text-overflow:ellipsis}}
+
+/* vortex inflow (2026-12-24): hole stays still, spiral arms flow clockwise
+   into the centre — WebGL polar flow-map over the fixed artwork + particles */
+.bh-frame{position:relative}
+.bh-frame canvas{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
+#bh-gl{opacity:0;transition:opacity .6s}
+.bh-frame.gl-on #bh-gl{opacity:1}
+.bh-frame.gl-on img{visibility:hidden}
+.boss-thumb{object-position:center}
+.lazy-loading{padding:40px 18px;text-align:center;color:var(--mut);font-size:14px}
+
+/* ===== v4: code-3D intro + frameless interactive boss scene (2026-12-24) ===== */
+#intro-overlay{--bc:#f0d48a}
+.intro-bg{position:absolute;inset:-10%;background:radial-gradient(70% 46% at 50% 38%,color-mix(in srgb,var(--bc) 26%,transparent),transparent 70%),radial-gradient(120% 90% at 50% 0%,#16305e 0%,#08142c 55%,#040a1a 100%);animation:bgDrift 9s ease-in-out infinite alternate}
+@keyframes bgDrift{from{transform:scale(1) translateY(0)}to{transform:scale(1.08) translateY(-14px)}}
+.intro-aura{position:absolute;left:50%;top:40%;width:min(96vw,520px);aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--bc) 42%,transparent) 0%,transparent 62%);filter:blur(10px);opacity:0}
+#intro-overlay.play .intro-aura{animation:auraIn 2.6s ease-out forwards,auraPulse 3.4s ease-in-out 2.6s infinite}
+@keyframes auraIn{0%{opacity:0;transform:translate(-50%,-50%) scale(.4)}55%{opacity:1}100%{opacity:.85;transform:translate(-50%,-50%) scale(1)}}
+@keyframes auraPulse{50%{opacity:.55;transform:translate(-50%,-50%) scale(1.07)}}
+.intro-floor{position:absolute;left:50%;bottom:-16%;width:170vmax;height:62vh;transform:translateX(-50%) rotateX(74deg);transform-origin:50% 100%;background:repeating-linear-gradient(90deg,rgba(240,212,138,.20) 0 2px,transparent 2px 74px),repeating-linear-gradient(0deg,rgba(127,212,255,.16) 0 2px,transparent 2px 54px);-webkit-mask:radial-gradient(ellipse 52% 88% at 50% 100%,#000 30%,transparent 74%);mask:radial-gradient(ellipse 52% 88% at 50% 100%,#000 30%,transparent 74%);opacity:0}
+#intro-overlay.play .intro-floor{animation:floorIn 1.8s ease .35s forwards,floorMove 2.8s linear 2.2s infinite}
+@keyframes floorIn{to{opacity:.8}}
+@keyframes floorMove{to{background-position:0 0,0 54px}}
+.intro-stage{perspective:900px}
+.intro-cam{position:relative;width:min(86vw,410px);transform-style:preserve-3d}
+#intro-overlay.play .intro-cam{animation:camPush 2.8s cubic-bezier(.16,.84,.3,1) forwards}
+@keyframes camPush{0%{transform:scale(1.22) translateY(26px)}55%{transform:scale(1.03) translateY(-4px)}100%{transform:scale(1) translateY(0)}}
+.intro-ghostwrap{position:absolute;inset:-16% -22%;z-index:0;pointer-events:none}
+.intro-ghostwrap img{width:100%;height:100%;object-fit:cover;object-position:center 22%;filter:blur(30px) saturate(1.5);opacity:0;-webkit-mask:radial-gradient(ellipse 62% 58% at 50% 44%,#000 40%,transparent 72%);mask:radial-gradient(ellipse 62% 58% at 50% 44%,#000 40%,transparent 72%)}
+#intro-overlay.play .intro-ghostwrap img{animation:ghostIn 2.8s ease-out forwards,ghostDrift 7s ease-in-out 2.8s infinite alternate}
+@keyframes ghostIn{0%{opacity:0;transform:scale(1.45) translateX(-26px)}100%{opacity:.42;transform:scale(1.08) translateX(0)}}
+@keyframes ghostDrift{from{transform:scale(1.08) translateX(0)}to{transform:scale(1.14) translateX(18px)}}
+.intro-wrap{position:relative;z-index:2;animation:none;transform-style:preserve-3d}
+.intro-enter{position:relative;transform-style:preserve-3d}
+#intro-overlay.play .intro-enter{animation:enter3d 1.65s cubic-bezier(.16,.84,.3,1) forwards}
+@keyframes enter3d{0%{opacity:0;transform:translate3d(0,110px,-720px) rotateY(-155deg) rotateX(20deg) scale(.48);filter:blur(16px) brightness(2.4)}42%{opacity:1;filter:blur(0) brightness(1.25)}55%{transform:translate3d(0,-30px,70px) rotateY(17deg) rotateX(-4deg) scale(1.07)}72%{transform:translate3d(0,10px,0) rotateY(-8deg) scale(.985)}86%{transform:translate3d(0,-6px,0) rotateY(4deg) scale(1.01)}100%{opacity:1;transform:translate3d(0,0,0) rotateY(0) scale(1);filter:none}}
+.intro-boss{width:100%;border:none;border-radius:0;background:transparent;box-shadow:none;-webkit-mask:radial-gradient(ellipse 74% 70% at 50% 42%,#000 56%,transparent 79%);mask:radial-gradient(ellipse 74% 70% at 50% 42%,#000 56%,transparent 79%);filter:drop-shadow(0 30px 34px rgba(0,0,0,.6)) saturate(1.08)}
+#intro-overlay.play .intro-boss{animation:idle3d 3.9s ease-in-out 1.65s infinite}
+@keyframes idle3d{0%,100%{transform:translateY(0) rotateY(-6deg) scale(1)}50%{transform:translateY(-14px) rotateY(6deg) scale(1.018)}}
+.intro-sheen{position:absolute;inset:0;pointer-events:none;background:linear-gradient(105deg,transparent 32%,rgba(255,248,220,.55) 48%,transparent 63%);transform:translateX(-170%) skewX(-14deg);mix-blend-mode:screen;-webkit-mask:radial-gradient(ellipse 74% 70% at 50% 42%,#000 56%,transparent 79%);mask:radial-gradient(ellipse 74% 70% at 50% 42%,#000 56%,transparent 79%)}
+#intro-overlay.play .intro-sheen{animation:sheen 1s ease 1.25s forwards}
+@keyframes sheen{to{transform:translateX(170%) skewX(-14deg)}}
+.intro-reflect{display:block;width:100%;aspect-ratio:8/9;object-fit:cover;object-position:center 22%;transform:scaleY(-1);margin-top:-46%;opacity:0;filter:blur(3px);-webkit-mask:linear-gradient(to top,rgba(0,0,0,.5),transparent 34%);mask:linear-gradient(to top,rgba(0,0,0,.5),transparent 34%);pointer-events:none}
+#intro-overlay.play .intro-reflect{animation:reflectIn 1.4s ease 1.1s forwards}
+@keyframes reflectIn{to{opacity:.20}}
+.intro-ring{top:auto;bottom:3%;width:92%;height:58px;z-index:1}
+.intro-shock{position:absolute;left:50%;bottom:3%;width:92%;height:58px;transform:translateX(-50%) rotateX(72deg) scale(.35);border:3px solid var(--bc);border-radius:50%;opacity:0;z-index:1;pointer-events:none}
+#intro-overlay.play .intro-shock{animation:shock 1.25s ease-out 1s forwards}
+@keyframes shock{0%{opacity:.95;transform:translateX(-50%) rotateX(72deg) scale(.35)}100%{opacity:0;transform:translateX(-50%) rotateX(72deg) scale(1.65)}}
+.intro-shadow{position:absolute;left:50%;bottom:1.5%;width:64%;height:34px;transform:translateX(-50%);background:radial-gradient(ellipse,rgba(0,0,0,.72),transparent 70%);border-radius:50%;z-index:1}
+#intro-overlay.play .intro-shadow{animation:shadowSync 3.9s ease-in-out 1.65s infinite}
+@keyframes shadowSync{0%,100%{transform:translateX(-50%) scaleX(1);opacity:.85}50%{transform:translateX(-50%) scaleX(.78);opacity:.5}}
+.intro-particle.fg{animation-name:riseP;filter:blur(2px)}
+@keyframes riseP{from{transform:translateY(108vh) scale(.8)}to{transform:translateY(-12vh) scale(1.7)}}
+.intro-school{margin-top:8px}
+#intro-overlay.play .intro-school{animation-delay:1.35s}
+#intro-overlay.play .intro-name{animation-delay:1.55s}
+#intro-overlay.play .intro-quote{animation-delay:1.82s}
+#intro-overlay.play .intro-go{animation-delay:2.15s}
+@media(max-width:560px){.intro-boss{width:100%}.intro-cam{width:min(88vw,380px)}}
+
+/* detail: frameless interactive scene */
+.boss-hero{max-width:600px}
+.boss-scene{--bc:#f0d48a;--rx:0deg;--ry:0deg;position:relative;width:min(88vw,392px);aspect-ratio:1/1.04;margin:2px auto 0;perspective:900px;cursor:pointer;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+.bs-aura{position:absolute;inset:2% -6%;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--bc) 38%,transparent) 0%,transparent 62%);filter:blur(12px);animation:auraPulse2 3.6s ease-in-out infinite}
+@keyframes auraPulse2{50%{opacity:.55;transform:scale(1.07)}}
+.bs-rays{position:absolute;inset:-14%;border-radius:50%;background:repeating-conic-gradient(from 0deg,rgba(240,212,138,.10) 0 6deg,transparent 6deg 15deg);-webkit-mask:radial-gradient(circle,#000 26%,transparent 68%);mask:radial-gradient(circle,#000 26%,transparent 68%);animation:bsRays 34s linear infinite}
+@keyframes bsRays{to{transform:rotate(360deg)}}
+.bs-tilt{position:relative;z-index:2;transform-style:preserve-3d;transform:rotateX(var(--rx)) rotateY(var(--ry));transition:transform .28s ease-out}
+.bs-float{position:relative;transform-style:preserve-3d;animation:bsFloat 3.6s ease-in-out infinite}
+@keyframes bsFloat{0%,100%{transform:translateY(0) rotateY(-5deg) scale(1)}50%{transform:translateY(-15px) rotateY(5deg) scale(1.02)}}
+.bs-img{display:block;width:100%;aspect-ratio:8/9;object-fit:cover;object-position:center 22%;-webkit-mask:radial-gradient(ellipse 74% 70% at 50% 42%,#000 56%,transparent 79%);mask:radial-gradient(ellipse 74% 70% at 50% 42%,#000 56%,transparent 79%);filter:drop-shadow(0 28px 30px rgba(0,0,0,.6)) saturate(1.08)}
+.bs-sheen{position:absolute;inset:0;pointer-events:none;background:linear-gradient(105deg,transparent 34%,rgba(255,248,220,.34) 49%,transparent 62%);transform:translateX(-170%) skewX(-14deg);mix-blend-mode:screen;-webkit-mask:radial-gradient(ellipse 74% 70% at 50% 42%,#000 56%,transparent 79%);mask:radial-gradient(ellipse 74% 70% at 50% 42%,#000 56%,transparent 79%);animation:sheen 5.2s ease-in-out 1.6s infinite}
+.bs-reflect{display:block;width:100%;aspect-ratio:8/9;object-fit:cover;object-position:center 22%;transform:scaleY(-1);margin-top:-47%;opacity:.17;filter:blur(3px);-webkit-mask:linear-gradient(to top,rgba(0,0,0,.5),transparent 34%);mask:linear-gradient(to top,rgba(0,0,0,.5),transparent 34%);pointer-events:none}
+.bs-ring{position:absolute;left:50%;bottom:3.5%;width:90%;height:54px;transform:translateX(-50%) rotateX(72deg);border:3px solid rgba(240,212,138,.8);border-radius:50%;box-shadow:0 0 30px rgba(217,180,91,.65),inset 0 0 22px rgba(217,180,91,.45);z-index:1;animation:ringpulse 2.2s ease-in-out infinite}
+.bs-shadow{position:absolute;left:50%;bottom:2%;width:62%;height:32px;transform:translateX(-50%);background:radial-gradient(ellipse,rgba(0,0,0,.72),transparent 70%);border-radius:50%;z-index:1;animation:shadowSync 3.6s ease-in-out infinite}
+.bs-p{position:absolute;z-index:3;border-radius:50%;background:var(--bc);box-shadow:0 0 12px var(--bc);opacity:0;pointer-events:none;animation:bsRise 4.6s ease-in infinite}
+.bs-p.p1{left:14%;bottom:16%;width:6px;height:6px}.bs-p.p2{left:26%;bottom:8%;width:4px;height:4px;animation-delay:1.1s}
+.bs-p.p3{right:16%;bottom:14%;width:7px;height:7px;animation-delay:.6s}.bs-p.p4{right:28%;bottom:6%;width:4px;height:4px;animation-delay:2s}
+.bs-p.p5{left:46%;bottom:4%;width:5px;height:5px;animation-delay:1.6s}.bs-p.p6{right:44%;bottom:10%;width:3px;height:3px;animation-delay:2.7s}
+@keyframes bsRise{0%{opacity:0;transform:translateY(0) scale(.7)}22%{opacity:.95}100%{opacity:0;transform:translateY(-190px) translateX(14px) scale(1.25)}}
+.boss-scene.react .bs-float{animation:bsReact .88s cubic-bezier(.2,.8,.3,1)}
+@keyframes bsReact{0%{transform:translateY(0) rotateY(0) scale(1)}34%{transform:translateY(-42px) rotateY(190deg) scale(1.07)}68%{transform:translateY(-8px) rotateY(330deg) scale(1.02)}100%{transform:translateY(0) rotateY(360deg) scale(1)}}
+.boss-scene.react .bs-ring{animation:bsRingBurst .88s ease-out}
+@keyframes bsRingBurst{0%{transform:translateX(-50%) rotateX(72deg) scale(.55);opacity:1}100%{transform:translateX(-50%) rotateX(72deg) scale(1.5);opacity:.25}}
+.bs-burst{position:absolute;left:50%;top:46%;width:8px;height:8px;border-radius:50%;background:var(--bc);box-shadow:0 0 14px var(--bc);z-index:4;pointer-events:none;animation:bsBurst .82s ease-out forwards}
+@keyframes bsBurst{to{transform:translate(var(--dx),var(--dy)) scale(.25);opacity:0}}
+.bs-replay{margin-top:14px;border:1px solid rgba(217,180,91,.75);background:rgba(217,180,91,.13);color:#f0d48a;border-radius:999px;padding:10px 24px;font-family:inherit;font-size:13.5px;letter-spacing:.08em;cursor:pointer}
+.bs-replay:active{transform:scale(.96)}
+
+.intro-wrap{display:block}
+.intro-enter{width:100%}
+.intro-boss{display:block;width:100%}
+.intro-reflect{position:absolute;left:0;top:76%;width:100%;margin-top:0;z-index:0}
+.boss-hero .bs-img{border:none;border-radius:0;box-shadow:none;width:100%;cursor:default}
+.boss-hero .bs-reflect{border:none;border-radius:0;box-shadow:none;width:100%;cursor:default}
+.bs-img,.intro-boss{-webkit-mask:radial-gradient(ellipse 71% 67% at 50% 42%,#000 52%,transparent 77%);mask:radial-gradient(ellipse 71% 67% at 50% 42%,#000 52%,transparent 77%)}
+.boss-scene{aspect-ratio:1/.94}.bs-ring{bottom:5%}.bs-shadow{bottom:3.5%}
+
+/* ===== v5: Boss clay 3D models (2026-12-24) ===== */
+.boss3d-stage{position:relative;width:min(88vw,420px);aspect-ratio:.94;margin:2px auto 0;cursor:pointer;touch-action:none}
+.boss3d-stage canvas{display:block}
+#intro-3d{position:absolute;inset:0;z-index:1}
+#intro-3d canvas{display:block}
+#intro-overlay.b3d .intro-cam{display:none}
+#intro-overlay.b3d .intro-stage{justify-content:flex-end;padding-bottom:44px;z-index:2;pointer-events:none}
+#intro-overlay.b3d .intro-go{pointer-events:auto}
+#intro-overlay.b3d .intro-btns{z-index:5}
+
+/* v.57: return to the universe home (inside #past / #home only, never over other views' nav) */
+.bh-back{display:inline-block;
+ color:var(--gold2);text-decoration:none;border:1px solid rgba(217,180,91,.55);
+ background:rgba(10,23,48,.74);border-radius:999px;padding:7px 15px;font-size:13px;letter-spacing:.08em}
+.bh-back:active{transform:scale(.96)}

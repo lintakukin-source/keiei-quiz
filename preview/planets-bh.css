@@ -397,3 +397,18 @@ mark{background:rgba(217,180,91,.55);color:inherit;border-radius:3px;padding:0 1
 .bgroup>summary small{font-size:11.5px;color:#8a7a4a}
 .bgroup>summary span:after{content:" ▾";color:#b98f2e;font-size:13px}
 .bgroup[open]>summary span:after{content:" ▴"}
+
+/* v.69 egg celebration */
+#eggCelebrate{position:fixed;inset:0;z-index:200;display:none;place-items:center;background:rgba(3,8,20,.78);padding:18px}
+#eggCelebrate.show{display:grid}
+.eggCelebrateCard{max-width:380px;width:100%;text-align:center;background:linear-gradient(160deg,#1a2f4d,#0c1830);border:1px solid #ffd76a88;border-radius:24px;padding:26px 20px;color:#eef4fb;box-shadow:0 24px 70px #000c;animation:eggPop .45s cubic-bezier(.2,1.4,.4,1)}
+@keyframes eggPop{from{transform:scale(.82);opacity:0}to{transform:scale(1);opacity:1}}
+.eggCelebrateMedal{width:54px;height:54px;margin:0 auto 8px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#fff2c4,#e8c15c 60%,#a97e22);color:#4a3200;font-size:26px;font-weight:900}
+.eggCelebrateCard h2{margin:4px 0;color:#ffe9b8}
+.eggCelebrateImg{width:min(200px,62vw);aspect-ratio:220/306;margin:12px auto;border-radius:18px;overflow:hidden;background:#10233c;border:1px solid #ffd76a66}
+.eggCelebrateImg img{width:100%;height:100%;object-fit:cover;display:block}
+.eggCelebrateSub{color:#c9d9ea;line-height:1.65}
+.eggCelebrateBtns{display:flex;gap:10px;justify-content:center;margin-top:14px}
+.eggCelebrateBtns button{border:0;border-radius:999px;padding:11px 18px;font-weight:800;cursor:pointer;font-family:inherit}
+#eggGoBag{background:linear-gradient(180deg,#ffe9a8,#e8c15c);color:#0d1a2e}
+#eggStay{background:#ffffff1c;color:#eef4fb}

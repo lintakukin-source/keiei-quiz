@@ -77,7 +77,7 @@ const BOSS_EXAMS=[{"t":"神戸大学 2027年度 A：経営組織・経営戦略"
 let DATA=null,IMGS={},imgsLoaded=false,T_ITEMS=null,BOSS_MEDIA=null;
 /* Split-file lazy data (v.57): fetched on first use, never on the universe home.
    A failed fetch is not cached; lazyRetry re-routes and re-fetches. */
-const BH_V='2026-12-18.68';
+const BH_V='2026-12-18.69';
 const LAZY_FILES={'lazy-data':['planets-bh-data.json'],'lazy-training':['planets-bh-training.json'],
  'lazy-media':['planets-bh-media.json'],
  'lazy-imgs':['planets-bh-imgs1.json','planets-bh-imgs2.json','planets-bh-imgs3.json']};
@@ -178,6 +178,35 @@ function bossFields(name){
   const ns=us.filter(u=>u.board!=='補足理論').length,sp=us.length-ns;return '戦略・組織・市場＋'+boards.join('・')+'（'+ns+'分野'+(sp?'＋補足'+sp+'知識':'')+'）';
 }
 /* Map rows are prerendered in HTML; this only refreshes progress. */
+
+/* ===== v.69 讨伐奖励: egg into backpack (【我的】), cloud via __prefs.boss ===== */
+function bossBagLoad(){try{return JSON.parse(localStorage.getItem('keieiBossBag')||'{}')}catch(e){return{}}}
+function bossBagSave(bag){try{localStorage.setItem('keieiBossBag',JSON.stringify(bag))}catch(e){}
+ try{const s=JSON.parse(localStorage.getItem('keieiQuiz')||'null');
+  if(s&&typeof s==='object'){s.__prefs=s.__prefs||{};const cur=s.__prefs.boss||{eggs:{},prog:{}};
+   Object.keys(bag.eggs||{}).forEach(k=>{if(!cur.eggs[k]||bag.eggs[k]<cur.eggs[k])cur.eggs[k]=bag.eggs[k]});
+   Object.keys(bag.prog||{}).forEach(k=>{cur.prog[k]=Math.max(cur.prog[k]||0,bag.prog[k]||0)});
+   s.__prefs.boss=cur;localStorage.setItem('keieiQuiz',JSON.stringify(s));}}catch(e){}}
+function bossAward(key,pct){if(!BOSS18[key])return;const bag=bossBagLoad();bag.eggs=bag.eggs||{};bag.prog=bag.prog||{};bag.seen=bag.seen||{};
+ const before=bag.prog[key]||0;bag.prog[key]=Math.max(before,Math.min(100,pct||0));
+ let fresh=false;
+ if(pct>=100&&!bag.eggs[key]){bag.eggs[key]=Date.now();fresh=true}
+ if(fresh||bag.prog[key]!==before)bossBagSave(bag);
+ if(fresh&&!bag.seen[key]){bag.seen[key]=1;bossBagSave(bag);bossCelebrate(key)}}
+function bossCelebrate(key){const mt=META.find(x=>x.key===key);const b=BOSS18[key];if(!mt||!b)return;
+ let ov=document.getElementById('eggCelebrate');
+ if(!ov){ov=document.createElement('div');ov.id='eggCelebrate';document.body.appendChild(ov)}
+ ov.innerHTML='<div class="eggCelebrateCard"><div class="eggCelebrateMedal">討</div><h2>BOSS討伐成功！</h2>'
+ +'<p>'+tEsc(mt.name)+'　'+tEsc(b.n)+'</p><div class="eggCelebrateImg" id="eggCelebrateImg"></div>'
+ +'<p class="eggCelebrateSub">ペットエッグを獲得しました。背包（「我的」）に入っています。</p>'
+ +'<div class="eggCelebrateBtns"><button id="eggGoBag">去背包看看</button><button id="eggStay">继续讨伐</button></div></div>';
+ ov.classList.add('show');
+ try{bhSummit();setTimeout(bhWhoosh,180)}catch(e){}
+ fetch('planets-bh-eggs.json?v='+BH_V).then(r=>r.json()).then(d=>{const box=document.getElementById('eggCelebrateImg');
+  if(box&&d&&d[key])box.innerHTML='<img alt="" src="'+d[key]+'">'}).catch(()=>{});
+ document.getElementById('eggStay').onclick=()=>ov.classList.remove('show');
+ document.getElementById('eggGoBag').onclick=()=>{try{sessionStorage.setItem('keieiOpenMe','1')}catch(e){}location.href='./'};}
+
 function bossMapRender(){
   let kobePct=0;try{kobePct=bossProgress().total;}catch(e){}
   document.querySelectorAll('.boss-row[data-key]').forEach(row=>{
@@ -185,6 +214,7 @@ function bossMapRender(){
     try{pct=k==='kobe'?kobePct:gbPct(k);}catch(e){}
     const p=row.querySelector('.boss-pct');if(p)p.textContent=pct+'%';
     const bar=row.querySelector('.boss-bar i');if(bar)bar.style.width=pct+'%';
+     if(BOSS18[k])bossAward(k,pct);
   });
 }
 function route(){
@@ -443,6 +473,7 @@ function bossRender(){
  });
  document.getElementById('boss-cert').innerHTML=pr.total===100?
   '<div class="cert"><div class="medal">討</div><h2>BOSS討伐証明</h2><p>神戸大学 BOSS　討伐完了</p><p>必須5板块＋補足理論 知識カード591枚 学習・暗記／選択問題903問／真題提綱28件　全関門突破</p></div>':'';
+ bossAward('kobe',pr.total);
  const em=document.getElementById('entry-meta3');
  if(em)em.textContent='全'+META.length+'校 · BOSS登場 18校';
 }
@@ -538,8 +569,9 @@ function gbRender(key){const mt=META.find(x=>x.key===key);if(!mt)return;const st
   const pos=ev.target.selectionStart;gbRender(key);
   const nt=document.querySelector('#gb-exams textarea[data-gb="'+ev.target.dataset.gb+'"]');
   if(nt){nt.focus();nt.setSelectionRange(pos,pos);}});});
+ bossAward(key,pct);
  document.getElementById('gb-cert').innerHTML=pct===100?
-  '<div class="cert"><div class="medal">討</div><h2>BOSS討伐証明</h2><p>'+tEsc(mt.name)+' BOSS　討伐完了</p><p>知識カード'+cards+'枚 学習・暗記／選択問題'+mcq+'問／真題提綱'+exN+'件　全関門突破</p><p>ペットエッグ獲得（家園で孵化）</p></div>':'';
+  '<div class="cert"><div class="medal">討</div><h2>BOSS討伐証明</h2><p>'+tEsc(mt.name)+' BOSS　討伐完了</p><p>知識カード'+cards+'枚 学習・暗記／選択問題'+mcq+'問／真題提綱'+exN+'件　全関門突破</p><p>ペットエッグ獲得 · 背包（「我的」）に入りました</p></div>':'';
 }
 
 /* ===== Black-hole vortex: spiral arms flow clockwise INTO the centre =====

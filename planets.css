@@ -207,3 +207,26 @@ html.lowfx #sky{background:linear-gradient(#051125,#0a172c)}
 .eggCell{min-height:104px;cursor:default}.eggCell .eggImg{width:52px;aspect-ratio:220/306}
 
 .bagEntry{width:100%;display:flex;justify-content:space-between;align-items:center;padding:16px 18px;margin:0 0 18px;border-radius:18px;background:linear-gradient(140deg,#152e46,#0e1e33);border:1px solid #c9a45c55;color:#f4d59d;font-size:16px;font-weight:700}.bagEntry b{color:#e8c37a}.bagCount{text-align:center;color:#cfe0f2;margin:0 0 4px}
+
+/* v.71 universe card redesign + bg picker in edit profile + backpack tabs */
+.profileCard.pc-universe{background:radial-gradient(90% 120% at 18% 0%,#24457e 0%,transparent 55%),radial-gradient(80% 110% at 88% 12%,#2c3a6e 0%,transparent 52%),linear-gradient(168deg,#12264a,#0a1730 58%,#071222);border:1.5px solid #c9a45c;box-shadow:0 10px 28px #010e2166,inset 0 0 0 1px #e8c37a2e,inset 0 1px 0 #ffe9b83d}
+.profileCard.pc-universe .profileAvatar{border-color:#f4d59d;box-shadow:0 0 0 3px #c9a45c55,0 8px 20px #000a}
+.profileCard.pc-universe .profileEdit{background:#0d1f3acc;backdrop-filter:blur(3px)}
+.bgPick{margin:14px 0 4px;text-align:left}
+.bgPick>span{display:block;font-size:13px;color:#c7d6e8;margin:0 0 8px}
+.bgPickGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.bgPrev{padding:0;overflow:hidden;border-radius:14px;border:1.5px solid #ffffff2e;background:#0a1730;color:#e8f0f8;font-family:inherit;cursor:pointer}
+.bgPrevArt{display:block;height:52px;overflow:hidden;position:relative}
+.bgPrevArt .fieldArt{width:100%;height:100%;display:block}
+.bgPrev.bg-forest .bgPrevArt{background:linear-gradient(158deg,#dcf0dc,#eff6e2 58%,#fff1d1)}
+.bgPrev.bg-mountain .bgPrevArt{background:linear-gradient(158deg,#dcecf6,#f4ecd9 62%,#fdeeda)}
+.bgPrev.bg-universe .bgPrevArt{background:linear-gradient(168deg,#12264a,#071222)}
+.bgPrev b{display:block;padding:6px 0 7px;font-size:13px}
+.bgPrev.on{border-color:#e8c37a;box-shadow:0 0 0 2px #e8c37a66}
+.bagTabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:5px;border-radius:15px;background:#04112496;border:1px solid #ffffff29;margin-bottom:12px}
+.bagTabs button{padding:9px 2px;font-size:14.5px;font-weight:660;border-radius:11px;color:#c1cde0;font-family:inherit}
+.bagTabs button[aria-pressed=true]{background:#f2d09d;color:#4a3200}
+.bagEmpty .eggCell{min-height:72px}
+
+.bagTabs button:focus,.bgPrev:focus{outline:none}
+.bagTabs button:focus-visible,.bgPrev:focus-visible{outline:2px solid #e8c37a;outline-offset:2px}

@@ -1463,7 +1463,7 @@ function bgSwitchHTML(){const cur=profileBg();
  return '<div class="bgPick"><span>\u80cc\u666f\u5361</span><div class="bgPickGrid">'+opt.map(o=>'<button type="button" class="bgPrev bg-'+o[0]+(cur===o[0]?' on':'')+'" data-bg="'+o[0]+'" aria-pressed="'+(cur===o[0])+'"><span class="bgPrevArt">'+profileArt(o[0])+'</span><b>'+o[1]+'</b></button>').join('')+'</div></div>'}
 
 /* ===== v.69 BOSS讨伐背包: eggs live in 【我的】, cloud via __prefs.boss ===== */
-const BOSS18_META=[['tokyo','東京大学','淡青大鸦王'],['kyoto','京都大学','樟叶大狐王'],['hitotsubashi','一橋大学','商神大狸王'],['osaka','大阪大学','待兼山大鳄王'],['tohoku','東北大学','萩花美女Boss'],['nagoya','名古屋大学','黄金ふりゃあ王'],['kyushu','九州大学','玄海松扇亀王'],['hokkaido','北海道大学','延齢氷角鹿王'],['kobe','神戸大学','菊水ポートボア'],['yokohama','横浜国立大学','横浜港の提督'],['waseda','早稲田大学','ワセダベア博士王'],['keio','慶應義塾大学','ユニコン王'],['sophia','上智大学','ソフィアン鷹王'],['meiji','明治大学','めいじろう枭皇'],['doshisha','同志社大学','紫紺の執事'],['ritsumeikan','立命館大学','立命黑豹王'],['chuo','中央大学','中央鼠王'],['hosei','法政大学','法政地球兔王']];
+const BOSS18_META=[['tokyo','東京大学','八咫の鴉王'],['kyoto','京都大学','伏見の白狐姫'],['hitotsubashi','一橋大学','産業の狸将軍'],['osaka','大阪大学','浪速の鰐博士'],['tohoku','東北大学','萩の花女王'],['nagoya','名古屋大学','黄金の海老将軍'],['kyushu','九州大学','玄海の亀武者'],['hokkaido','北海道大学','雪原の鹿王'],['kobe','神戸大学','港の猪王'],['yokohama','横浜国立大学','赤煉瓦の蟹騎士'],['waseda','早稲田大学','稻田の熊王'],['keio','慶應義塾大学','权贵の独角兽之王'],['sophia','上智大学','聖堂の鷹王'],['meiji','明治大学','紫紺の梟王'],['doshisha','同志社大学','良心の犬武者弁慶'],['ritsumeikan','立命館大学','衣笠の黒豹王'],['chuo','中央大学','白門の白鼠王'],['hosei','法政大学','桜の兎王']];
 function bossBagMergeInto(bag,src){if(!src||typeof src!=='object')return bag;
  const eg=src.eggs||{};Object.keys(eg).forEach(k=>{if(BOSS18_META.some(m=>m[0]===k)){const t=+eg[k]||0;if(!bag.eggs[k]||(t&&t<bag.eggs[k]))bag.eggs[k]=t||Date.now()}});
  const pr=src.prog||{};Object.keys(pr).forEach(k=>{if(BOSS18_META.some(m=>m[0]===k))bag.prog[k]=Math.max(bag.prog[k]||0,Math.min(100,+pr[k]||0))});
@@ -1782,7 +1782,7 @@ window.__applyCloudSync=function(cloudStudy,cloudPrefs){
  else if(stack.at(-1)==='book'){const bd=el('book').contentDocument;const av=bd&&bd.getElementById('view-alps');if(av&&!av.classList.contains('hidden')&&study.tab)study.tab('alps')}
 }
 function loadFrame(id,source){return new Promise(resolve=>{el(id).onload=resolve;el(id).srcdoc=source.replace("</head>",()=>el("fonts").outerHTML+"</head>")})}
-Promise.all([fetch('planets-book.html?v=2026-12-18.75').then(r=>r.text()).then(t=>loadFrame('book',t)),fetch('planets-quiz.html?v=2026-12-18.75').then(r=>r.text()).then(t=>loadFrame('quiz',t))]).then(()=>{
+Promise.all([fetch('planets-book.html?v=2026-12-18.76').then(r=>r.text()).then(t=>loadFrame('book',t)),fetch('planets-quiz.html?v=2026-12-18.76').then(r=>r.text()).then(t=>loadFrame('quiz',t))]).then(()=>{
  study=el('book').contentWindow.study;forest=el('quiz').contentWindow.forest
  matchQuestions();refresh();handleBossJump();requestAnimationFrame(animate);document.documentElement.classList.add('booted');bridge.ready()
 }).catch(e=>{console.error(e);bridge.fail();popup('载入失败','请用 Chrome 或 Safari 打开下载的完整网页。')})

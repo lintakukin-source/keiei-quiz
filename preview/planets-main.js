@@ -1438,19 +1438,30 @@ function profileArt(bg){
   const lamps=[[70,128],[118,112],[166,96],[214,80],[452,84],[498,100],[544,116],[588,130]].map(p=>'<circle cx="'+p[0]+'" cy="'+p[1]+'" r="4" fill="#ffd98a"/><circle cx="'+p[0]+'" cy="'+p[1]+'" r="9" fill="#ffd98a" opacity=".28"/>').join('');
   return '<svg viewBox="0 0 640 160" preserveAspectRatio="none" class="fieldArt" aria-hidden="true"><circle cx="96" cy="34" r="22" fill="#f8d498"/><path fill="#9db8cc" d="M-20 160L120 34 196 96 262 160Z"/><path fill="#fffdf6" d="M92 58L120 34 150 60 132 52 120 62 106 50Z"/><path fill="#7fa3bd" d="M380 160L520 26 660 160Z"/><path fill="#fffdf6" d="M488 54L520 26 554 56 534 46 520 58 504 45Z"/><path fill="#b9d2c2" d="M0 160Q160 112 320 140T640 132V160Z"/><path fill="#8fb59d" d="M0 160Q220 132 420 150T640 146V160Z"/>'+lamps+'<path d="M520 26v-20" stroke="#8a5a3b" stroke-width="3"/><path fill="#d84a4a" d="M520 6l20 6-20 6Z"/><g transform="translate(300 128)"><rect x="-16" y="0" width="32" height="20" rx="2" fill="#a9744f"/><path fill="#c65b3f" d="M-20 2L0 -14 20 2Z"/><rect x="-4" y="7" width="8" height="13" fill="#5d4030"/></g></svg>'}
  if(bg==='universe'){
-  let stars='';for(let i=0;i<70;i++){const x=(i*89)%640,y=(i*47)%150,r=(i%3)*0.7+0.8;stars+='<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="#ffe9b8" opacity="'+(0.35+(i%5)*0.13)+'"/>'}
-  return '<svg viewBox="0 0 640 220" preserveAspectRatio="none" class="fieldArt" aria-hidden="true">'+stars
-  +'<path d="M-20 196Q320 130 660 186" fill="none" stroke="#e8c37a" stroke-width="1.6" stroke-dasharray="3 7" opacity=".65"/>'
-  +'<g transform="translate(88 158) scale(1 .8)"><circle r="34" fill="#7fb069"/><path fill="#a7c957" d="M-34 6Q-12 -8 8 2T34 10Q20 30 -6 32T-34 6Z"/><path fill="#5b8e5a" d="M-20 -26Q0 -36 20 -24Q6 -14 -12 -16Z"/><ellipse rx="52" ry="13" fill="none" stroke="#e8c37a" stroke-width="4" transform="rotate(-14)"/></g>'
-  +'<g transform="translate(552 164) scale(1 .8)"><circle r="30" fill="#8fb8d8"/><path fill="#fffdf6" d="M-30 14L-10 -22 2 -6 14 -26 30 14Q0 30 -30 14Z"/><circle cx="16" cy="16" r="3.4" fill="#ffd98a"/><circle cx="-14" cy="20" r="3" fill="#ffd98a"/></g>'
-  +'<g transform="translate(566 44) scale(1 .8)"><circle r="17" fill="#0a1226"/><path d="M-30 4Q0 -16 30 -2" fill="none" stroke="#f2a65a" stroke-width="5" stroke-linecap="round"/><path d="M-26 12Q4 24 28 8" fill="none" stroke="#5b8dd9" stroke-width="5" stroke-linecap="round"/><path d="M-34 -4Q-6 -24 24 -14" fill="none" stroke="#7fb2e5" stroke-width="3.4" stroke-linecap="round" opacity=".8"/></g>'
-  +'<circle cx="150" cy="42" r="3" fill="#fff2cf"/><path d="M150 30v24M138 42h24" stroke="#fff2cf" stroke-width="1.6" opacity=".8"/></svg>'}
+  let stars='';for(let i=0;i<90;i++){const x=(i*197+53)%640,y=(i*89+17)%225,r=(i%4)*0.55+0.7;stars+='<circle cx="'+x+'" cy="'+y+'" r="'+r.toFixed(1)+'" fill="'+(i%5?'#dfeaff':'#ffe9b8')+'" opacity="'+(0.25+(i%6)*0.11).toFixed(2)+'"/>'}
+  const spark=(x,y,s)=>'<path d="M'+x+' '+(y-s)+'Q'+x+' '+y+' '+(x+s)+' '+y+'Q'+x+' '+y+' '+x+' '+(y+s)+'Q'+x+' '+y+' '+(x-s)+' '+y+'Q'+x+' '+y+' '+x+' '+(y-s)+'Z" fill="#fff3d0" opacity=".9"/>';
+  const pine=(x,y,s,c)=>'<path transform="translate('+x+' '+y+') scale('+s+')" fill="'+c+'" d="M0 0v-7h-5l4-7h-3l4-7 4 7H9l4 7H8V0Z"/>';
+  return '<svg viewBox="0 0 640 240" preserveAspectRatio="xMidYMid slice" class="fieldArt" aria-hidden="true"><defs>'
+  +'<radialGradient id="nebA" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#3d5a9e" stop-opacity=".55"/><stop offset="100%" stop-color="#3d5a9e" stop-opacity="0"/></radialGradient>'
+  +'<radialGradient id="nebB" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#7a5aa0" stop-opacity=".34"/><stop offset="100%" stop-color="#7a5aa0" stop-opacity="0"/></radialGradient>'
+  +'<radialGradient id="plF" cx="38%" cy="30%" r="80%"><stop offset="0%" stop-color="#b7dd9a"/><stop offset="55%" stop-color="#79b06e"/><stop offset="100%" stop-color="#3f7a52"/></radialGradient>'
+  +'<radialGradient id="plM" cx="38%" cy="28%" r="82%"><stop offset="0%" stop-color="#cfe4f4"/><stop offset="55%" stop-color="#7fa8c8"/><stop offset="100%" stop-color="#41648c"/></radialGradient>'
+  +'<radialGradient id="bhGlow" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#f2a65a" stop-opacity=".8"/><stop offset="55%" stop-color="#5b8dd9" stop-opacity=".35"/><stop offset="100%" stop-color="#5b8dd9" stop-opacity="0"/></radialGradient>'
+  +'<linearGradient id="goldLine" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#c9a45c" stop-opacity="0"/><stop offset="50%" stop-color="#e8c37a"/><stop offset="100%" stop-color="#c9a45c" stop-opacity="0"/></linearGradient></defs>'
+  +'<ellipse cx="150" cy="46" rx="230" ry="92" fill="url(#nebA)"/><ellipse cx="512" cy="96" rx="210" ry="104" fill="url(#nebB)"/><ellipse cx="330" cy="238" rx="330" ry="96" fill="url(#nebA)" opacity=".7"/>'
+  +stars+spark(118,52,7)+spark(452,34,5)+spark(268,84,4)
+  +'<g transform="rotate(-7 320 288)"><ellipse cx="320" cy="288" rx="352" ry="98" fill="none" stroke="url(#goldLine)" stroke-width="1.6" opacity=".75"/><ellipse cx="320" cy="288" rx="292" ry="76" fill="none" stroke="#e8c37a" stroke-width="1" stroke-dasharray="2 8" opacity=".45"/></g>'
+  +'<path d="M168 30a17 17 0 1 0 12 29 13.5 13.5 0 1 1-12-29Z" fill="#f4d59d" opacity=".92"/>'
+  +'<g transform="translate(472 46) rotate(-16)"><circle r="40" fill="url(#bhGlow)"/><path d="M-34 8Q-8 -22 30 -12" fill="none" stroke="#7fb2e5" stroke-width="6" stroke-linecap="round" opacity=".85"/><path d="M-30 16Q2 30 32 8" fill="none" stroke="#5b8dd9" stroke-width="6" stroke-linecap="round"/><path d="M-24 2Q0 -14 24 -4" fill="none" stroke="#f2a65a" stroke-width="5" stroke-linecap="round"/><ellipse rx="15" ry="10.5" fill="#050a18" transform="rotate(-14)"/></g>'
+  +'<g><ellipse cx="146" cy="228" rx="104" ry="24" fill="none" stroke="#e8c37a" stroke-width="5" transform="rotate(-15 146 228)" opacity=".95"/><circle cx="146" cy="230" r="68" fill="url(#plF)"/><path fill="#8fc47e" opacity=".8" d="M88 202Q120 184 154 196Q134 214 100 216Z"/><path fill="#4c8a5c" opacity=".75" d="M140 242Q176 230 206 248Q180 270 146 264Z"/>'+pine(104,202,1.15,'#2f6b45')+pine(124,192,1.35,'#35754c')+pine(182,206,1.05,'#2f6b45')+pine(198,220,.9,'#35754c')+'<g transform="translate(154 200)"><rect x="-9" y="0" width="18" height="12" rx="1.5" fill="#a9744f"/><path fill="#c65b3f" d="M-12 1L0 -9 12 1Z"/><rect x="-2.5" y="4" width="5" height="8" fill="#5d4030"/></g></g>'
+  +'<g><circle cx="498" cy="234" r="66" fill="url(#plM)"/><path fill="#fffdf6" d="M446 218L472 174 492 202 508 170 540 220Q492 242 446 218Z"/><path fill="#e8f2fa" opacity=".85" d="M463 191L472 174 483 193 475 187 470 195Z"/><path fill="#e8f2fa" opacity=".85" d="M499 185L508 170 519 189 511 183 506 191Z"/><circle cx="464" cy="226" r="3.2" fill="#ffd98a"/><circle cx="490" cy="236" r="2.8" fill="#ffd98a"/><circle cx="518" cy="224" r="3.2" fill="#ffd98a"/><path d="M508 170v-15" stroke="#8a5a3b" stroke-width="2.6"/><path fill="#d84a4a" d="M508 155l16 5-16 5Z"/></g>'
+  +'</svg>'}
  const trees=[0,26,57,88,120,501,537,560,606,633].map((x,i)=>'<path transform="translate('+x+' '+(155-abs(310-x)*.14)+') scale('+(1+cos(i*4)*.38)+')\" fill="'+(i%2?'#77ad76':'#619b72')+'" d="M0 0v-26h-17l11-22h-8l12-20h-6L3 -93l13 25h-6l12 20h-9l11 22H6V0Z"/>').join('')
  return '<svg viewBox="0 0 640 160" preserveAspectRatio="none" class="fieldArt" aria-hidden="true"><circle cx="540" cy="41" r="27" fill="#f8d498"/><path fill="#aacdb4" d="M300 160L435 55 471 83 530 18 640 129V160Z"/><path fill="#fffdf1" d="M496 55L530 18 565 53 546 46 538 55 519 44Z"/><path fill="#b7d59b" d="M0 59Q94 64 168 126T475 125L640 69V160H0Z"/>'+trees+'<path fill="#86b786" d="M0 94Q72 105 145 146T387 153Q526 95 640 108V160H0Z"/><path fill="#609475" d="M0 118Q71 115 165 160H0ZM427 160Q565 106 640 131V160Z"/></svg>'
 }
 function bgSwitchHTML(){const cur=profileBg();
  const opt=[['universe','\u5b87\u5b99'],['forest','\u68ee\u661f'],['mountain','\u5c71\u661f']];
- return '<div class="bgSwitch"><span>\u80cc\u666f\u5361</span>'+opt.map(o=>'<button class="bgOpt bg-'+o[0]+(cur===o[0]?' on':'')+'" onclick="setProfileBg(\''+o[0]+'\')" aria-pressed="'+(cur===o[0])+'">'+o[1]+'</button>').join('')+'</div>'}
+ return '<div class="bgPick"><span>\u80cc\u666f\u5361</span><div class="bgPickGrid">'+opt.map(o=>'<button type="button" class="bgPrev bg-'+o[0]+(cur===o[0]?' on':'')+'" data-bg="'+o[0]+'" aria-pressed="'+(cur===o[0])+'"><span class="bgPrevArt">'+profileArt(o[0])+'</span><b>'+o[1]+'</b></button>').join('')+'</div></div>'}
 
 /* ===== v.69 BOSS讨伐背包: eggs live in 【我的】, cloud via __prefs.boss ===== */
 const BOSS18_META=[['tokyo','東京大学','淡青大鸦王'],['kyoto','京都大学','樟叶大狐王'],['hitotsubashi','一橋大学','商神大狸王'],['osaka','大阪大学','待兼山大鳄王'],['tohoku','東北大学','萩花美女Boss'],['nagoya','名古屋大学','黄金ふりゃあ王'],['kyushu','九州大学','玄海松扇亀王'],['hokkaido','北海道大学','延齢氷角鹿王'],['kobe','神戸大学','菊水ポートボア'],['yokohama','横浜国立大学','横浜港の提督'],['waseda','早稲田大学','ワセダベア博士王'],['keio','慶應義塾大学','ユニコン王'],['sophia','上智大学','ソフィアン鷹王'],['meiji','明治大学','めいじろう枭皇'],['doshisha','同志社大学','紫紺の執事'],['ritsumeikan','立命館大学','立命黑豹王'],['chuo','中央大学','中央鼠王'],['hosei','法政大学','法政地球兔王']];
@@ -1468,11 +1479,19 @@ function loadEggs(cb){if(eggImgs)return cb&&cb();if(eggLoading)return;eggLoading
  fetch('planets-bh-eggs.json?v='+ (window.BUILD_VERSION||'')).then(r=>r.json()).then(d=>{eggImgs=d;eggLoading=false;cb&&cb()}).catch(()=>{eggLoading=false})}
 function bossDate(ts){if(!ts)return'';const d=new Date(ts);return d.getFullYear()+'/'+(d.getMonth()+1)+'/'+d.getDate()}
 function bossBagHTML(){const bag=bossBag();const owned=BOSS18_META.filter(m=>bag.eggs[m[0]]).length;
- return '<button class="bagEntry" onclick="bossBagOpen()"><span>🎒 背包 · ペットエッグ</span><b>'+owned+' / 18 ›</b></button>'}
-function bossBagOpen(){const bag=bossBag();const owned=BOSS18_META.filter(m=>bag.eggs[m[0]]).length;
- const cells=BOSS18_META.map(m=>{const has=!!bag.eggs[m[0]];
-  return '<div class="eggCell'+(has?' has':'')+'">'+(has?'<span class="eggImg" data-egg="'+m[0]+'"></span><b>'+m[1]+'</b>':'')+'</div>'}).join('');
- popup('🎒 背包 · ペットエッグ','<p class="bagCount">'+owned+' / 18</p><div class="eggGrid">'+cells+'</div>');
+ return '<button class="bagEntry" onclick="bossBagOpen()"><span>\uD83C\uDF92 \u80cc\u5305</span><b>\u7cbe\u7075\u86cb '+owned+' / 18 \u203a</b></button>'}
+function bossBagOpen(tab){tab=['item','book','furniture','egg'].includes(tab)?tab:'egg';
+ const tabs=[['item','\u9053\u5177'],['book','\u4e66\u7c4d'],['furniture','\u5bb6\u5177'],['egg','\u7cbe\u7075\u86cb']];
+ let body;
+ if(tab==='egg'){const bag=bossBag();const owned=BOSS18_META.filter(m=>bag.eggs[m[0]]).length;
+  const cells=BOSS18_META.map(m=>{const has=!!bag.eggs[m[0]];
+   return '<div class="eggCell'+(has?' has':'')+'">'+(has?'<span class="eggImg" data-egg="'+m[0]+'"></span><b>'+m[1]+'</b>':'')+'</div>'}).join('');
+  body='<p class="bagCount">'+owned+' / 18</p><div class="eggGrid">'+cells+'</div>'}
+ else body='<div class="eggGrid bagEmpty">'+'<div class="eggCell"></div>'.repeat(12)+'</div>';
+ const inner='<div class="bagTabs">'+tabs.map(t=>'<button onclick="bossBagOpen(\''+t[0]+'\')" aria-pressed="'+(tab===t[0])+'">'+t[1]+'</button>').join('')+'</div>'+body;
+ const m=el('modal');
+ if(m&&m.open)el('dialogBody').innerHTML='<h2>\uD83C\uDF92 \u80cc\u5305</h2>'+inner;
+ else popup('\uD83C\uDF92 \u80cc\u5305',inner);
  fillEggImgs()}
 function fillEggImgs(){loadEggs(()=>{document.querySelectorAll('[data-egg]').forEach(el=>{const src=eggImgs&&eggImgs[el.dataset.egg];if(src&&!el.firstChild){const img=document.createElement('img');img.alt='';img.src=src;el.append(img)}})})}
 function bossEggTap(key){const m=BOSS18_META.find(x=>x[0]===key);if(!m)return;const bag=bossBag();const has=!!bag.eggs[key];
@@ -1499,7 +1518,7 @@ window.__memberMastery={total:Object.keys(sysMap).length,done:Object.values(sysM
  const trees=s.target.trees.length+s.rand.trees.length,flags=routes.filter(r=>r.flag).length
  d.innerHTML=`<section class="account">
  <div class="profileCard pc-${profileBg()}">${profileArt()}<button class="profileAvatar" aria-label="更换头像" onclick="profile()"></button>
- <div class="profileName" id="who"></div><div class="profileSig" id="bio"></div><button class="profileEdit" onclick="profile()">编辑资料</button></div>${bgSwitchHTML()}
+ <div class="profileName" id="who"></div><div class="profileSig" id="bio"></div><button class="profileEdit" onclick="profile()">编辑资料</button></div>
  ${window.MemberSys?MemberSys.entriesHTML():''}
  <div style="text-align:center;margin:15px auto"><button class="action" onclick="${visitor||previewDemo?"bridge.classic('login')":'bridge.logout()'}">${visitor||previewDemo?'邮箱登录 / 注册':'退出登录'}</button></div><div class="progressPair">
  <button class="mini" onclick="run('lobby')"><b>森の惑星</b><strong>${trees} <span>棵树</span></strong><small>答对 ${s.right} / ${s.total} 题</small></button>
@@ -1512,8 +1531,9 @@ window.__memberMastery={total:Object.keys(sysMap).length,done:Object.values(sysM
  el('who').textContent=person.name+(window.MemberSys&&MemberSys.isMember()?' 👑':'');el('bio').textContent=person.bio||'还没有签名'
 }
 function profile(){
- popup('编辑资料','<div class="profileAvatar" id="facePreview"></div><div class="avatars">'+Array.from('🦊🐧🐱🐻🐼🐨🐰🐶').map(a=>'<button>'+a+'</button>').join('')+'</div><button class="photoPick" id="pickPhoto">上传头像</button><input type="file" accept="image/png,image/jpeg,image/webp" hidden id="faceFile"><label>昵称<input maxlength="18" id="nickname"></label><label>个性签名<input maxlength="64" id="sign" placeholder="写一句想对自己说的话"></label><button class="saveCard">保存资料</button>')
- let avatar=person.avatar
+ popup('编辑资料','<div class="profileAvatar" id="facePreview"></div><div class="avatars">'+Array.from('🦊🐧🐱🐻🐼🐨🐰🐶').map(a=>'<button>'+a+'</button>').join('')+'</div><button class="photoPick" id="pickPhoto">上传头像</button><input type="file" accept="image/png,image/jpeg,image/webp" hidden id="faceFile"><label>昵称<input maxlength="18" id="nickname"></label><label>个性签名<input maxlength="64" id="sign" placeholder="写一句想对自己说的话"></label>'+bgSwitchHTML()+'<button class="saveCard">保存资料</button>')
+ let avatar=person.avatar,bg=profileBg()
+ document.querySelectorAll('.bgPrev').forEach(b=>b.onclick=()=>{bg=b.dataset.bg;document.querySelectorAll('.bgPrev').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',x===b)})})
  const select=a=>{avatar=a;drawAvatar(el('facePreview'),a);document.querySelectorAll('.avatars button').forEach(b=>b.classList.toggle('picked',b.textContent===a))}
  select(avatar)
  el('nickname').value=person.name;el('sign').value=person.bio
@@ -1528,7 +1548,7 @@ function profile(){
  }catch{alert('图片读取失败，请换一张 JPG 或 PNG 图片。')}finally{btn.disabled=false}
  }
  document.querySelector('.saveCard').onclick=()=>{
- const update={...person,avatar,name:el('nickname').value.trim()||'我的学习',bio:el('sign').value.trim()}
+ const update={...person,avatar,bg,name:el('nickname').value.trim()||'我的学习',bio:el('sign').value.trim()}
  try{storage.setItem('planet-profile',JSON.stringify(update))}catch{alert('本机空间不足或存储不可用，资料未保存。');return}
  person=update;bridge.edit(update);if(!visitor&&bridge.savePrefs)bridge.savePrefs({person:update});el('modal').close();go('me')
  }
@@ -1775,7 +1795,7 @@ window.__applyCloudSync=function(cloudStudy,cloudPrefs){
  else if(stack.at(-1)==='book'){const bd=el('book').contentDocument;const av=bd&&bd.getElementById('view-alps');if(av&&!av.classList.contains('hidden')&&study.tab)study.tab('alps')}
 }
 function loadFrame(id,source){return new Promise(resolve=>{el(id).onload=resolve;el(id).srcdoc=source.replace("</head>",()=>el("fonts").outerHTML+"</head>")})}
-Promise.all([fetch('planets-book.html?v=2026-12-18.70').then(r=>r.text()).then(t=>loadFrame('book',t)),fetch('planets-quiz.html?v=2026-12-18.70').then(r=>r.text()).then(t=>loadFrame('quiz',t))]).then(()=>{
+Promise.all([fetch('planets-book.html?v=2026-12-18.71').then(r=>r.text()).then(t=>loadFrame('book',t)),fetch('planets-quiz.html?v=2026-12-18.71').then(r=>r.text()).then(t=>loadFrame('quiz',t))]).then(()=>{
  study=el('book').contentWindow.study;forest=el('quiz').contentWindow.forest
  matchQuestions();refresh();handleBossJump();requestAnimationFrame(animate);document.documentElement.classList.add('booted');bridge.ready()
 }).catch(e=>{console.error(e);bridge.fail();popup('载入失败','请用 Chrome 或 Safari 打开下载的完整网页。')})

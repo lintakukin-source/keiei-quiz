@@ -160,3 +160,29 @@ html.lowfx #sky{background:linear-gradient(#051125,#0a172c)}
 #worlds .bhworld{top:0;width:min(20vw,78px)}
 }
 @media(prefers-reduced-motion:reduce){.bhart{filter:none}}
+
+/* v.69 boss backpack in 我的 */
+.bossBag{margin:16px 0;padding:18px 14px;border-radius:20px;background:linear-gradient(150deg,#16283f,#0d1a2e);border:1px solid #d8b96a55;text-align:left}
+.bossBagHead{display:flex;justify-content:space-between;align-items:center;color:#ffe9b8}
+.bossBagHead h3{margin:0;font-size:17px}.bossBagHead span{font-weight:800;color:#ffd76a}
+.bossOverview{display:grid;grid-template-columns:1fr 1fr 1.4fr;gap:9px;margin:13px 0 4px}
+.bossOverview div{background:#ffffff10;border:1px solid #ffffff1c;border-radius:14px;padding:10px;text-align:center}
+.bossOverview strong{display:block;font-size:20px;color:#fff}.bossOverview small{color:#b9c9d9;font-size:12px}
+.bossRecent{color:#d7e4f2;font-size:13px;line-height:1.6;margin:9px 2px}
+.bossDoing{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 2px}
+.bossDoing a{color:#ffd76a;text-decoration:none;border:1px solid #d8b96a66;border-radius:999px;padding:5px 11px;font-size:13px}
+.eggGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
+@media(min-width:560px){.eggGrid{grid-template-columns:repeat(6,1fr)}}
+.eggCell{background:#0a1626;border:1px solid #ffffff22;border-radius:16px;padding:8px 4px 9px;color:#e8f0f8;display:grid;gap:3px;justify-items:center;cursor:pointer;font-family:inherit}
+.eggCell.has{border-color:#ffd76a99;box-shadow:0 0 0 1px #ffd76a33,0 6px 18px #0008}
+.eggCell b{font-size:12.5px;line-height:1.25;text-align:center}
+.eggCell small{color:#9fb4c9;font-size:11px}.eggCell.has small{color:#ffd76a}
+.eggImg{display:block;width:100%;aspect-ratio:220/306;border-radius:12px;overflow:hidden;background:#10233c}
+.eggImg img{width:100%;height:100%;object-fit:cover;display:block}
+.eggCell:not(.has) .eggImg img{filter:brightness(.16) saturate(.25);opacity:.85}
+.eggImg.big{width:min(220px,70vw);margin:0 auto}
+.eggDetail{text-align:center}.eggDetail:not(.has) .eggImg img{filter:brightness(.16) saturate(.25)}
+.bossGo{display:inline-block;margin-top:13px;color:#0d1a2e;background:linear-gradient(180deg,#ffe9a8,#e8c15c);font-weight:800;text-decoration:none;border-radius:999px;padding:10px 18px}
+.planetTabs{grid-template-columns:1fr 1fr 1fr}
+.planetTabs button{font-size:15px;padding:11px 2px;white-space:nowrap}
+.planetTabs button:nth-child(3)[aria-pressed=true]{background:#ffe0a3;color:#5a3d00}

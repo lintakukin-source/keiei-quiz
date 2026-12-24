@@ -1308,7 +1308,7 @@ function initBlackholeVortex(){
    ' float ca=0.95106;float sa=-0.30902;',
    ' vec2 e=vec2(p.x*ca-p.y*sa,(p.x*sa+p.y*ca)*1.28);',
    ' float r=length(e);float th=atan(e.y,e.x);',
-   ' float ph=fract(uTime/9.0);',
+   ' float ph=fract(uTime/6.5);',
    ' vec3 a=flowSample(r,th,ph);',
    ' vec3 b=flowSample(r,th,fract(ph+0.5));',
    ' float w=1.0-abs(2.0*ph-1.0);',
@@ -1720,7 +1720,7 @@ window.__applyCloudSync=function(cloudStudy,cloudPrefs){
  else if(stack.at(-1)==='book'){const bd=el('book').contentDocument;const av=bd&&bd.getElementById('view-alps');if(av&&!av.classList.contains('hidden')&&study.tab)study.tab('alps')}
 }
 function loadFrame(id,source){return new Promise(resolve=>{el(id).onload=resolve;el(id).srcdoc=source.replace("</head>",()=>el("fonts").outerHTML+"</head>")})}
-Promise.all([fetch('planets-book.html?v=2026-12-18.66').then(r=>r.text()).then(t=>loadFrame('book',t)),fetch('planets-quiz.html?v=2026-12-18.66').then(r=>r.text()).then(t=>loadFrame('quiz',t))]).then(()=>{
+Promise.all([fetch('planets-book.html?v=2026-12-18.67').then(r=>r.text()).then(t=>loadFrame('book',t)),fetch('planets-quiz.html?v=2026-12-18.67').then(r=>r.text()).then(t=>loadFrame('quiz',t))]).then(()=>{
  study=el('book').contentWindow.study;forest=el('quiz').contentWindow.forest
  matchQuestions();refresh();handleBossJump();requestAnimationFrame(animate);document.documentElement.classList.add('booted');bridge.ready()
 }).catch(e=>{console.error(e);bridge.fail();popup('载入失败','请用 Chrome 或 Safari 打开下载的完整网页。')})

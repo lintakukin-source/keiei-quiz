@@ -186,3 +186,19 @@ html.lowfx #sky{background:linear-gradient(#051125,#0a172c)}
 .planetTabs{grid-template-columns:1fr 1fr 1fr}
 .planetTabs button{font-size:15px;padding:11px 2px;white-space:nowrap}
 .planetTabs button:nth-child(3)[aria-pressed=true]{background:#ffe0a3;color:#5a3d00}
+
+/* v.70 profile background cards */
+.profileCard.pc-mountain{background:linear-gradient(158deg,#dcecf6,#f4ecd9 62%,#fdeeda);border-color:#bcd4e4}
+.profileCard.pc-mountain .profileName{color:#274b63}.profileCard.pc-mountain .profileSig{color:#4a6a7d}
+.profileCard.pc-mountain .profileEdit{background:#fffdf2ed;color:#2c5875;border-color:#a9c6da}
+.profileCard.pc-universe{background:radial-gradient(120% 150% at 50% 0%,#1d3468,#0a1730 68%);border-color:#c9a45c;box-shadow:0 8px 24px #010e2155}
+.profileCard.pc-universe .fieldArt{height:100%}
+.profileCard.pc-universe .profileName{color:#fff7e1;text-shadow:0 2px 10px #0009}
+.profileCard.pc-universe .profileSig{color:#cfe0f2;text-shadow:0 1px 8px #0009}
+.profileCard.pc-universe .profileEdit{background:#12264ad9;color:#f4d59d;border-color:#c9a45c}
+.bgSwitch{display:flex;align-items:center;justify-content:center;gap:8px;margin:12px auto 0;font-size:13px;color:#b9c9dc}
+.bgOpt{padding:7px 16px;border-radius:999px;border:1px solid #ffffff33;color:#dbe7f5;font-size:13px;font-weight:700}
+.bgOpt.bg-universe{background:linear-gradient(135deg,#1d3468,#0a1730)}
+.bgOpt.bg-forest{background:linear-gradient(135deg,#b7d59b,#609475);color:#173d24}
+.bgOpt.bg-mountain{background:linear-gradient(135deg,#dcecf6,#9db8cc);color:#274b63}
+.bgOpt.on{border-color:#e8c37a;box-shadow:0 0 0 2px #e8c37a66}

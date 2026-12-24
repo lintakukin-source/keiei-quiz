@@ -1372,7 +1372,7 @@ function initBlackholeVortex(){
     pctx.clearRect(0,0,W,H);
     pctx.lineCap='round';
     parts.forEach(p=>{
-      p.th+=dt*p.sp*0.34/(p.r+0.30);            /* clockwise, inner faster */
+      p.th+=dt*p.sp*0.26/(p.r+0.30);/* stardust = vortex speed +10% */            /* clockwise, inner faster */
       p.r-=dt*p.sp*(0.030+0.10*(0.52-p.r));      /* sucked toward centre */
       if(p.r<0.165)spawn(p);
       const lx=Math.cos(p.th)*p.r,ly=Math.sin(p.th)*p.r*0.78;
@@ -1425,10 +1425,31 @@ function drawAvatar(box,avatar){
  const img=document.createElement('img');img.alt='头像';img.src=avatar;box.append(img)
  }else box.textContent=['🦊','🐧','🐱','🐻','🐼','🐨','🐰','🐶','🐿️','🦉','🦌','🦔','🦝','🌲','🌸','🍁','🌿','🎋','🌻','🍀','🌰'].includes(avatar)?avatar:'🌲'
 }
-function profileArt(){
- const trees=[0,26,57,88,120,501,537,560,606,633].map((x,i)=>'<path transform="translate('+x+' '+(155-abs(310-x)*.14)+') scale('+(1+cos(i*4)*.38)+')" fill="'+(i%2?'#77ad76':'#619b72')+'" d="M0 0v-26h-17l11-22h-8l12-20h-6L3 -93l13 25h-6l12 20h-9l11 22H6V0Z"/>').join('')
+/* ===== v.70 profile background cards: universe(default)/forest/mountain ===== */
+function profileBg(){return ['universe','forest','mountain'].includes(person.bg)?person.bg:'universe'}
+function setProfileBg(bg){if(!['universe','forest','mountain'].includes(bg))return;
+ person={...person,bg};try{storage.setItem('planet-profile',JSON.stringify(person))}catch(e){}
+ try{bridge.edit(person)}catch(e){}
+ if(!visitor&&bridge.savePrefs)bridge.savePrefs({person});go('me')}
+function profileArt(bg){
+ bg=bg||profileBg();
+ if(bg==='mountain'){
+  const lamps=[[70,128],[118,112],[166,96],[214,80],[452,84],[498,100],[544,116],[588,130]].map(p=>'<circle cx="'+p[0]+'" cy="'+p[1]+'" r="4" fill="#ffd98a"/><circle cx="'+p[0]+'" cy="'+p[1]+'" r="9" fill="#ffd98a" opacity=".28"/>').join('');
+  return '<svg viewBox="0 0 640 160" preserveAspectRatio="none" class="fieldArt" aria-hidden="true"><circle cx="96" cy="34" r="22" fill="#f8d498"/><path fill="#9db8cc" d="M-20 160L120 34 196 96 262 160Z"/><path fill="#fffdf6" d="M92 58L120 34 150 60 132 52 120 62 106 50Z"/><path fill="#7fa3bd" d="M380 160L520 26 660 160Z"/><path fill="#fffdf6" d="M488 54L520 26 554 56 534 46 520 58 504 45Z"/><path fill="#b9d2c2" d="M0 160Q160 112 320 140T640 132V160Z"/><path fill="#8fb59d" d="M0 160Q220 132 420 150T640 146V160Z"/>'+lamps+'<path d="M520 26v-20" stroke="#8a5a3b" stroke-width="3"/><path fill="#d84a4a" d="M520 6l20 6-20 6Z"/><g transform="translate(300 128)"><rect x="-16" y="0" width="32" height="20" rx="2" fill="#a9744f"/><path fill="#c65b3f" d="M-20 2L0 -14 20 2Z"/><rect x="-4" y="7" width="8" height="13" fill="#5d4030"/></g></svg>'}
+ if(bg==='universe'){
+  let stars='';for(let i=0;i<70;i++){const x=(i*89)%640,y=(i*47)%150,r=(i%3)*0.7+0.8;stars+='<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="#ffe9b8" opacity="'+(0.35+(i%5)*0.13)+'"/>'}
+  return '<svg viewBox="0 0 640 220" preserveAspectRatio="none" class="fieldArt" aria-hidden="true">'+stars
+  +'<path d="M-20 196Q320 130 660 186" fill="none" stroke="#e8c37a" stroke-width="1.6" stroke-dasharray="3 7" opacity=".65"/>'
+  +'<g transform="translate(88 158) scale(1 .8)"><circle r="34" fill="#7fb069"/><path fill="#a7c957" d="M-34 6Q-12 -8 8 2T34 10Q20 30 -6 32T-34 6Z"/><path fill="#5b8e5a" d="M-20 -26Q0 -36 20 -24Q6 -14 -12 -16Z"/><ellipse rx="52" ry="13" fill="none" stroke="#e8c37a" stroke-width="4" transform="rotate(-14)"/></g>'
+  +'<g transform="translate(552 164) scale(1 .8)"><circle r="30" fill="#8fb8d8"/><path fill="#fffdf6" d="M-30 14L-10 -22 2 -6 14 -26 30 14Q0 30 -30 14Z"/><circle cx="16" cy="16" r="3.4" fill="#ffd98a"/><circle cx="-14" cy="20" r="3" fill="#ffd98a"/></g>'
+  +'<g transform="translate(566 44) scale(1 .8)"><circle r="17" fill="#0a1226"/><path d="M-30 4Q0 -16 30 -2" fill="none" stroke="#f2a65a" stroke-width="5" stroke-linecap="round"/><path d="M-26 12Q4 24 28 8" fill="none" stroke="#5b8dd9" stroke-width="5" stroke-linecap="round"/><path d="M-34 -4Q-6 -24 24 -14" fill="none" stroke="#7fb2e5" stroke-width="3.4" stroke-linecap="round" opacity=".8"/></g>'
+  +'<circle cx="150" cy="42" r="3" fill="#fff2cf"/><path d="M150 30v24M138 42h24" stroke="#fff2cf" stroke-width="1.6" opacity=".8"/></svg>'}
+ const trees=[0,26,57,88,120,501,537,560,606,633].map((x,i)=>'<path transform="translate('+x+' '+(155-abs(310-x)*.14)+') scale('+(1+cos(i*4)*.38)+')\" fill="'+(i%2?'#77ad76':'#619b72')+'" d="M0 0v-26h-17l11-22h-8l12-20h-6L3 -93l13 25h-6l12 20h-9l11 22H6V0Z"/>').join('')
  return '<svg viewBox="0 0 640 160" preserveAspectRatio="none" class="fieldArt" aria-hidden="true"><circle cx="540" cy="41" r="27" fill="#f8d498"/><path fill="#aacdb4" d="M300 160L435 55 471 83 530 18 640 129V160Z"/><path fill="#fffdf1" d="M496 55L530 18 565 53 546 46 538 55 519 44Z"/><path fill="#b7d59b" d="M0 59Q94 64 168 126T475 125L640 69V160H0Z"/>'+trees+'<path fill="#86b786" d="M0 94Q72 105 145 146T387 153Q526 95 640 108V160H0Z"/><path fill="#609475" d="M0 118Q71 115 165 160H0ZM427 160Q565 106 640 131V160Z"/></svg>'
 }
+function bgSwitchHTML(){const cur=profileBg();
+ const opt=[['universe','\u5b87\u5b99'],['forest','\u68ee\u661f'],['mountain','\u5c71\u661f']];
+ return '<div class="bgSwitch"><span>\u80cc\u666f\u5361</span>'+opt.map(o=>'<button class="bgOpt bg-'+o[0]+(cur===o[0]?' on':'')+'" onclick="setProfileBg(\''+o[0]+'\')" aria-pressed="'+(cur===o[0])+'">'+o[1]+'</button>').join('')+'</div>'}
 
 /* ===== v.69 BOSS讨伐背包: eggs live in 【我的】, cloud via __prefs.boss ===== */
 const BOSS18_META=[['tokyo','東京大学','淡青大鸦王'],['kyoto','京都大学','樟叶大狐王'],['hitotsubashi','一橋大学','商神大狸王'],['osaka','大阪大学','待兼山大鳄王'],['tohoku','東北大学','萩花美女Boss'],['nagoya','名古屋大学','黄金ふりゃあ王'],['kyushu','九州大学','玄海松扇亀王'],['hokkaido','北海道大学','延齢氷角鹿王'],['kobe','神戸大学','菊水ポートボア'],['yokohama','横浜国立大学','横浜港の提督'],['waseda','早稲田大学','ワセダベア博士王'],['keio','慶應義塾大学','ユニコン王'],['sophia','上智大学','ソフィアン鷹王'],['meiji','明治大学','めいじろう枭皇'],['doshisha','同志社大学','紫紺の執事'],['ritsumeikan','立命館大学','立命黑豹王'],['chuo','中央大学','中央鼠王'],['hosei','法政大学','法政地球兔王']];
@@ -1470,8 +1491,8 @@ function bossEggTap(key){const m=BOSS18_META.find(x=>x[0]===key);if(!m)return;co
 function renderAccount(d,s){
  const trees=s.target.trees.length+s.rand.trees.length,flags=routes.filter(r=>r.flag).length
  d.innerHTML=`<section class="account">
- <div class="profileCard">${profileArt()}<button class="profileAvatar" aria-label="更换头像" onclick="profile()"></button>
- <div class="profileName" id="who"></div><div class="profileSig" id="bio"></div><button class="profileEdit" onclick="profile()">编辑资料</button></div>
+ <div class="profileCard pc-${profileBg()}">${profileArt()}<button class="profileAvatar" aria-label="更换头像" onclick="profile()"></button>
+ <div class="profileName" id="who"></div><div class="profileSig" id="bio"></div><button class="profileEdit" onclick="profile()">编辑资料</button></div>${bgSwitchHTML()}
  <div style="text-align:center;margin:15px auto"><button class="action" onclick="${visitor?"bridge.classic('login')":'bridge.logout()'}">${visitor?'邮箱登录 / 注册':'退出登录'}</button></div><div class="progressPair">
  <button class="mini" onclick="run('lobby')"><b>森の惑星</b><strong>${trees} <span>棵树</span></strong><small>答对 ${s.right} / ${s.total} 题</small></button>
  <button class="mini" onclick="learn('alps')"><b>山の惑星</b><strong>${flags} / 7 <span>插旗</span></strong><small>点灯 ${routes.reduce((n,r)=>n+r.lit,0)} 盏</small></button>
@@ -1749,7 +1770,7 @@ window.__applyCloudSync=function(cloudStudy,cloudPrefs){
  else if(stack.at(-1)==='book'){const bd=el('book').contentDocument;const av=bd&&bd.getElementById('view-alps');if(av&&!av.classList.contains('hidden')&&study.tab)study.tab('alps')}
 }
 function loadFrame(id,source){return new Promise(resolve=>{el(id).onload=resolve;el(id).srcdoc=source.replace("</head>",()=>el("fonts").outerHTML+"</head>")})}
-Promise.all([fetch('planets-book.html?v=2026-12-18.69').then(r=>r.text()).then(t=>loadFrame('book',t)),fetch('planets-quiz.html?v=2026-12-18.69').then(r=>r.text()).then(t=>loadFrame('quiz',t))]).then(()=>{
+Promise.all([fetch('planets-book.html?v=2026-12-18.70').then(r=>r.text()).then(t=>loadFrame('book',t)),fetch('planets-quiz.html?v=2026-12-18.70').then(r=>r.text()).then(t=>loadFrame('quiz',t))]).then(()=>{
  study=el('book').contentWindow.study;forest=el('quiz').contentWindow.forest
  matchQuestions();refresh();handleBossJump();requestAnimationFrame(animate);document.documentElement.classList.add('booted');bridge.ready()
 }).catch(e=>{console.error(e);bridge.fail();popup('载入失败','请用 Chrome 或 Safari 打开下载的完整网页。')})

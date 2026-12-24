@@ -1782,7 +1782,7 @@ window.__applyCloudSync=function(cloudStudy,cloudPrefs){
  else if(stack.at(-1)==='book'){const bd=el('book').contentDocument;const av=bd&&bd.getElementById('view-alps');if(av&&!av.classList.contains('hidden')&&study.tab)study.tab('alps')}
 }
 function loadFrame(id,source){return new Promise(resolve=>{el(id).onload=resolve;el(id).srcdoc=source.replace("</head>",()=>el("fonts").outerHTML+"</head>")})}
-Promise.all([fetch('planets-book.html?v=2026-12-18.72').then(r=>r.text()).then(t=>loadFrame('book',t)),fetch('planets-quiz.html?v=2026-12-18.72').then(r=>r.text()).then(t=>loadFrame('quiz',t))]).then(()=>{
+Promise.all([fetch('planets-book.html?v=2026-12-18.73').then(r=>r.text()).then(t=>loadFrame('book',t)),fetch('planets-quiz.html?v=2026-12-18.73').then(r=>r.text()).then(t=>loadFrame('quiz',t))]).then(()=>{
  study=el('book').contentWindow.study;forest=el('quiz').contentWindow.forest
  matchQuestions();refresh();handleBossJump();requestAnimationFrame(animate);document.documentElement.classList.add('booted');bridge.ready()
 }).catch(e=>{console.error(e);bridge.fail();popup('载入失败','请用 Chrome 或 Safari 打开下载的完整网页。')})
@@ -1810,19 +1810,31 @@ function consultMsgsHTML(rows){
  return '<div class="consultThread">'+rows.map(r=>'<div class="consultMsg '+(r.sender==='dev'?'dev':'me')+'"><b>'+(r.sender==='dev'?'开发者':consultEsc(r.student_name||'学生'))+'</b><span>'+consultTime(r.created_at)+'</span><p>'+consultEsc(r.body).replace(/\n/g,'<br>')+'</p></div>').join('')+'</div>'}
 function consultWriteHTML(studentId,placeholder){
  return '<div class="consultPaper"><textarea id="consultText" maxlength="4000" rows="5" placeholder="'+placeholder+'"></textarea>'
- +'<button class="consultSend" onclick="consultSend('+(studentId?"'"+studentId+"'":'null')+')">投进咨询箱 ✉</button></div>'}
+ +'<button class="consultSend" onclick="consultSend('+(studentId?"'"+studentId+"'":'null')+')">投进咨询箱</button></div>'}
 async function consultOpen(){
  sfxTick&&sfxTick();
- popup('✉ 咨询箱',consultLetter()+consultScene()+'<div id="consultBody"><p class="consultEmpty">正在打开信箱…</p></div>');
+ popup('咨询箱',consultLetter()+'<div id="consultBody"><p class="consultEmpty">正在打开信箱…</p></div>');
  const body=el('consultBody');if(!body)return;
  if(visitor){body.innerHTML='<p class="consultEmpty">写信需要先登录，这样回信才能准确送到你手里，别人也看不见。</p><button class="consultSend" onclick="bridge.classic(\'login\')">邮箱登录 / 注册</button>';return}
  const st=await bridge.consult.state();consultState=st;
  if(st.error){body.innerHTML='<p class="consultEmpty">咨询箱正在开通中，稍后再来写信。</p>';return}
  if(st.admin)consultDevList();
- else{
-  body.innerHTML=consultMsgsHTML(st.rows)+consultWriteHTML(null,'把你的烦恼和疑惑写在这里…');
+ else consultStudent(consultUnreadCount(st)?'letters':'write');
+}
+function consultStudent(tab){
+ const body=el('consultBody');if(!body||!consultState)return;
+ const unread=consultUnreadCount(consultState);
+ const tabs='<div class="consultTabs"><button class="consultTab'+(tab==='write'?' on':'')+'" onclick="consultStudent(\'write\')">写信</button>'
+  +'<button class="consultTab'+(tab==='letters'?' on':'')+'" onclick="consultStudent(\'letters\')">我的信件'+(unread&&tab!=='letters'?'<i class="consultDot">'+unread+'</i>':'')+'</button></div>';
+ if(tab==='write'){
+  body.innerHTML=tabs+consultScene()+consultWriteHTML(null,'把你的烦恼和疑惑写在这里…')
+   +'<p class="consultHint">只有开发者能看到你的信，回复会出现在「我的信件」里。</p>';
+ }else{
+  body.innerHTML=tabs+(consultState.rows.length?consultMsgsHTML(consultState.rows)
+   :'<p class="consultEmpty">还没有信件。去「写信」投下第一封吧。</p>')
+   +'<button class="consultSend" onclick="consultStudent(\'write\')">再写一封</button>';
   bridge.consult.markRead(null).then(()=>consultBadge());
-  const t=el('consultBody');if(t)t.scrollTop=t.scrollHeight;
+  const th=body.querySelector('.consultThread');if(th)th.scrollTop=th.scrollHeight;
  }
 }
 function consultDevList(){
@@ -1846,11 +1858,11 @@ async function consultSend(studentId){
  const ta=el('consultText');const text=(ta?.value||'').trim();if(!text){ta?.focus();return}
  const btn=document.querySelector('.consultSend');if(btn){btn.disabled=true;btn.textContent='投递中…'}
  const r=await bridge.consult.send(text,studentId);
- if(r.error){if(btn){btn.disabled=false;btn.textContent='投进咨询箱 ✉'}alert('投递失败，请稍后再试');return}
+ if(r.error){if(btn){btn.disabled=false;btn.textContent='投进咨询箱'}alert('投递失败，请稍后再试');return}
  sfxSummit&&sfxSummit();
  const st=await bridge.consult.state();consultState=st;
  if(st.admin&&studentId)consultThread(studentId);
- else{const body=el('consultBody');if(body)body.innerHTML=consultMsgsHTML(st.rows)+consultWriteHTML(null,'继续写…')}
+ else consultStudent('letters');
  consultBadge();
 }
 setTimeout(()=>consultBadge(),2500);setInterval(()=>consultBadge(),90000);

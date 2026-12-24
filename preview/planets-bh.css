@@ -386,3 +386,10 @@ mark{background:rgba(217,180,91,.55);color:inherit;border-radius:3px;padding:0 1
 }
 @media(prefers-reduced-motion:reduce){#intro-overlay *{animation:none!important}}
 .back-view{position:absolute;right:0;bottom:0;z-index:3;color:#f6db9e;border:1px solid #ab9265;background:#09152bea;border-radius:20px;font:inherit;font-size:13px;padding:9px 13px;cursor:pointer}
+
+.bgroup{margin:14px 0 4px;border:1px solid rgba(217,180,91,.35);border-radius:14px;padding:4px 12px;background:rgba(255,255,255,.35)}
+.bgroup>summary{display:flex;justify-content:space-between;align-items:center;cursor:pointer;padding:10px 2px;font-family:"Hiragino Mincho ProN","Yu Mincho",serif;font-size:16px;color:var(--navy2);list-style:none}
+.bgroup>summary::-webkit-details-marker{display:none}
+.bgroup>summary small{font-size:11.5px;color:#8a7a4a}
+.bgroup>summary span:after{content:" ▾";color:#b98f2e;font-size:13px}
+.bgroup[open]>summary span:after{content:" ▴"}

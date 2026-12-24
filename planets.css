@@ -264,7 +264,7 @@ html.lowfx #sky{background:linear-gradient(#051125,#0a172c)}
 
 /* v.73 咨询箱: 信箱图标+小字致信+写信/看信分区 */
 #consultBtn{display:inline-flex;align-items:center;justify-content:center;color:var(--gold)}
-#consultBtn svg{display:block;width:34px;height:26px;stroke:none}
+#consultBtn svg{display:block;width:28px;height:28px}
 .consultLetter{font-size:12.5px;line-height:1.7;padding:12px 14px 6px;border-radius:12px}
 .consultLetter p{margin:0 0 6px}
 .consultTabs{display:flex;gap:8px;margin:14px 0 4px}

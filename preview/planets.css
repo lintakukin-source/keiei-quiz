@@ -418,3 +418,40 @@ dialog.wideShop h2,dialog.wideBag h2{font-size:27px}
  #shopBtn,#consultBtn{gap:5px;padding:3px 11px 3px 9px;font-size:12.5px;line-height:1.3}
  #shopBtn .cartIcon,#consultBtn svg{width:16px;height:16px}
 }
+
+/* ===== v90 HRM cover (original-style: white top, rainbow band, orange bottom) ===== */
+.bookCover.hrm{background:#fff;color:#111;border-color:#d8d2c4;box-shadow:inset 5px 0 0 #00000014,0 10px 24px #0008;font-family:"Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;text-align:left}
+.bookCover.hrm>span{position:absolute;left:0;right:0;display:block;opacity:1;letter-spacing:0}
+.hrm .hc2-top{top:0;height:33%;padding:7% 8% 0;background:linear-gradient(180deg,#eaf3fb,#fff);box-sizing:border-box}
+.hrm .hc2-title{font-size:27px;font-weight:600;letter-spacing:.05em;line-height:1.25;color:#111}
+.hrm .hc2-author{margin-top:8px;font-size:12.5px;font-weight:800;letter-spacing:.1em;line-height:1.7}
+.hrm .hc2-author i{font-style:normal;font-weight:600;color:#444}
+.hrm .hc2-band{top:35%;height:34%;background:linear-gradient(115deg,#f26522 0%,#f7941e 22%,#ffc20e 42%,#8dc63f 68%,#00a99d 100%);clip-path:polygon(18% 0,100% 0,100% 100%,0 100%,0 34%)}
+.hrm .hc2-series{top:38.5%;right:6%;left:auto;color:#fff;text-align:right;line-height:1.3}
+.hrm .hc2-series b{display:block;font-size:19px;font-weight:600;letter-spacing:.06em}
+.hrm .hc2-series small{font-size:9px;letter-spacing:.5em}
+.hrm .hc2-bottom{bottom:0;height:31%;background:#f5a623;padding:6% 7%;box-sizing:border-box;display:flex;gap:6%;align-items:center}
+.hrm .hc2-badge{flex:0 0 36%;aspect-ratio:1;background:#fff;color:#f26522;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;box-shadow:0 0 0 5px #ffffff59}
+.hrm .hc2-badge b{font-size:16px;line-height:1.15}
+.hrm .hc2-badge small{color:#333;font-size:8px;line-height:1.55;margin-top:3px;font-weight:700}
+.hrm .hc2-catch{color:#fff;font-size:15.5px;font-weight:700;line-height:1.55;letter-spacing:.03em}
+.hrm .hc2-pub{top:2.5%;right:6%;left:auto;color:#7a6a3a;font-size:10px;font-weight:700;letter-spacing:.14em}
+.bookCover.hrm.small .hc2-title{font-size:19.5px}
+.bookCover.hrm.small .hc2-author{font-size:9.5px;margin-top:5px}
+.bookCover.hrm.small .hc2-series b{font-size:13.5px}
+.bookCover.hrm.small .hc2-series small{font-size:6.5px}
+.bookCover.hrm.small .hc2-badge b{font-size:11.5px}
+.bookCover.hrm.small .hc2-badge small{font-size:6px}
+.bookCover.hrm.small .hc2-catch{font-size:11px}
+.bookCover.hrm.small .hc2-pub{font-size:7.5px}
+@media(max-width:640px){
+ .hrm .hc2-title{font-size:28px}
+ .bookCover.hrm.small .hc2-title{font-size:17px}
+}
+
+/* v90 HRM cover fix */
+.bookCover.hrm>.hc2-pub{left:auto;right:6%}
+.bookCover.hrm>.hc2-series{left:auto;right:6%}
+.hrm .hc2-bottom{display:block;padding:0}
+.hrm .hc2-badge{position:absolute;left:6%;top:50%;transform:translateY(-50%);width:34%;aspect-ratio:1}
+.hrm .hc2-catch{position:absolute;left:46%;right:5%;top:50%;transform:translateY(-50%)}

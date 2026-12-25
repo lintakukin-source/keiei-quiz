@@ -388,3 +388,26 @@ dialog.wideShop h2,dialog.wideBag h2{font-size:27px}
 #consultBtn:active{transform:scale(.97)}
 #consultBtn svg{width:25px;height:25px;flex:none;color:#ffd76a}
 #consultBadge{top:-6px;right:-4px}
+
+/* ===== v88 mobile pill size + shop intro typography ===== */
+.shelfInfo p{line-height:1.8}
+.shelfInfo .shelfMeta{font-size:13px;letter-spacing:.14em;color:#e8c37a;font-weight:700;margin:12px 0 2px}
+.shelfInfo .shelfDesc{margin:0}
+.shelfPrice{margin:14px 0 0}
+.shopBuy{margin-top:12px}
+@media(max-width:640px){
+ #shopRow{gap:8px;padding-top:7px}
+ #shopBtn,#consultBtn{gap:6px;padding:5px 14px 5px 11px;font-size:13.5px;line-height:1.35}
+ #shopBtn .cartIcon,#consultBtn svg{width:19px;height:19px}
+ dialog.wideShop{padding:18px 14px}
+ dialog.wideShop h2{font-size:22px;margin-bottom:12px}
+ .shelfBook{gap:16px;padding:20px 16px 18px}
+ .shelfInfo>b{font-size:20px;line-height:1.4;letter-spacing:.02em}
+ .shelfInfo .shelfMeta{font-size:12.5px;margin:10px 0 4px}
+ .shelfInfo .shelfDesc{font-size:14px;line-height:1.75;color:#f0e7d2}
+ .shelfPrice{margin-top:12px}
+ .shelfPrice em{font-size:17px}
+ .shopBuy{padding:11px 30px;font-size:15px;margin-top:10px}
+ .shelfNote{font-size:12px;line-height:1.6;margin-top:12px;white-space:nowrap}
+}
+@media(max-width:380px){.shelfNote{font-size:11.5px}}

@@ -547,6 +547,7 @@
     <span class="ttl">世界標準の経営理論　序章・第1部</span>
   </div>
   <div class="top-actions">
+    <button type="button" class="chip-btn" id="backBtn">← 返回</button>
     <button type="button" class="chip-btn" id="rotateBtn" aria-pressed="false">⟳ 横屏</button>
     <button type="button" class="chip-btn" id="tocBtn" aria-haspopup="dialog">目次</button>
     <button type="button" class="chip-btn" id="noteBtn">ノート</button>
@@ -1648,6 +1649,10 @@ page("あとがき 改編者あとがき|改編者あとがき", 752, "<h2 class
   });
 
   /* orientation / resize */
+  document.getElementById("backBtn").addEventListener("click", function () {
+    if (window.opener) { window.close(); return; }
+    location.href = "./planets-v1.html";
+  });
   var rotateBtn = document.getElementById("rotateBtn");
   function updateRotateBtn() {
     var on = cssLandscape || nativeLandscape;

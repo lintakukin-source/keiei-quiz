@@ -1495,14 +1495,23 @@ function bookCoverHTML(b,cls){if(b&&b.id==='hrm')return '<span class="bookCover 
  +'<span class="bc-catch">世界の経営学の英知は<br>この1冊で得られる</span>'
  +'<span class="bc-badge"><i>全41章</i><b>完全網羅<br>解説書</b></span>'
  +'<span class="bc-pub">経営の惑星・書架</span></span>'}
-function shopOpen(){const owned=ownedBooks();
- const cards=SHOP_BOOKS.map(b=>{const has=!!owned[b.id];
-  return '<div class="shelfBook">'+bookCoverHTML(b,'')
-  +'<div class="shelfInfo"><b>'+b.title+'</b><p class="shelfMeta">'+b.meta+'</p><p class="shelfDesc">'+b.desc+'</p><p class="shelfPrice"><em>'+b.tag+'</em></p>'
+function itemCellHTML(b,fn){return '<button class="itemCell" onclick="'+fn+'(\''+b.id+'\')">'
+ +'<span class="coverScale">'+bookCoverHTML(b,'')+'</span>'
+ +'<span class="itemName">'+b.title+'</span></button>'}
+function itemGridHTML(cells,total){const empty=Math.max(0,(total||12)-cells.length);
+ return '<div class="itemGrid">'+cells.join('')+'<div class="itemCell itemEmpty"></div>'.repeat(empty)+'</div>'}
+function bookDetailHTML(b,actions,back){return '<div class="bookDetail"><span class="coverScale">'+bookCoverHTML(b,'')+'</span>'
+ +'<div class="bookDetailInfo"><b>'+b.title+'</b><p class="shelfSub">'+b.sub+'</p>'
+ +'<p class="shelfMeta">'+b.meta+'</p><p class="shelfDesc">'+b.desc+'</p>'+actions
+ +'<br><button class="detailBack" onclick="'+back+'">‹ 返回</button></div></div>'}
+function shopOpen(){const cells=SHOP_BOOKS.map(b=>itemCellHTML(b,'shopDetail'));
+ popup('🛒 商城',itemGridHTML(cells,12)+'<p class="shelfNote">点开书籍查看介绍，购买后进入【我的】→ 背包 → 书籍阅读。</p>');el('modal').classList.add('wideShop')}
+function shopDetail(id){const b=SHOP_BOOKS.find(x=>x.id===id);if(!b)return shopOpen();
+ const has=!!ownedBooks()[id];
+ const actions='<p class="shelfPrice"><em>'+b.tag+'</em></p>'
   +(has?'<button class="shopBuy owned" onclick="bossBagOpen(\'book\')">已在背包 · 去看书 ›</button>'
-       :'<button class="shopBuy" onclick="shopBuy(\''+b.id+'\')">免费购买 ›</button>')
-  +'</div></div>'}).join('');
- popup('🛒 商城','<div class="shelf">'+cards+'</div><p class="shelfNote">购买后进入【我的】→ 背包 → 书籍阅读。</p>');el('modal').classList.add('wideShop')}
+       :'<button class="shopBuy" onclick="shopBuy(\''+b.id+'\')">免费购买 ›</button>');
+ popup('🛒 商城',bookDetailHTML(b,actions,'shopOpen()'));el('modal').classList.add('wideShop')}
 function shopBuy(id){const owned=ownedBooks();if(owned[id])return bossBagOpen('book');
  owned[id]=Date.now();try{storage.setItem('shop-books',JSON.stringify(owned))}catch(e){}
  try{bridge.savePrefs&&bridge.savePrefs({books:owned})}catch(e){}
@@ -1510,10 +1519,12 @@ function shopBuy(id){const owned=ownedBooks();if(owned[id])return bossBagOpen('b
  popup('🎉 购买成功','<p style="text-align:center;line-height:1.9">《'+b.title+'》已放入背包。<br>到【我的】→ 背包 → 书籍，点开就能开始看了。</p>'
  +'<div style="text-align:center;margin-top:14px"><button class="shopBuy" onclick="bossBagOpen(\'book\')">进背包看书 ›</button></div>')}
 function bagBookHTML(){const owned=ownedBooks();const mine=SHOP_BOOKS.filter(b=>owned[b.id]);
- if(!mine.length)return '<div class="eggGrid bagEmpty">'+'<div class="eggCell"></div>'.repeat(12)+'</div><p class="shelfNote">还没有书籍。去首页左上角【商城】看看，限时免费。</p>';
- return '<div class="bagBooks">'+mine.map(b=>'<button class="bagBook" onclick="window.open(\''+b.file+'?v='+(window.BUILD_VERSION||'')+'\',\'_blank\')">'
-  +bookCoverHTML(b,'small')
-  +'<span class="bagBookName">'+b.title+'<small>点开阅读 ›</small></span></button>').join('')+'</div>'}
+ if(!mine.length)return itemGridHTML([],12)+'<p class="shelfNote">还没有书籍。去首页左上角【商城】看看，限时免费。</p>';
+ return itemGridHTML(mine.map(b=>itemCellHTML(b,'bagBookDetail')),12)}
+function bagBookDetail(id){const b=SHOP_BOOKS.find(x=>x.id===id);if(!b)return bossBagOpen('book');
+ const actions='<p class="shelfPrice"><em>已在背包</em></p>'
+  +'<button class="shopBuy" onclick="window.open(\''+b.file+'?v='+(window.BUILD_VERSION||'')+'\',\'_blank\')">进入阅读 ›</button>';
+ popup('🎒 背包',bookDetailHTML(b,actions,"bossBagOpen('book')"));el('modal').classList.add('wideBag')}
 
 function bagItemTotal(){const bag=bossBag();let n=BOSS18_META.filter(m=>bag.eggs[m[0]]).length;
  const owned=ownedBooks();n+=SHOP_BOOKS.filter(b=>owned[b.id]).length;
@@ -1826,7 +1837,7 @@ window.__applyCloudSync=function(cloudStudy,cloudPrefs){
  else if(stack.at(-1)==='book'){const bd=el('book').contentDocument;const av=bd&&bd.getElementById('view-alps');if(av&&!av.classList.contains('hidden')&&study.tab)study.tab('alps')}
 }
 function loadFrame(id,source){return new Promise(resolve=>{el(id).onload=resolve;el(id).srcdoc=source.replace("</head>",()=>el("fonts").outerHTML+"</head>")})}
-Promise.all([fetch('planets-book.html?v=2026-12-18.90').then(r=>r.text()).then(t=>loadFrame('book',t)),fetch('planets-quiz.html?v=2026-12-18.90').then(r=>r.text()).then(t=>loadFrame('quiz',t))]).then(()=>{
+Promise.all([fetch('planets-book.html?v=2026-12-18.91').then(r=>r.text()).then(t=>loadFrame('book',t)),fetch('planets-quiz.html?v=2026-12-18.91').then(r=>r.text()).then(t=>loadFrame('quiz',t))]).then(()=>{
  study=el('book').contentWindow.study;forest=el('quiz').contentWindow.forest
  matchQuestions();refresh();handleBossJump();requestAnimationFrame(animate);document.documentElement.classList.add('booted');bridge.ready()
 }).catch(e=>{console.error(e);bridge.fail();popup('载入失败','请用 Chrome 或 Safari 打开下载的完整网页。')})

@@ -455,3 +455,50 @@ dialog.wideShop h2,dialog.wideBag h2{font-size:27px}
 .hrm .hc2-bottom{display:block;padding:0}
 .hrm .hc2-badge{position:absolute;left:6%;top:50%;transform:translateY(-50%);width:34%;aspect-ratio:1}
 .hrm .hc2-catch{position:absolute;left:46%;right:5%;top:50%;transform:translateY(-50%)}
+
+/* ===== v91 game item grid: shop + bag books (small cover + title only) ===== */
+dialog.wideShop,dialog.wideBag{width:min(96vw,640px);padding:24px 26px}
+dialog.wideShop h2,dialog.wideBag h2{font-size:23px}
+.coverScale{display:block;position:relative;overflow:hidden;flex:none;
+ width:calc(252px*var(--s,.3));height:calc(356px*var(--s,.3))}
+.coverScale>.bookCover{transform:scale(var(--s,.3));transform-origin:top left}
+.itemGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:12px;padding:4px 2px}
+.itemCell{display:flex;flex-direction:column;align-items:center;gap:9px;padding:14px 8px 11px;
+ border-radius:14px;background:linear-gradient(160deg,#ffffff14,#ffffff06);
+ border:1px solid #cfa96744;color:inherit;font-family:inherit;cursor:pointer;
+ transition:transform .15s,border-color .15s,background .15s}
+.itemCell:hover{border-color:#cfa967aa;background:linear-gradient(160deg,#ffffff1e,#ffffff0a);transform:translateY(-2px)}
+.itemCell:active{transform:scale(.97)}
+.itemCell .coverScale{--s:.3}
+.itemName{font-size:12.5px;font-weight:700;line-height:1.4;text-align:center;letter-spacing:.02em;
+ display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.8em}
+.itemEmpty{border-style:dashed;border-color:#ffffff1c;background:#ffffff05;cursor:default;min-height:158px}
+.itemEmpty:hover{transform:none;border-color:#ffffff1c;background:#ffffff05}
+.bookDetail{display:flex;gap:22px;align-items:center;padding:6px 2px 2px}
+.bookDetail .coverScale{--s:.58}
+.bookDetailInfo{flex:1;min-width:0}
+.bookDetailInfo>b{font-size:21px;line-height:1.45;display:block}
+.bookDetailInfo .shelfSub{font-size:12.5px;opacity:.75;margin:7px 0 0;line-height:1.7}
+.bookDetailInfo .shelfMeta{font-size:12.5px;letter-spacing:.12em;color:#e8c37a;font-weight:700;margin:12px 0 4px}
+.bookDetailInfo .shelfDesc{font-size:14px;line-height:1.8;color:#f0e7d2;margin:0}
+.bookDetailInfo .shelfPrice{margin:14px 0 0}
+.bookDetailInfo .shopBuy{padding:11px 30px;font-size:15px}
+.detailBack{display:inline-block;margin-top:14px;background:none;border:0;color:#cfe0f2;
+ font-size:13px;cursor:pointer;padding:4px 2px;font-family:inherit;opacity:.85}
+.detailBack:hover{opacity:1;color:#ffe9b8}
+@media(max-width:640px){
+ dialog.wideShop,dialog.wideBag{width:96vw;padding:18px 16px}
+ dialog.wideShop h2,dialog.wideBag h2{font-size:21px}
+ .itemGrid{grid-template-columns:repeat(3,1fr);gap:10px}
+ .itemCell{padding:12px 6px 10px;gap:8px}
+ .itemCell .coverScale{--s:.27}
+ .itemName{font-size:12px}
+ .itemEmpty{min-height:146px}
+ .bookDetail{gap:16px;align-items:flex-start}
+ .bookDetail .coverScale{--s:.46}
+ .bookDetailInfo>b{font-size:18px}
+ .bookDetailInfo .shelfSub{font-size:11.5px;line-height:1.65}
+ .bookDetailInfo .shelfMeta{font-size:11.5px;letter-spacing:.03em}
+ .bookDetailInfo .shelfDesc{font-size:13px;line-height:1.75}
+ .bookDetailInfo .shopBuy{padding:10px 24px;font-size:14px}
+}

@@ -1479,10 +1479,16 @@ function loadEggs(cb){if(eggImgs)return cb&&cb();if(eggLoading)return;eggLoading
 function bossDate(ts){if(!ts)return'';const d=new Date(ts);return d.getFullYear()+'/'+(d.getMonth()+1)+'/'+d.getDate()}
 
 /* ===== v.81 商城: 货架书籍, 限时免费0金币, 购买进背包书籍 ===== */
-const SHOP_BOOKS=[{id:'sekai',title:'世界標準の経営理論',sub:'原著：入山 章栄／改編：林 天生',meta:'経営理論 41章 ・ 全752ページ',desc:'SCP・RBVから組織・人事・ガバナンスまで。<br>大学院考学の理論の軸を、この一冊で。',price:0,tag:'限时免费',file:'planets-sekai.html'}];
+const SHOP_BOOKS=[{id:'sekai',title:'世界標準の経営理論',sub:'原著：入山 章栄／改編：林 天生',meta:'経営理論 41章 ・ 全752ページ',desc:'SCP・RBVから組織・人事・ガバナンスまで。<br>大学院考学の理論の軸を、この一冊で。',price:0,tag:'限时免费',file:'planets-sekai.html'},{id:'hrm',title:'人的資源管理',sub:'上林憲雄［編著］／改編：林 天生',meta:'人的資源管理 15章 ・ 全277ページ',desc:'雇用・育成・評価・賃金から労使関係まで。<br>組織における人のマネジメントを、この一冊で。',price:0,tag:'限时免费',file:'planets-hrm.html'}];
 function ownedBooks(){const o={};try{Object.assign(o,JSON.parse(storage.getItem('shop-books')||'{}'))}catch(e){}
  try{const p=bridge.progress&&bridge.progress();const b=p&&p.__prefs&&p.__prefs.books;if(b)Object.keys(b).forEach(k=>{if(!o[k]||b[k]<o[k])o[k]=b[k]})}catch(e){}return o}
-function bookCoverHTML(cls){return '<span class="bookCover '+(cls||'')+'">'
+function bookCoverHTML(b,cls){if(b&&b.id==='hrm')return '<span class="bookCover hrm '+(cls||'')+'">'
+ +'<span class="hc2-top"><span class="hc2-title">人的資源管理</span><span class="hc2-author" style="display:block">上林憲雄［編著］<br><i>改編：林天生</i></span></span>'
+ +'<span class="hc2-band"></span><span class="hc2-series"><b>ベーシック＋プラス</b><small>Basic Plus</small></span>'
+ +'<span class="hc2-bottom"><span class="hc2-badge"><b>Let\'s<br>START!</b><small>学びにプラス！<br>成長にプラス！</small></span>'
+ +'<span class="hc2-catch">組織における<br>人のマネジメントを<br>わかりやすく解説！</span></span>'
+ +'<span class="hc2-pub">経営の惑星・書架</span></span>';
+ return '<span class="bookCover '+(cls||'')+'">'
  +'<span class="bc-author">入山章栄</span><span class="bc-kai">改編：林天生</span>'
  +'<b class="bc-title">世界標準の<br>経営理論</b>'
  +'<span class="bc-en">MANAGEMENT THEORIES<br>OF THE<br>GLOBAL STANDARD</span>'
@@ -1491,7 +1497,7 @@ function bookCoverHTML(cls){return '<span class="bookCover '+(cls||'')+'">'
  +'<span class="bc-pub">経営の惑星・書架</span></span>'}
 function shopOpen(){const owned=ownedBooks();
  const cards=SHOP_BOOKS.map(b=>{const has=!!owned[b.id];
-  return '<div class="shelfBook">'+bookCoverHTML('')
+  return '<div class="shelfBook">'+bookCoverHTML(b,'')
   +'<div class="shelfInfo"><b>'+b.title+'</b><p class="shelfMeta">'+b.meta+'</p><p class="shelfDesc">'+b.desc+'</p><p class="shelfPrice"><em>'+b.tag+'</em></p>'
   +(has?'<button class="shopBuy owned" onclick="bossBagOpen(\'book\')">已在背包 · 去看书 ›</button>'
        :'<button class="shopBuy" onclick="shopBuy(\''+b.id+'\')">免费购买 ›</button>')
@@ -1506,7 +1512,7 @@ function shopBuy(id){const owned=ownedBooks();if(owned[id])return bossBagOpen('b
 function bagBookHTML(){const owned=ownedBooks();const mine=SHOP_BOOKS.filter(b=>owned[b.id]);
  if(!mine.length)return '<div class="eggGrid bagEmpty">'+'<div class="eggCell"></div>'.repeat(12)+'</div><p class="shelfNote">还没有书籍。去首页左上角【商城】看看，限时免费。</p>';
  return '<div class="bagBooks">'+mine.map(b=>'<button class="bagBook" onclick="window.open(\''+b.file+'?v='+(window.BUILD_VERSION||'')+'\',\'_blank\')">'
-  +bookCoverHTML('small')
+  +bookCoverHTML(b,'small')
   +'<span class="bagBookName">'+b.title+'<small>点开阅读 ›</small></span></button>').join('')+'</div>'}
 
 function bagItemTotal(){const bag=bossBag();let n=BOSS18_META.filter(m=>bag.eggs[m[0]]).length;
@@ -1820,7 +1826,7 @@ window.__applyCloudSync=function(cloudStudy,cloudPrefs){
  else if(stack.at(-1)==='book'){const bd=el('book').contentDocument;const av=bd&&bd.getElementById('view-alps');if(av&&!av.classList.contains('hidden')&&study.tab)study.tab('alps')}
 }
 function loadFrame(id,source){return new Promise(resolve=>{el(id).onload=resolve;el(id).srcdoc=source.replace("</head>",()=>el("fonts").outerHTML+"</head>")})}
-Promise.all([fetch('planets-book.html?v=2026-12-18.89').then(r=>r.text()).then(t=>loadFrame('book',t)),fetch('planets-quiz.html?v=2026-12-18.89').then(r=>r.text()).then(t=>loadFrame('quiz',t))]).then(()=>{
+Promise.all([fetch('planets-book.html?v=2026-12-18.90').then(r=>r.text()).then(t=>loadFrame('book',t)),fetch('planets-quiz.html?v=2026-12-18.90').then(r=>r.text()).then(t=>loadFrame('quiz',t))]).then(()=>{
  study=el('book').contentWindow.study;forest=el('quiz').contentWindow.forest
  matchQuestions();refresh();handleBossJump();requestAnimationFrame(animate);document.documentElement.classList.add('booted');bridge.ready()
 }).catch(e=>{console.error(e);bridge.fail();popup('载入失败','请用 Chrome 或 Safari 打开下载的完整网页。')})

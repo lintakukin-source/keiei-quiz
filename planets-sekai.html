@@ -1481,16 +1481,15 @@ page("あとがき 改編者あとがき|改編者あとがき", 752, "<h2 class
     if (target === anchor) return;
     if (reduced) { anchor = target; render(); return; }
     flipping = true;
-    setTimeout(function () { if (typeof fitAll === 'function') fitAll(); }, 0);
     var oldAnchor = anchor;
     leaf.className = "leaf";
     leaf.style.transition = "none";
 
     if (mode === "spread" && dir > 0) {
       leaf.classList.add("on-right");
-      leafFront.innerHTML = PAGES[oldAnchor + 1];
-      leafBack.innerHTML = PAGES[target];
-      pageRight.innerHTML = PAGES[target + 1];
+      leafFront.innerHTML = PAGES[oldAnchor + 1]; leafFront._fitIdx = oldAnchor + 1;
+      leafBack.innerHTML = PAGES[target]; leafBack._fitIdx = target;
+      pageRight.innerHTML = PAGES[target + 1]; pageRight.setAttribute('data-page-idx', target + 1);
       leaf.style.transform = "rotateY(0deg)";
       leaf.hidden = false;
       requestAnimationFrame(function () {
@@ -1499,9 +1498,9 @@ page("あとがき 改編者あとがき|改編者あとがき", 752, "<h2 class
       });
     } else if (mode === "spread" && dir < 0) {
       leaf.classList.add("on-left");
-      leafFront.innerHTML = PAGES[oldAnchor];
-      leafBack.innerHTML = PAGES[target + 1];
-      pageLeft.innerHTML = PAGES[target];
+      leafFront.innerHTML = PAGES[oldAnchor]; leafFront._fitIdx = oldAnchor;
+      leafBack.innerHTML = PAGES[target + 1]; leafBack._fitIdx = target + 1;
+      pageLeft.innerHTML = PAGES[target]; pageLeft.setAttribute('data-page-idx', target);
       leaf.style.transform = "rotateY(0deg)";
       leaf.hidden = false;
       requestAnimationFrame(function () {
@@ -1512,7 +1511,7 @@ page("あとがき 改編者あとがき|改編者あとがき", 752, "<h2 class
       leaf.classList.add("full");
       leafFront.innerHTML = PAGES[oldAnchor];
       leafBack.innerHTML = PAGES[target];
-      pageLeft.innerHTML = PAGES[target];
+      pageLeft.innerHTML = PAGES[target]; pageLeft.setAttribute('data-page-idx', target);
       leaf.style.transform = "rotateY(0deg)";
       leaf.hidden = false;
       requestAnimationFrame(function () {
@@ -1521,8 +1520,8 @@ page("あとがき 改編者あとがき|改編者あとがき", 752, "<h2 class
       });
     } else { /* single, prev: new page sweeps in from the left */
       leaf.classList.add("full");
-      leafFront.innerHTML = PAGES[target];
-      leafBack.innerHTML = PAGES[oldAnchor];
+      leafFront.innerHTML = PAGES[target]; leafFront._fitIdx = target;
+      leafBack.innerHTML = PAGES[oldAnchor]; leafBack._fitIdx = oldAnchor;
       leaf.style.transform = "rotateY(-180deg)";
       leaf.hidden = false;
       requestAnimationFrame(function () {
@@ -1531,6 +1530,7 @@ page("あとがき 改編者あとがき|改編者あとがき", 752, "<h2 class
       });
     }
 
+    if (typeof fitAll === 'function') fitAll();   /* v84: settle layout before first paint */
     var done = false;
     function finish() {
       if (done) return; done = true;
@@ -1758,21 +1758,32 @@ page("あとがき 改編者あとがき|改編者あとがき", 752, "<h2 class
   /* per-page auto-fit: only pages whose body overflows shrink, in 2% steps
      (floor 84%), so dense pages never clip at any viewport. Pages that fit
      keep the design font size untouched. */
-  function fitPage(el) {
+  var fitCache = {};   /* pageIdx|mode|bookW -> fitted scale */
+  function fitPage(el, idx) {
     if (!el) return;
-    el.style.fontSize = "";
     var body = el.querySelector(".p-body");
-    if (!body) return;
+    if (!body) { el.style.fontSize = ""; return; }
+    var key = (idx == null ? "x" : idx) + "|" + mode + "|" + book.clientWidth + "x" + book.clientHeight;
+    el.style.fontSize = "";
     var base = parseFloat(getComputedStyle(el).fontSize);
-    var scale = 1;
-    while (body.scrollHeight > body.clientHeight + 1 && scale > 0.84) {
-      scale = Math.round((scale - 0.02) * 100) / 100;
-      el.style.fontSize = (base * scale) + "px";
+    var scale = fitCache[key];
+    if (scale == null) {
+      scale = 1;
+      while (body.scrollHeight > body.clientHeight + 1 && scale > 0.84) {
+        scale = Math.round((scale - 0.02) * 100) / 100;
+        el.style.fontSize = (base * scale) + "px";
+      }
+      fitCache[key] = scale;
     }
+    el.style.fontSize = scale < 1 ? (base * scale) + "px" : "";
   }
   function fitAll() {
-    fitPage(pageLeft); fitPage(pageRight);
-    fitPage(leafFront); fitPage(leafBack);
+    var li = parseInt(pageLeft.getAttribute("data-page-idx"), 10);
+    var ri = parseInt(pageRight.getAttribute("data-page-idx"), 10);
+    fitPage(pageLeft, isNaN(li) ? anchor : li);
+    fitPage(pageRight, isNaN(ri) ? anchor + 1 : ri);
+    fitPage(leafFront, leafFront._fitIdx);
+    fitPage(leafBack, leafBack._fitIdx);
   }
 
   /* selection toolbar */

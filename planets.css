@@ -344,3 +344,40 @@ html.lowfx #sky{background:linear-gradient(#051125,#0a172c)}
 .bagBook{gap:10px;transition:transform .15s}
 .bagBook:active{transform:scale(.97)}
 @media(max-width:430px){.bookCover{width:132px}.bc-title{font-size:15.5px}.bc-catch{font-size:10px}.bc-badge b{font-size:8px}.shelfBook{gap:13px;padding:13px}}
+
+/* ===== v83 big shop dialog + true A-ratio large book ===== */
+dialog.wideShop{width:min(96vw,820px);padding:30px 34px;max-height:92dvh;overflow:auto}
+dialog.wideBag{width:min(96vw,680px);padding:28px 30px;max-height:92dvh;overflow:auto}
+dialog.wideShop h2,dialog.wideBag h2{font-size:27px}
+.shelfBook{gap:30px;padding:26px;align-items:center;border-radius:20px}
+.bookCover{width:252px;aspect-ratio:0.7071}
+.bc-author{font-size:17px}.bc-kai{font-size:14px}
+.bc-title{font-size:29px}
+.bc-en{font-size:10px}
+.bc-catch{font-size:19px}
+.bc-badge i{font-size:10.5px;padding:3px 10px}.bc-badge b{font-size:15px}
+.bc-pub{font-size:12px}
+.shelfInfo>b{font-size:25px;line-height:1.45}
+.shelfInfo p{font-size:15.5px;line-height:1.95;margin:10px 0}
+.shelfPrice{font-size:17px}
+.shopBuy{padding:13px 36px;font-size:16px;margin-top:10px}
+.shelfNote{font-size:13.5px;margin-top:16px}
+.bagBooks{grid-template-columns:repeat(auto-fill,minmax(196px,1fr));gap:24px;padding:10px 2px}
+.bookCover.small{width:180px;aspect-ratio:0.7071}
+.bookCover.small .bc-author{font-size:13px}.bookCover.small .bc-kai{font-size:11px}
+.bookCover.small .bc-title{font-size:21px}.bookCover.small .bc-en{font-size:7px}
+.bookCover.small .bc-catch{font-size:13.5px}
+.bookCover.small .bc-badge i{font-size:8px}.bookCover.small .bc-badge b{font-size:11px}
+.bookCover.small .bc-pub{font-size:9px}
+.bagBookName{font-size:15px}
+@media(max-width:640px){
+ dialog.wideShop,dialog.wideBag{width:96vw;padding:20px 16px}
+ .shelfBook{flex-direction:column;gap:20px;padding:22px 18px;text-align:center}
+ .bookCover{width:min(72vw,262px)}
+ .bc-title{font-size:27px}.bc-catch{font-size:17.5px}
+ .shelfInfo>b{font-size:22px}.shelfInfo p{font-size:14.5px}
+ .bagBooks{grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:18px}
+ .bookCover.small{width:min(44vw,180px)}
+}
+
+.shelfInfo p{text-wrap:balance}.shelfPrice em{font-size:19px;letter-spacing:.06em}.shopBuy{white-space:nowrap}

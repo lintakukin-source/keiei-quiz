@@ -1479,7 +1479,7 @@ function loadEggs(cb){if(eggImgs)return cb&&cb();if(eggLoading)return;eggLoading
 function bossDate(ts){if(!ts)return'';const d=new Date(ts);return d.getFullYear()+'/'+(d.getMonth()+1)+'/'+d.getDate()}
 
 /* ===== v.81 商城: 货架书籍, 限时免费0金币, 购买进背包书籍 ===== */
-const SHOP_BOOKS=[{id:'sekai',title:'世界標準の経営理論',sub:'原著：入山 章栄／改編：林 天生',desc:'経営理論41章・全752ページ。SCP・RBVから組織・人事・ガバナンスまで、大学院考学の理論の軸を一冊で。',price:0,tag:'限时免费',file:'planets-sekai.html'}];
+const SHOP_BOOKS=[{id:'sekai',title:'世界標準の経営理論',sub:'原著：入山 章栄／改編：林 天生',desc:'経営理論41章・全752ページ。<br>SCP・RBVから組織・人事・<br>ガバナンスまで。<br>大学院考学の理論の軸を、この一冊で。',price:0,tag:'限时免费',file:'planets-sekai.html'}];
 function ownedBooks(){const o={};try{Object.assign(o,JSON.parse(storage.getItem('shop-books')||'{}'))}catch(e){}
  try{const p=bridge.progress&&bridge.progress();const b=p&&p.__prefs&&p.__prefs.books;if(b)Object.keys(b).forEach(k=>{if(!o[k]||b[k]<o[k])o[k]=b[k]})}catch(e){}return o}
 function bookCoverHTML(cls){return '<span class="bookCover '+(cls||'')+'">'
@@ -1492,11 +1492,11 @@ function bookCoverHTML(cls){return '<span class="bookCover '+(cls||'')+'">'
 function shopOpen(){const owned=ownedBooks();
  const cards=SHOP_BOOKS.map(b=>{const has=!!owned[b.id];
   return '<div class="shelfBook">'+bookCoverHTML('')
-  +'<div class="shelfInfo"><b>'+b.title+'</b><p>'+b.desc+'</p><p class="shelfPrice"><em>'+b.tag+'</em> <s>金币</s> 0 金币</p>'
+  +'<div class="shelfInfo"><b>'+b.title+'</b><p>'+b.desc+'</p><p class="shelfPrice"><em>'+b.tag+'</em></p>'
   +(has?'<button class="shopBuy owned" onclick="bossBagOpen(\'book\')">已在背包 · 去看书 ›</button>'
-       :'<button class="shopBuy" onclick="shopBuy(\''+b.id+'\')">0 金币购买</button>')
+       :'<button class="shopBuy" onclick="shopBuy(\''+b.id+'\')">免费购买 ›</button>')
   +'</div></div>'}).join('');
- popup('🛒 商城','<div class="shelf">'+cards+'</div><p class="shelfNote">购买后书籍进入【我的】→ 背包 → 书籍，点开即可阅读。</p>')}
+ popup('🛒 商城','<div class="shelf">'+cards+'</div><p class="shelfNote">购买后书籍进入【我的】→ 背包 → 书籍，点开即可阅读。</p>');el('modal').classList.add('wideShop')}
 function shopBuy(id){const owned=ownedBooks();if(owned[id])return bossBagOpen('book');
  owned[id]=Date.now();try{storage.setItem('shop-books',JSON.stringify(owned))}catch(e){}
  try{bridge.savePrefs&&bridge.savePrefs({books:owned})}catch(e){}
@@ -1523,7 +1523,7 @@ function bossBagOpen(tab){tab=['item','book','furniture','egg'].includes(tab)?ta
  const inner='<div class="bagTabs">'+tabs.map(t=>'<button onclick="bossBagOpen(\''+t[0]+'\')" aria-pressed="'+(tab===t[0])+'">'+t[1]+'</button>').join('')+'</div>'+body;
  const m=el('modal');
  if(m&&m.open)el('dialogBody').innerHTML='<h2>\uD83C\uDF92 \u80cc\u5305</h2>'+inner;
- else popup('\uD83C\uDF92 \u80cc\u5305',inner);
+ else popup('\uD83C\uDF92 \u80cc\u5305',inner);el('modal').classList.add('wideBag');
  fillEggImgs()}
 function fillEggImgs(){loadEggs(()=>{document.querySelectorAll('[data-egg]').forEach(el=>{const src=eggImgs&&eggImgs[el.dataset.egg];if(src&&!el.firstChild){const img=document.createElement('img');img.alt='';img.src=src;el.append(img)}})})}
 function bossEggTap(key){const m=BOSS18_META.find(x=>x[0]===key);if(!m)return;const bag=bossBag();const has=!!bag.eggs[key];
@@ -1713,7 +1713,7 @@ async function restore(file){
  }catch{popup('导入失败','请检查是否选中了本页导出的双星进度文件，并允许浏览器使用本机存储。')}
 }
 function peakRow(i){return `<button class="line" onclick="sfxSummit();learn(${i})"><span><strong>${routes[i].flag?'⚑ ':''}${subjects[i]}</strong><small>${peaks.find(p=>p[1]===i)[0]} · 学习高度 ${heights[i].toLocaleString('en-US')} m</small></span><span>${stats[i]} / ${counts[i]} 张　›<i><em style="width:${100*stats[i]/counts[i]}%"></em></i></span></button>`}
-function popup(title,body){el('dialogBody').innerHTML='<h2>'+title+'</h2>'+body;el('modal').showModal()}
+function popup(title,body){const m=el('modal');m.classList.remove('wideShop','wideBag');el('dialogBody').innerHTML='<h2>'+title+'</h2>'+body;if(!m.open)m.showModal()}
 function notice(){popup('BOSSブラックホール 已开放','49校の過去問を学校別・分野別に読めて、BOSS挑戦マップで各校BOSSに挑戦できます。宇宙首页の黑洞をタップして入ってください。')}
 function unlockMusic(){try{window.__bgmAC=window.__bgmAC||new (window.AudioContext||window.webkitAudioContext)();if(window.__bgmAC.state!=='running'){const r=window.__bgmAC.resume();if(r&&r.catch)r.catch(()=>{})}if(forest&&forest.unlockAudio)forest.unlockAudio(window.__bgmAC)}catch(e){}}
 function playMusic(id){unlockMusic();const v=el('quiz').contentDocument.getElementById('bgmVol');if(v&&(+v.value)<=0){v.value=45;forest.volume(45);const p=el('bgmVolPop');if(p)p.value=45}forest.play(id)}
@@ -1815,7 +1815,7 @@ window.__applyCloudSync=function(cloudStudy,cloudPrefs){
  else if(stack.at(-1)==='book'){const bd=el('book').contentDocument;const av=bd&&bd.getElementById('view-alps');if(av&&!av.classList.contains('hidden')&&study.tab)study.tab('alps')}
 }
 function loadFrame(id,source){return new Promise(resolve=>{el(id).onload=resolve;el(id).srcdoc=source.replace("</head>",()=>el("fonts").outerHTML+"</head>")})}
-Promise.all([fetch('planets-book.html?v=2026-12-18.82').then(r=>r.text()).then(t=>loadFrame('book',t)),fetch('planets-quiz.html?v=2026-12-18.82').then(r=>r.text()).then(t=>loadFrame('quiz',t))]).then(()=>{
+Promise.all([fetch('planets-book.html?v=2026-12-18.83').then(r=>r.text()).then(t=>loadFrame('book',t)),fetch('planets-quiz.html?v=2026-12-18.83').then(r=>r.text()).then(t=>loadFrame('quiz',t))]).then(()=>{
  study=el('book').contentWindow.study;forest=el('quiz').contentWindow.forest
  matchQuestions();refresh();handleBossJump();requestAnimationFrame(animate);document.documentElement.classList.add('booted');bridge.ready()
 }).catch(e=>{console.error(e);bridge.fail();popup('载入失败','请用 Chrome 或 Safari 打开下载的完整网页。')})

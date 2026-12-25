@@ -1399,7 +1399,7 @@ function go(name,origin){
  const rect=origin?.getBoundingClientRect()
  screenName=name;paused=false
  const home=name==='home'
- el('home').hidden=el('brand').hidden=el('news').hidden=el('tools').hidden=!home
+ el('home').hidden=el('brand').hidden=el('news').hidden=el('tools').hidden=el('shopRow').hidden=!home
  el('back').hidden=el('detail').hidden=home
  el('worlds').replaceChildren();el('detail').replaceChildren()
  for(const k of Object.keys(navs))el('nav-'+k).classList.toggle('active',k===(name==='visit'?'rank':navs[name]?name:'home'))
@@ -1478,6 +1478,31 @@ let eggImgs=null,eggLoading=false;
 function loadEggs(cb){if(eggImgs)return cb&&cb();if(eggLoading)return;eggLoading=true;
  fetch('planets-bh-eggs.json?v='+ (window.BUILD_VERSION||'')).then(r=>r.json()).then(d=>{eggImgs=d;eggLoading=false;cb&&cb()}).catch(()=>{eggLoading=false})}
 function bossDate(ts){if(!ts)return'';const d=new Date(ts);return d.getFullYear()+'/'+(d.getMonth()+1)+'/'+d.getDate()}
+
+/* ===== v.81 商城: 货架书籍, 限时免费0金币, 购买进背包书籍 ===== */
+const SHOP_BOOKS=[{id:'sekai',title:'世界標準の経営理論',sub:'原著：入山 章栄／改編：林 天生',desc:'経営理論41章・全752ページ。SCP・RBVから組織・人事・ガバナンスまで、大学院考学の理論の軸を一冊で。',price:0,tag:'限时免费',file:'planets-sekai.html'}];
+function ownedBooks(){const o={};try{Object.assign(o,JSON.parse(storage.getItem('shop-books')||'{}'))}catch(e){}
+ try{const p=bridge.progress&&bridge.progress();const b=p&&p.__prefs&&p.__prefs.books;if(b)Object.keys(b).forEach(k=>{if(!o[k]||b[k]<o[k])o[k]=b[k]})}catch(e){}return o}
+function shopOpen(){const owned=ownedBooks();
+ const cards=SHOP_BOOKS.map(b=>{const has=!!owned[b.id];
+  return '<div class="shelfBook"><div class="bookCover"><span>経営の惑星・書架</span><b>'+b.title+'</b><small>'+b.sub+'</small></div>'
+  +'<div class="shelfInfo"><b>'+b.title+'</b><p>'+b.desc+'</p><p class="shelfPrice"><em>'+b.tag+'</em> <s>金币</s> 0 金币</p>'
+  +(has?'<button class="shopBuy owned" onclick="bossBagOpen(\'book\')">已在背包 · 去看书 ›</button>'
+       :'<button class="shopBuy" onclick="shopBuy(\''+b.id+'\')">0 金币购买</button>')
+  +'</div></div>'}).join('');
+ popup('🛍 商城','<div class="shelf">'+cards+'</div><p class="shelfNote">购买后书籍进入【我的】→ 背包 → 书籍，点开即可阅读。</p>')}
+function shopBuy(id){const owned=ownedBooks();if(owned[id])return bossBagOpen('book');
+ owned[id]=Date.now();try{storage.setItem('shop-books',JSON.stringify(owned))}catch(e){}
+ try{bridge.savePrefs&&bridge.savePrefs({books:owned})}catch(e){}
+ const b=SHOP_BOOKS.find(x=>x.id===id);
+ popup('🎉 购买成功','<p style="text-align:center;line-height:1.9">《'+b.title+'》已放入背包。<br>到【我的】→ 背包 → 书籍，点开就能开始看了。</p>'
+ +'<div style="text-align:center;margin-top:14px"><button class="shopBuy" onclick="bossBagOpen(\'book\')">进背包看书 ›</button></div>')}
+function bagBookHTML(){const owned=ownedBooks();const mine=SHOP_BOOKS.filter(b=>owned[b.id]);
+ if(!mine.length)return '<div class="eggGrid bagEmpty">'+'<div class="eggCell"></div>'.repeat(12)+'</div><p class="shelfNote">还没有书籍。去首页左上角【商城】看看，限时免费。</p>';
+ return '<div class="bagBooks">'+mine.map(b=>'<button class="bagBook" onclick="window.open(\''+b.file+'?v='+(window.BUILD_VERSION||'')+'\',\'_blank\')">'
+  +'<span class="bookCover small"><span>経営の惑星・書架</span><b>'+b.title+'</b><small>'+b.sub+'</small></span>'
+  +'<span class="bagBookName">'+b.title+'<small>点开阅读 ›</small></span></button>').join('')+'</div>'}
+
 function bossBagHTML(){const bag=bossBag();const owned=BOSS18_META.filter(m=>bag.eggs[m[0]]).length;
  return '<button class="bagEntry" onclick="bossBagOpen()"><span>\uD83C\uDF92 \u80cc\u5305</span><b>\u7cbe\u7075\u86cb '+owned+' / 18 \u203a</b></button>'}
 function bossBagOpen(tab){tab=['item','book','furniture','egg'].includes(tab)?tab:'egg';
@@ -1487,6 +1512,7 @@ function bossBagOpen(tab){tab=['item','book','furniture','egg'].includes(tab)?ta
   const cells=BOSS18_META.map(m=>{const has=!!bag.eggs[m[0]];
    return '<div class="eggCell'+(has?' has':'')+'">'+(has?'<span class="eggImg" data-egg="'+m[0]+'"></span><b>'+m[1]+'</b>':'')+'</div>'}).join('');
   body='<p class="bagCount">'+owned+' / 18</p><div class="eggGrid">'+cells+'</div>'}
+ else if(tab==='book')body=bagBookHTML();
  else body='<div class="eggGrid bagEmpty">'+'<div class="eggCell"></div>'.repeat(12)+'</div>';
  const inner='<div class="bagTabs">'+tabs.map(t=>'<button onclick="bossBagOpen(\''+t[0]+'\')" aria-pressed="'+(tab===t[0])+'">'+t[1]+'</button>').join('')+'</div>'+body;
  const m=el('modal');
@@ -1795,7 +1821,7 @@ window.__applyCloudSync=function(cloudStudy,cloudPrefs){
  else if(stack.at(-1)==='book'){const bd=el('book').contentDocument;const av=bd&&bd.getElementById('view-alps');if(av&&!av.classList.contains('hidden')&&study.tab)study.tab('alps')}
 }
 function loadFrame(id,source){return new Promise(resolve=>{el(id).onload=resolve;el(id).srcdoc=source.replace("</head>",()=>el("fonts").outerHTML+"</head>")})}
-Promise.all([fetch('planets-book.html?v=2026-12-18.80').then(r=>r.text()).then(t=>loadFrame('book',t)),fetch('planets-quiz.html?v=2026-12-18.80').then(r=>r.text()).then(t=>loadFrame('quiz',t))]).then(()=>{
+Promise.all([fetch('planets-book.html?v=2026-12-18.81').then(r=>r.text()).then(t=>loadFrame('book',t)),fetch('planets-quiz.html?v=2026-12-18.81').then(r=>r.text()).then(t=>loadFrame('quiz',t))]).then(()=>{
  study=el('book').contentWindow.study;forest=el('quiz').contentWindow.forest
  matchQuestions();refresh();handleBossJump();requestAnimationFrame(animate);document.documentElement.classList.add('booted');bridge.ready()
 }).catch(e=>{console.error(e);bridge.fail();popup('载入失败','请用 Chrome 或 Safari 打开下载的完整网页。')})

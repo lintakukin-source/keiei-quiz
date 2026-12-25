@@ -1510,9 +1510,14 @@ function bagBookHTML(){const owned=ownedBooks();const mine=SHOP_BOOKS.filter(b=>
   +bookCoverHTML('small')
   +'<span class="bagBookName">'+b.title+'<small>点开阅读 ›</small></span></button>').join('')+'</div>'}
 
-function bossBagHTML(){const bag=bossBag();const owned=BOSS18_META.filter(m=>bag.eggs[m[0]]).length;
- return '<button class="bagEntry" onclick="bossBagOpen()"><span>\uD83C\uDF92 \u80cc\u5305</span><b>\u7cbe\u7075\u86cb '+owned+' / 18 \u203a</b></button>'}
-function bossBagOpen(tab){tab=['item','book','furniture','egg'].includes(tab)?tab:'egg';
+function bagItemTotal(){const bag=bossBag();let n=BOSS18_META.filter(m=>bag.eggs[m[0]]).length;
+ const owned=ownedBooks();n+=SHOP_BOOKS.filter(b=>owned[b.id]).length;
+ try{const p=bridge.progress&&bridge.progress();const pr=(p&&p.__prefs)||{};
+  ['items','furniture'].forEach(k=>{const v=pr[k];if(Array.isArray(v))n+=v.length;else if(v&&typeof v==='object')n+=Object.keys(v).filter(x=>v[x]).length})}catch(e){}
+ return n}
+function bossBagHTML(){const total=bagItemTotal();
+ return '<button class="bagEntry" onclick="bossBagOpen()"><span>\uD83C\uDF92 \u80cc\u5305</span><b>\u7269\u54c1 '+total+' \u203a</b></button>'}
+function bossBagOpen(tab){tab=['item','book','furniture','egg'].includes(tab)?tab:'item';
  const tabs=[['item','\u9053\u5177'],['book','\u4e66\u7c4d'],['furniture','\u5bb6\u5177'],['egg','\u7cbe\u7075\u86cb']];
  let body;
  if(tab==='egg'){const bag=bossBag();const owned=BOSS18_META.filter(m=>bag.eggs[m[0]]).length;
@@ -1828,7 +1833,7 @@ window.__applyCloudSync=function(cloudStudy,cloudPrefs){
  else if(stack.at(-1)==='book'){const bd=el('book').contentDocument;const av=bd&&bd.getElementById('view-alps');if(av&&!av.classList.contains('hidden')&&study.tab)study.tab('alps')}
 }
 function loadFrame(id,source){return new Promise(resolve=>{el(id).onload=resolve;el(id).srcdoc=source.replace("</head>",()=>el("fonts").outerHTML+"</head>")})}
-Promise.all([fetch('planets-book.html?v=2026-12-18.85').then(r=>r.text()).then(t=>loadFrame('book',t)),fetch('planets-quiz.html?v=2026-12-18.85').then(r=>r.text()).then(t=>loadFrame('quiz',t))]).then(()=>{
+Promise.all([fetch('planets-book.html?v=2026-12-18.86').then(r=>r.text()).then(t=>loadFrame('book',t)),fetch('planets-quiz.html?v=2026-12-18.86').then(r=>r.text()).then(t=>loadFrame('quiz',t))]).then(()=>{
  study=el('book').contentWindow.study;forest=el('quiz').contentWindow.forest
  matchQuestions();refresh();handleBossJump();requestAnimationFrame(animate);document.documentElement.classList.add('booted');bridge.ready()
 }).catch(e=>{console.error(e);bridge.fail();popup('载入失败','请用 Chrome 或 Safari 打开下载的完整网页。')})

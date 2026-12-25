@@ -381,3 +381,10 @@ dialog.wideShop h2,dialog.wideBag h2{font-size:27px}
 }
 
 .shelfInfo p{text-wrap:balance}.shelfPrice em{font-size:19px;letter-spacing:.06em}.shopBuy{white-space:nowrap}
+
+/* ===== v87 consult pill beside shop ===== */
+#shopRow{gap:10px;align-items:center}
+#consultBtn{position:relative;display:inline-flex;align-items:center;gap:8px;padding:8px 20px 8px 16px;font-size:15px;font-weight:700;color:#ffe9b8;border:1px solid #cfa967;border-radius:999px;background:linear-gradient(180deg,#1d3a63,#12294d);box-shadow:0 4px 14px #0006;cursor:pointer}
+#consultBtn:active{transform:scale(.97)}
+#consultBtn svg{width:25px;height:25px;flex:none;color:#ffd76a}
+#consultBadge{top:-6px;right:-4px}
